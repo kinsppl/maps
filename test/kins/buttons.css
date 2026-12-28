@@ -1,0 +1,24 @@
+/* Copied unchanged from kinsppl/design-system a7b9528. Do not edit here. */
+/* Buttons. One size, four looks. Values are copied from Kinsmusic (kinsppl/music). */
+.btn { position: relative; isolation: isolate; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 48px; margin: 0; padding: 0 24px; border: 0; border-radius: var(--round); font: 600 16px/1 var(--font); letter-spacing: -.02em; white-space: nowrap; text-decoration: none; color: var(--navy); }
+/* The label of every button, pill and row. Trims the empty space above and below the letters, so they are truly centred in any font. */
+.t { display: block; text-box: trim-both cap alphabetic; }
+.btn.small { height: 32px; padding: 0 14px; font-size: 13px; gap: 4px; }
+.btn.wide { width: 100%; }
+.btn svg { width: 20px; height: 20px; flex: none; }
+.btn.small svg { width: 16px; height: 16px; margin-right: -4px; }
+
+/* B4 Primary: the main action */
+.btn.primary { color: var(--white); background: var(--navy); }
+.btn.primary:focus-visible, .btn.primary.is-focus { outline-color: var(--navy); }
+
+/* B1 Ring: the one special action on a screen. js/ring.js moves the colours. */
+.btn.ring { --ring: conic-gradient(#999, #eee, #888, #ddd, #999); background: linear-gradient(180deg, #f9f9f9 6.19%, #f5f5f5 9.90%, #f4f4f4 12.37%, #f3f3f3 14.85%, #f2f2f2 17.33%, #f1f1f1 19.80%, #efefef 21.04%, #efefef 37.13%, #f1f1f1 38.37%, #f1f1f1 42.08%, #f4f4f4 64.36%, #f4f4f4 81.68%, #f5f5f5 84.16%, #f6f6f6 86.63%, #f8f8f8 90.35%, #f9f9f9 92.82%, #fbfbfb 95.30%, #fbfbfb 100%); box-shadow: 0 4px 9px rgb(0 0 0/.035); }
+.btn.ring::before { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 3px; background: var(--ring); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); pointer-events: none; }
+
+/* B2 Secondary: every other action */
+.btn.secondary { background: var(--white); box-shadow: -1.33px 0 0 -.83px #a0a0a0, 1.33px 0 0 -.83px #a0a0a0, 0 0 0 .5px #d7d7d7; }
+.btn.secondary::after { content: ""; position: absolute; inset: 2px 0 1.66px; z-index: -1; border-radius: inherit; pointer-events: none; background: linear-gradient(180deg, #fdfdfd, #fafafa 2%, #f8f8f8 4.5%, #f6f6f6 8.5%, #f4f4f4 13%, #f2f2f2 18%, #f2f2f2 35%, #f4f4f4 43%, #f6f6f6 55%, #f6f6f6 83%, #f8f8f8 92%, #fafafa 96%, #fdfdfd 99%, #fefefe); }
+
+/* B6 Dark Glass: the secondary button on a coloured card */
+.btn.dark { color: var(--white); background: rgb(36 36 36/.46); border: 1px solid rgb(255 255 255/.16); box-shadow: inset 1.5px 1.5px 1px rgb(255 255 255/.55), inset -1px -1px 1px rgb(255 255 255/.25); -webkit-backdrop-filter: blur(16px) saturate(140%); backdrop-filter: blur(16px) saturate(140%); }
