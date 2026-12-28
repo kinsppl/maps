@@ -1,0 +1,19 @@
+/* Copied unchanged from kinsppl/design-system a7b9528. Do not edit here. */
+/* The two glasses. Values are copied from Kinsmusic (kinsppl/music). */
+
+/* GL1 Nav Glass: always a button. Top nav only. */
+.gl1 { position: relative; isolation: isolate; color: var(--navy); background: none; border: 0; box-shadow: -1.33px 0 0 -.83px rgb(120 120 128/.75), 1.33px 0 0 -.83px rgb(120 120 128/.75), 0 0 0 .5px rgb(0 13 51/.2); }
+.gl1::before, .gl1::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; }
+.gl1::before { -webkit-backdrop-filter: blur(10px) saturate(110%); backdrop-filter: blur(10px) saturate(110%); }
+.gl1::after { background: linear-gradient(180deg, rgb(255 255 255/.5), rgb(255 255 255/.38) 16%, rgb(255 255 255/.38) 80%, rgb(255 255 255/.48)); box-shadow: inset 0 1.5px 1px -.5px rgb(255 255 255/.95), inset 0 -1.5px 1px -.5px rgb(255 255 255/.7), inset 1px 0 1px rgb(255 255 255/.5), inset -1px 0 1px rgb(255 255 255/.5); }
+
+/* GL2 Photo Glass: anything on a photo. Can be tapped or not. */
+.gl2 { color: var(--white); background: linear-gradient(180deg, rgb(255 255 255/.16), rgb(255 255 255/.02) 50%, rgb(255 255 255/.08)), rgb(0 0 0/.3); background-clip: padding-box; border: 1px solid rgb(255 255 255/.4); box-shadow: inset 0 .5px .5px rgb(255 255 255/.55), 0 2px 8px rgb(0 0 0/.18); -webkit-backdrop-filter: blur(12px) saturate(170%); backdrop-filter: blur(12px) saturate(170%); }
+
+/* States: the same for everything that can be tapped */
+.tap { cursor: pointer; transition: transform .12s ease, opacity .12s ease; -webkit-tap-highlight-color: transparent; }
+.tap:active, .tap.is-pressed { transform: var(--press); opacity: .7; }
+.tap:focus { outline: none; }
+.tap:focus-visible, .tap.is-focus { outline: 2px solid currentColor; outline-offset: 3px; }   /* keyboard only */
+.tap:disabled, .tap.is-off { opacity: var(--off); cursor: default; transform: none; }
+@media (prefers-reduced-motion: reduce) { .tap { transition: none; } }

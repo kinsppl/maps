@@ -1,0 +1,9 @@
+/* Copied unchanged from kinsppl/design-system a7b9528. Do not edit here. */
+.tabs { display: flex; padding: 4px; border-radius: var(--round); background: var(--page); box-shadow: inset 4px 4px 10px rgb(0 0 0/.1), inset -4px -4px 10px rgb(255 255 255/.95), 0 0 0 .5px rgb(0 0 0/.05); }
+.tabs button { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; height: 38px; border: 0; border-radius: var(--round); background: none; color: var(--navy); font: 600 13px/1 var(--font); letter-spacing: -.02em; }
+.tabs button[aria-pressed="true"] { background: var(--white); box-shadow: 0 2px 6px rgb(0 0 0/.08); } .tabs img { width: 18px; height: 18px; }
+.panel { padding: 16px; border-radius: 24px; background: var(--white); box-shadow: 0 1px 4px rgb(0 0 0/.04); } .panel + .panel { margin-top: 12px; }
+.tag { display: inline-flex; align-items: center; height: 26px; padding: 0 10px; border-radius: var(--round); background: rgb(0 13 51/.08); font: 600 12px/1 var(--font); } .tag.good { background: #d9f2e3; color: #0b4f2b; } .tag.bad { background: #fbe1e1; color: #8f1d22; }
+.btn.secondary.danger, .row.danger { color: #c0262d; } .btn.sos { color: #fff; background: #c0262d; }
+.lab { display: block; margin: 0 0 14px; font: 600 14px/20px var(--font); } .lab input, .lab textarea { box-sizing: border-box; display: block; width: 100%; height: 48px; margin-top: 6px; padding: 0 18px; border: 0; border-radius: 24px; background: rgb(0 13 51/.06); color: var(--navy); font: 500 16px/22px var(--font); outline: 0; resize: none; } .lab textarea { height: 120px; padding: 14px 18px; } .lab small { display: block; margin-top: 6px; font: 400 13px/18px var(--font); color: var(--quiet); }
+.two { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 10px; } .check { display: flex; gap: 12px; font: 500 14px/20px var(--font); } .check input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--navy); }

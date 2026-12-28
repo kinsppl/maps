@@ -1,17 +1,17 @@
 {
- "version": "8ec22950ad",
+ "version": "858c93b54b",
  "files": [
   {
    "path": "index.html",
-   "sha256": "528e9126ddeab5a868c222f8a64393cde7747b211de059ae49480dc3dc7539b9"
+   "sha256": "cffba00e719f68b356acccbbe3d3f4b73a5386dac49406dc07b684713229acd0"
   },
   {
    "path": "styles.css",
-   "sha256": "4cb35c5e7930995325c853e927e0a9ddddaa1fd7240ba1d718d5bed420cb355a"
+   "sha256": "0f0d3e1c4c66e15bf19317f6b4d0c408c0b0482b20d148f1abeeac1de7033266"
   },
   {
    "path": "app.js",
-   "sha256": "6c76473ddd10e74e9c4b95b14ced1e36231f371e27c5611bec8a0dfe0ff32343"
+   "sha256": "23dbb35e3ce25b027b719665f806717e2d30a838de10edcbfc4fefcd65db8b69"
   },
   {
    "path": "store.js",
@@ -23,11 +23,31 @@
   },
   {
    "path": "trail.js",
-   "sha256": "aa248e2f9832add0d9f4cad9a9c2df7e71a8426b74fcbd8ad85295b7ee26eb90"
+   "sha256": "40273f355a7e371fa48af0fa1b622063c7a086b225646347998ea86b66aadee1"
   },
   {
    "path": "manifest.webmanifest",
-   "sha256": "51a552cc65b16b4082c8e8494b8569184a0b94e8daac50480f197365d77d4539"
+   "sha256": "fe16fb28c3eb43934d329b4e0ead950ab0195170f93daccfc7bfd6a12049be26"
+  },
+  {
+   "path": "kins/buttons.css",
+   "sha256": "c5aeb14ce8ddc3a2381aec77a2bf2fc915b8a8ae7e03ee4e5171d41f033a6c2f"
+  },
+  {
+   "path": "kins/glass.css",
+   "sha256": "6323aff24d4ec04980c0848f528ac7598f1afdde6a1c3a8a6eec01723ed90d35"
+  },
+  {
+   "path": "kins/screens.css",
+   "sha256": "a8e4b87a7a2348b0ed1efb98172acff037d68ae13dca875b4951397018fbe873"
+  },
+  {
+   "path": "kins/sheet.css",
+   "sha256": "e9366debef30f0446b8828b8ef9f076050ea9d326197c4feb5e4d3acd5a18f76"
+  },
+  {
+   "path": "kins/tokens.css",
+   "sha256": "50d13112fde8c475b24fe4e66537eb9f2e6a9f4aa7568c03100e4e9a54fe18c1"
   },
   {
    "path": "vendor/LICENSES.txt",
