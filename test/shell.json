@@ -1,17 +1,17 @@
 {
- "version": "3df51080bf",
+ "version": "bc68f74f23",
  "files": [
   {
    "path": "index.html",
-   "sha256": "61c78d99cda4937a9838837551297dc2d10263a387a129d3bef67296aa41bee4"
+   "sha256": "cfa79696e09fcde176954c2addf174bf5d063edebc3d35ae550cac62cb7e0f13"
   },
   {
    "path": "styles.css",
-   "sha256": "06e1ac5de04571d2c517c0ea0b8e9eefe285ac08ece2ce045e748437f8cd6f05"
+   "sha256": "9bba9c5d9494fee941401580fdc0a1f996a1e88a1b01c35882f1963c69284a21"
   },
   {
    "path": "app.js",
-   "sha256": "52f241d47feac8a0c11dba410b2e9d82c90930422d83165d75a5f94fbf2de3e6"
+   "sha256": "688c231b5d0d1c6bc14df47d62db57278c8b22f9459215dc5d36fc59f11ccf52"
   },
   {
    "path": "store.js",
@@ -28,6 +28,10 @@
   {
    "path": "steps.js",
    "sha256": "fd03f3d99cf4e5a69e8190fc0bb44f2f5840af406784d4cc374fbd7e58b0a332"
+  },
+  {
+   "path": "ring.js",
+   "sha256": "307c1ac50d3c544ad48a0ef61604c4dd2f57b204398a2b390e352fa8575a5a09"
   },
   {
    "path": "manifest.webmanifest",
@@ -82,8 +86,12 @@
    "sha256": "d76e0be092a363bd530e6f142ba978ed53b4e90ef0b755d70234687c321396e4"
   },
   {
+   "path": "icons/cape-sketch.webp",
+   "sha256": "0565f5bed8b7c169f00519500f1c1199d617c8f4084fd049b46619b8b92ae8e5"
+  },
+  {
    "path": "icons/cape.webp",
-   "sha256": "da87a8362bb8393b5bc5a1a746f0270f142656662b5098a997292c886e4f19af"
+   "sha256": "e428cc73225fdacf9060476e7d31aa6a82f2bc8337d2d09fc2ca3aa9592def27"
   },
   {
    "path": "icons/icon-180.png",
@@ -96,6 +104,10 @@
   {
    "path": "icons/icon-512.png",
    "sha256": "b2f877e7d5c028ec994c8bd5f000eb88b4de90712fd6f149e66cd197b1da821e"
+  },
+  {
+   "path": "icons/ring.png",
+   "sha256": "e2484dafd97c2b42706390d7e9eb7da0a2d7c011da0a59c8e27c2646c3361e0c"
   }
  ]
 }
