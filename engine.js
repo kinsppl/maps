@@ -124,6 +124,7 @@ async function streets(m, N) {
   N.poiKey = N.pois.map(p => ' ' + plain(p[0])); N.placeKey = N.places.map(p => ' ' + plain(p[0])); return N;
 }
 const sayKind = k => k.replace(/_/g, ' ').replace(/^./, c => c.toUpperCase());
+async function places({ m, kinds }) { const N = await names(m), K = new Set(kinds.map(k => N.kinds.indexOf(k))); return N.pois.filter(p => K.has(p[1])).map(p => [p[0], +lon(p[2]).toFixed(6), +lat(p[3]).toFixed(6)]); }
 async function search({ m, q, near }) {
   const N = await streets(m, await names(m)), X = gx(near[0]), Y = gy(near[1]), M = 40075016.686 * Math.cos(near[1] * RAD) / WORLD, away = (x, y) => Math.hypot(x - X, y - Y) * M;
   const words = plain(q.split(',')[0]).split(' ').filter(Boolean); if (!words.length || words.join('').length < 2) return [];
@@ -143,4 +144,4 @@ async function search({ m, q, near }) {
   out.sort((a, b) => a.r - b.r || a.d - b.d); const got = []; for (const o of out) { if (got.length === 25) break; if (!got.some(g => g.name === o.name && Math.hypot(g.x - o.x, g.y - o.y) * M < 400)) got.push(o); }
   return got.map(o => { let a = '', bd = 4000; for (const p of N.places) { const d = Math.hypot(p[2] - o.x, p[3] - o.y) * M; if (d < bd && p[0] !== o.name) { bd = d; a = p[0]; } } return { name: o.name, at: [lon(o.x), lat(o.y)], sub: [o.t, a && 'near ' + a].filter(Boolean).join(', ') }; });
 }
-onmessage = async e => { const { id, job, ...a } = e.data; try { postMessage({ id, ok: await { route, search }[job](a) }); } catch (x) { postMessage({ id, err: x.message }); } };
+onmessage = async e => { const { id, job, ...a } = e.data; try { postMessage({ id, ok: await { route, search, places }[job](a) }); } catch (x) { postMessage({ id, err: x.message }); } };

@@ -1,4 +1,6 @@
 // Everything the app keeps lives here, in the phone's own storage.
+// The test copy lives in /test/ and shares the city maps of the real app.
+const TEST = location.pathname.includes('/test/'), MAPS = TEST ? '../maps/' : 'maps/', SHELL = TEST ? 'trailtest-' : 'app-';
 let dbp;
 const open = () => dbp ||= new Promise((ok, no) => {
   const r = indexedDB.open('offline-map', 1);
@@ -26,7 +28,7 @@ const base = m => `${m.city}/${m.version}/`;
 export async function checkApp() {
   if (!('serviceWorker' in navigator) || !('caches' in window)) return { ok: false, why: 'unsupported' };
   try {
-    const name = (await caches.keys()).filter(k => k.startsWith('app-')).pop();
+    const name = (await caches.keys()).filter(k => k.startsWith(SHELL)).pop();
     if (!name) return { ok: false, why: 'saving' };
     const c = await caches.open(name), list = await c.match('shell.json');
     if (!list) return { ok: false, why: 'saving' };
@@ -61,7 +63,7 @@ export async function keepStorage(ask) {
   try { return await navigator.storage.persisted() || (ask && await navigator.storage.persist()); } catch { return false; }
 }
 export const remoteManifest = async city => {
-  const r = await fetch(`maps/${city}/manifest.json`, { cache: 'no-store' });
+  const r = await fetch(`${MAPS}${city}/manifest.json`, { cache: 'no-store' });
   if (!r.ok) throw new Error('network');
   return r.json();
 };
@@ -71,7 +73,7 @@ async function piece(m, f) {
   for (let i = 0; i < 3; i++) {
     let buf;
     try {
-      const r = await fetch(`maps/${m.city}/${f.name}?v=${m.version}`, { cache: i ? 'reload' : 'default' });
+      const r = await fetch(`${MAPS}${m.city}/${f.name}?v=${m.version}`, { cache: i ? 'reload' : 'default' });
       if (!r.ok) throw new Error('network');
       buf = await r.arrayBuffer();
     } catch { err = new Error('network'); if (!navigator.onLine) break; await new Promise(r => setTimeout(r, 600 * (i + 1))); continue; }

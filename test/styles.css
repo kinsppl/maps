@@ -102,3 +102,7 @@ body.low .row i[style*="#000d33"],body.low .switch i[style*="#000d33"]{backgroun
 /* From the Claude design system, page Button. Negative: only the last step before deleting. Warning: only Repair. */
 .btn.negative{color:#fff;background:#B02A1B}.btn.negative:active{background:#8C2115;opacity:1}.btn.warning{color:#7b6c2c;background:linear-gradient(180deg,#f0edd2a1 0px,#ede8c494 1px,#ebe5bc8c 2px,#e9e3b789 3px,#e8e2b486 4px,#e7e1b084 5px,#e7e0ae82 6.5px,#e6dfab80 8px,#e6dfab80 calc(100% - 8px),#e7e0ae82 calc(100% - 6.5px),#e7e1b084 calc(100% - 5px),#e8e2b486 calc(100% - 4px),#e9e3b789 calc(100% - 3px),#ebe5bc8c calc(100% - 2px),#ede8c494 calc(100% - 1px),#f0edd2a1 calc(100% - 0px)),#fff}
 @media (orientation:landscape) and (max-height:560px){body.open #toast,body.placing #toast{left:calc(50% + 188px);max-width:calc(100% - 420px)}}
+ol.steps{padding-left:22px}#tbar .modes{margin-top:12px}
+.btn.round{flex:none}#tback{width:100%;box-shadow:var(--lift)}
+.me.est{background:#fff;box-shadow:0 0 0 5px var(--here),0 2px 8px rgb(0 13 51/.4);width:14px;height:14px}
+body.blank .mark,body.blank .maplibregl-ctrl-scale{display:none}body.blank #map{background:var(--page)}

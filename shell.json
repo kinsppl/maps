@@ -1,29 +1,57 @@
 {
- "version": "66c8ac1909",
+ "version": "ae1ea62251",
  "files": [
   {
    "path": "index.html",
-   "sha256": "2751f6f7c2f98c706fee47ec8e6bb3deead0b74aed48ad8087430e420a7d452d"
+   "sha256": "a081dda1fd2f19faa061190334751bc99e23a35c41126c25a565a78258c225f8"
   },
   {
    "path": "styles.css",
-   "sha256": "a7ee289472bd6e4ec9751e7ab066581153d5ce234fe08e9a9eeeb9e713f0acc8"
+   "sha256": "b0adf8639623d5ab0504ea4086404e882eb9338abac9f0679ce47bc398aa79c6"
   },
   {
    "path": "app.js",
-   "sha256": "004373431710161a1fe0a29e2a1ab3b17f82ac665cdc2178afb04724fd148664"
+   "sha256": "d965518676b3660bb4dafc6faac14d8f9f28e123feab0514b8ac2ec8ae6842d8"
   },
   {
    "path": "store.js",
-   "sha256": "5965ba4225e9b2bd95a7a17003a12e44c0d3d5c8b08c38f4966d878331cf2a91"
+   "sha256": "d917d8eb17a2b798237e8ad211e34ca30e47202e1104f8620eb7e00a136536d9"
   },
   {
    "path": "engine.js",
-   "sha256": "7e41f2357f27954b55b8ba45919f1dd3d1e13e9b2850f3ee5f0e10f6178c8d19"
+   "sha256": "e5d4fe21b583c98ed2a7b361127113b9a033ed05eb7b7e7a71c236adf436ef90"
+  },
+  {
+   "path": "trail.js",
+   "sha256": "bfb22c4a7eac44382f326491651d78cfc96e80a11edfc74c80a194b702d46d90"
+  },
+  {
+   "path": "steps.js",
+   "sha256": "fd03f3d99cf4e5a69e8190fc0bb44f2f5840af406784d4cc374fbd7e58b0a332"
   },
   {
    "path": "manifest.webmanifest",
-   "sha256": "ca1d6db81cffd6b4f4e4656c8e470f2b725f3c59cd0b31c533e801b66608eb22"
+   "sha256": "e5ee3083dc1104f58fd0fb58caec6503afbfd93eadec96ad1e6ed1fdd01348ab"
+  },
+  {
+   "path": "kins/buttons.css",
+   "sha256": "c5aeb14ce8ddc3a2381aec77a2bf2fc915b8a8ae7e03ee4e5171d41f033a6c2f"
+  },
+  {
+   "path": "kins/glass.css",
+   "sha256": "6323aff24d4ec04980c0848f528ac7598f1afdde6a1c3a8a6eec01723ed90d35"
+  },
+  {
+   "path": "kins/screens.css",
+   "sha256": "a8e4b87a7a2348b0ed1efb98172acff037d68ae13dca875b4951397018fbe873"
+  },
+  {
+   "path": "kins/sheet.css",
+   "sha256": "e9366debef30f0446b8828b8ef9f076050ea9d326197c4feb5e4d3acd5a18f76"
+  },
+  {
+   "path": "kins/tokens.css",
+   "sha256": "50d13112fde8c475b24fe4e66537eb9f2e6a9f4aa7568c03100e4e9a54fe18c1"
   },
   {
    "path": "vendor/LICENSES.txt",
