@@ -51,6 +51,7 @@ function blank() {
   const m = X.map(), off = !!(S && S.rel); document.body.classList.toggle('blank', off); if (!m || !m.getSource('trail') || blank.on === off && blank.map === m) return; blank.on = off; blank.map = m;
   for (const l of m.getStyle().layers) if (!/^(trail|trail-gap|acc)$/.test(l.id)) m.setLayoutProperty(l.id, 'visibility', off && l.type !== 'background' ? 'none' : 'visible');
 }
+export const walking = () => !!active();
 export const counting = () => W.on;
 const word = r => Math.abs(r) < 30 ? 'Go straight' : Math.abs(r) > 140 ? 'Turn around' : `Turn ${r > 0 ? 'right' : 'left'}`;
 

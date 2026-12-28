@@ -299,6 +299,7 @@ const sorted = () => [...mine.places].sort((a, b) => order.indexOf(a.type) - ord
 
 // The last step before something is deleted for good: Keep it, or the filled red button.
 const sure = o => open('sure', o);
+const OUT = '<svg class="out" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 16 17 7M9 7h8v8"/></svg>';
 const VIEWS = {
   sure() { const o = view; return sheetHead(o.title, o.sub) + `<div class="two"><button class="second btn secondary tap" data-do="sureno"><span class="t">${o.calm ? 'Not yet' : 'Keep it'}</span></button><button class="btn ${o.calm ? 'primary' : 'negative'} tap" data-do="sureyes"><span class="t">${esc(o.yes || 'Delete')}</span></button></div>`; },
   trail: () => T.sheet(), pins: () => T.tip(),
@@ -368,6 +369,7 @@ const VIEWS = {
     }).join('');
     return sheetHead(all ? 'Offline Ready' : 'Get ready for offline', all ? 'Everything is saved and checked' : 'Use Wi-Fi and keep the app open') +
       `<div class="panel"><div class="who"><span><b>The app</b><small class="${appOk.ok ? 'ok' : ''}">${appOk.ok ? 'Offline Ready' : { saving: 'Saving…', missing: 'Some files are missing. Open the app once with internet.', unsupported: 'This browser cannot save the app.' }[appOk.why]}</small></span>${appOk.ok ? `<i class="okay tag good">${icon('tick')}</i>` : ''}</div></div>` + packs +
+      (calm() && Object.values(S.packs).some(p => p.state === 'ready') ? `<a class="row tap cape" href="${CAPE}" target="_blank" rel="noopener"><img src="icons/cape.webp" alt="" width="56" height="56"><span><b>Revival Cape</b><small>A wearable shelter you can walk in</small></span>${OUT}</a>` : '') +
       `<button class="second btn secondary wide tap" data-do="import"><span class="t">Load a map or backup from Files</span></button><p class="soft" id="room"></p><p class="soft">${kept ? 'Your phone agreed to keep these files.' : 'Your phone may delete saved files if it runs very low on space.'} Open the app now and then to check it still says Offline Ready.</p>`;
   }
 };
@@ -455,7 +457,10 @@ const DO = {
   recheck(e) { S.recheck(e.dataset.c, refresh); },
   browser() { mine.browser = true; saveMine(); $('#install').hidden = true; }
 };
-const cities = on => { $('#cities').hidden = !on; $('#logo').setAttribute('aria-expanded', on); };
+// The Revival Cape. Shown only when life is calm: internet on, no walk, no route, no low power.
+const CAPE = 'https://kinsppl.github.io/bluejesus/?from=map';
+const calm = () => navigator.onLine && !mine.low && !target && !T.walking();
+const cities = on => { $('#cape').hidden = !calm(); $('#cities').hidden = !on; $('#logo').setAttribute('aria-expanded', on); };
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#cities').hidden) { cities(false); $('#logo').focus(); } });
 document.addEventListener('pointerdown', e => { if (!e.target.closest('#brand')) cities(false); }, true);
 document.addEventListener('click', e => {
