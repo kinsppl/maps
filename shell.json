@@ -1,5 +1,5 @@
 {
- "version": "694e9449f1",
+ "version": "8ec22950ad",
  "files": [
   {
    "path": "index.html",
@@ -7,11 +7,11 @@
   },
   {
    "path": "styles.css",
-   "sha256": "96377bb3223a0cbf09248b6d1ed718cfa184e33762f1cc4e1c862fd08959ab5b"
+   "sha256": "4cb35c5e7930995325c853e927e0a9ddddaa1fd7240ba1d718d5bed420cb355a"
   },
   {
    "path": "app.js",
-   "sha256": "c3ac6930c528e65f6442878f3927a6aae0f30248c1744343e620232b058457a9"
+   "sha256": "6c76473ddd10e74e9c4b95b14ced1e36231f371e27c5611bec8a0dfe0ff32343"
   },
   {
    "path": "store.js",
@@ -23,7 +23,7 @@
   },
   {
    "path": "trail.js",
-   "sha256": "961d1610e80a8d75b88d9f26e9f074f261bcc7f27fc15084392762e60066cfcf"
+   "sha256": "aa248e2f9832add0d9f4cad9a9c2df7e71a8426b74fcbd8ad85295b7ee26eb90"
   },
   {
    "path": "manifest.webmanifest",
