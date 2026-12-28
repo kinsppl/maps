@@ -30,6 +30,8 @@ const P = {
   wave: '<path d="M3 9c2-2 4-2 6 0s4 2 6 0 4-2 6 0M3 15c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/>',
   walk: '<circle cx="13" cy="4.500" r="1.500"/><path d="m8 21 3-6-1-6 4 1 2 3h3M10 9l-3 2v3m5 1 3 6"/>',
   car: '<path d="M4 16v-4l2-5.500h12L20 12v4zM4 12h16M6.500 16v2.500M17.500 16v2.500"/>',
+  warm: '<path d="M12 3c1 3.500 5 5.500 5 10.500a5 5 0 0 1-10 0c0-2 1-3.300 2-4.300.3 1.300 1 2 1.800 2.300C10.300 8.500 10.500 5.500 12 3Z"/>',
+  steps: '<path d="M8 4c2 0 2.600 2 2.600 4.200S10 12 8.300 12 6 10.500 6 8.200 6.300 4 8 4ZM6.500 14.500h3.300c0 2-.500 3-1.700 3s-1.600-1-1.600-3ZM16 7c1.700 0 2 1.900 2 4.200S17.300 15 15.700 15s-2.300-1.600-2.300-3.800S14 7 16 7Zm-1.800 10.500h3.300c0 2-.400 3-1.600 3s-1.700-1-1.700-3Z"/>',
   bolt: '<path d="M13 3 5 14h6l-1 7 8-11h-6z"/>', snow: '<path d="M12 3v18M4 7.500l16 9M20 7.500l-16 9"/>', sun: '<circle cx="12" cy="12" r="4"/><path d="M12 3v2m0 14v2M3 12h2m14 0h2M5.600 5.600 7 7m10 10 1.400 1.400M5.600 18.400 7 17M17 7l1.400-1.400"/>', wind: '<path d="M3 9h11a2.500 2.500 0 1 0-2.500-2.500M3 13h15a2.500 2.500 0 1 1-2.500 2.500M3 17h7a2 2 0 1 1-2 2"/>',
   x: '<path d="M6 6l12 12M18 6 6 18"/>', tick: '<path d="m5 12.500 4.500 4.500L19 7.500"/>', arrow: '<path d="M12 20V5m0 0-6 6m6-6 6 6"/>'
 };
@@ -46,9 +48,10 @@ const FLOOD = {
   dallas: 'Blue shows places with at least a 1 in 100 chance of flooding each year. Source: FEMA National Flood Hazard Layer.'
 };
 const TOPICS = [
-  { name: 'Power cut', icon: 'bolt', from: 'Ontario (ontario.ca/poweroutages)', parts: [['Do now', ['Keep the fridge and freezer closed. A fridge stays cold for about 4 hours. A full freezer lasts about 2 days, and a half-full one about 1 day.', 'Turn heating or cooling down to the minimum.', 'If home gets too hot or too cold and it is safe to leave, go somewhere else.']], ['Never', ['Never use a barbecue, camp stove or generator indoors. The fumes can kill you, and you cannot smell them.', 'Never use a gas stove or oven to heat your home.']], ['Alarm sounds', ['If a carbon monoxide alarm sounds, get everyone outside and call 911.']]] },
+  { name: 'Blackout', icon: 'bolt', from: 'Ontario (ontario.ca), Canada.ca, the City of Toronto and Ready.gov', parts: [['Do this first', ['Look outside or ask a neighbour. Is it only your home?', 'Unplug heaters, cooking appliances and electronics. Leave one light on, so you see when the power is back.', 'Turn the heating down to the minimum.', 'Keep the fridge and freezer closed. A fridge stays cold for about 4 hours. A full freezer lasts about 2 days, and a half-full one about 1 day.', 'Stay in one room, close the other doors and wear layers.', 'Check on older neighbours and people who live alone.', 'If home gets too cold and it is safe outside, go to a warm place.']], ['Never', ['Never use a barbecue, camp stove or generator indoors. The fumes can kill you, and you cannot smell them.', 'Never use a gas stove or oven to heat your home.', 'Stay at least 10 metres (33 feet) away from fallen wires.']], ['Call 911', ['If a carbon monoxide alarm sounds, get everyone outside, then call.', 'If someone needs a medical machine that has no power.']]] },
   { name: 'Flood', icon: 'wave', from: 'Ready.gov (ready.gov/floods)', parts: [['Do now', ['Go to higher ground or a higher floor.', 'Leave right away if officials tell you to.', 'Do not walk, swim or drive through flood water. 6 inches (15 cm) of moving water can knock you down. 1 foot (30 cm) can carry a car away.', 'Stay off bridges over fast water.']], ['If you are trapped', ['In a building, go to the highest floor. Do not go into a closed attic. Go on the roof only if you must, then signal for help.', 'In a car in fast water, stay inside. If water rises inside the car, get on the roof.']]] },
   { name: 'Tornado', icon: 'wind', from: 'Ready.gov (ready.gov/tornado) and the US National Weather Service', parts: [['Do now', ['Go to a basement, storm cellar or safe room.', 'If there is none, go to a small inside room on the lowest floor of a strong building.', 'Stay away from windows, doors and outside walls.', 'Cover your head and neck with your arms, and use blankets or furniture around you.', 'Leave a mobile home and go to the nearest strong building.']], ['In a car', ['Do not shelter under a bridge or overpass.', 'If flying debris hits you, park out of traffic, keep your seat belt on, get your head below the windows and cover it.', 'If you can safely get much lower than the road, lie there and cover your head.']], ['After', ['Stay away from fallen power lines.', 'Send texts instead of calling, and keep calls for emergencies.']]] },
+  { name: 'Safe water', icon: 'water', from: 'the CDC (cdc.gov/water-emergency)', parts: [['First choice', ['Drink bottled water, and use it for cooking and brushing teeth.']], ['Boil it: the best way', ['Boil clear water hard for 1 minute.', 'Let it cool. Keep it in a clean container with a lid.']], ['If you cannot boil it', ['Use plain, unscented household bleach that says 5% to 9%.', 'Add 8 drops (0.5 mL) to 1 gallon (3.8 L) of clear water. Mix well.', 'Wait 30 minutes before you drink it.']], ['Never', ['Never mix bleach with other cleaners.', 'Never drink water from radiators or the heating boiler.', 'Boiling and bleach do not remove fuel or chemicals. If the water may have them, do not drink it.']]] },
   { name: 'Extreme cold', icon: 'snow', from: 'the US National Weather Service and CDC', parts: [['Do now', ['Stay inside. If you go out, cover your nose, ears, cheeks, chin, fingers and toes.', 'Wear warm, dry layers and a hat.', 'Never heat your home with a gas oven, barbecue or camp stove.']], ['Dangerous body cold (hypothermia)', ['Signs: shivering, very tired, confused, fumbling hands, memory loss, slurred speech, sleepy.', 'Below 95°F (35°C) is an emergency. Call 911.', 'Move the person somewhere warm. Warm the chest, neck and head first. Keep them dry and wrapped.']], ['Frozen skin (frostbite)', ['Signs: no feeling, pale or waxy skin on the face, fingers or toes.', 'Do not rub it and do not use a heating pad. Warm it with body heat and get medical help.']]] },
   { name: 'Extreme heat', icon: 'sun', from: 'Ready.gov (ready.gov/heat)', parts: [['Do now', ['Go somewhere with air conditioning, or a cooling centre.', 'Drink plenty of fluids. Take cool showers or baths.', 'Never leave people or pets in a closed car.', 'Check on older people and neighbours.']], ['Heat stroke: call 911', ['Signs: body above 103°F (39.4°C), hot red skin, fast strong pulse, dizzy, confused or passed out.', 'Move the person to a cool place and take off outer clothing.', 'Put cold wet cloths or ice packs on the head, neck, armpits and groin, or soak their clothes with cool water.']], ['Heat exhaustion', ['Signs: heavy sweating, pale skin, cramps, tired, weak, dizzy, headache, sick to the stomach.', 'Move to a cooler place, loosen clothing and sip water.', 'Get medical help if it gets worse or lasts more than 1 hour.']]] }
 ];
@@ -56,7 +59,8 @@ const HELP = {
   hospital: { label: 'Hospitals', one: 'Hospital', icon: 'cross', color: '#c0262d' },
   pharmacy: { label: 'Pharmacies', one: 'Pharmacy', icon: 'pill', color: '#117a3d' },
   food: { label: 'Food', one: 'Food store', icon: 'food', color: '#b54708' },
-  water: { label: 'Water', one: 'Drinking water', icon: 'water', color: '#0b6bcb' }
+  water: { label: 'Water', one: 'Drinking water', icon: 'water', color: '#0b6bcb' },
+  warm: { label: 'Warm places', one: 'Warm place', icon: 'warm', color: '#9d174d', note: 'Libraries and community centres from the saved map, not live. They may be closed or have no power too. If a phone works, call 311 to ask what is open.' }
 };
 const TABS = [['go', 'home', 'Get Home'], ['places', 'pin', 'My places'], ['help', 'help', 'Help'], ['contacts', 'phone', 'Contacts'], ['offline', 'save', 'Offline']];
 
@@ -151,8 +155,14 @@ function drawPins() {
 }
 function drawHelp() {
   if (!map || !map.getSource('help')) return;
+  if (mine.show.warm || kind === 'warm' && tab === 'help') loadWarm();
   const on = k => mine.show[k] || (k === kind && (tab === 'help' || tab === 'spot'));
   map.getSource('help').setData({ type: 'FeatureCollection', features: help.flatMap((h, i) => on(h[0]) ? [{ type: 'Feature', geometry: { type: 'Point', coordinates: [h[2], h[3]] }, properties: { i, name: h[1], color: HELP[h[0]].color } }] : []) });
+}
+// Libraries and community centres are already in the saved search file, so they need no extra download
+async function loadWarm() {
+  const c = city; if (loadWarm.on === c || !has('search.json') || help.some(h => h[0] === 'warm')) return; loadWarm.on = c;
+  try { const r = await ask('places', { kinds: ['library', 'community_centre'] }); if (c === city) { help = [...help, ...r.map(p => ['warm', ...p])]; drawHelp(); if (tab === 'help') refresh(); } } catch { toast('Warm places could not be read. Check the files in Offline.'); } loadWarm.on = null;
 }
 async function drawFlood() {
   if (!map || !map.getSource('flood')) return; const c = city;
@@ -165,7 +175,7 @@ function drawMe() {
   const r = me.acc / 111320, k = Math.cos(rad(me.at[1])), ring = [];
   for (let i = 0; i <= 48; i++) ring.push([me.at[0] + r / k * Math.cos(i / 24 * Math.PI), me.at[1] + r * Math.sin(i / 24 * Math.PI)]);
   map.getSource('me').setData({ type: 'Feature', geometry: { type: 'Polygon', coordinates: [ring] }, properties: {} });
-  if (!meDot) { const e = document.createElement('div'); e.className = 'me'; e.innerHTML = '<i></i>'; meDot = new maplibregl.Marker({ element: e, rotationAlignment: 'map' }).setLngLat(me.at).addTo(map); } else meDot.setLngLat(me.at);
+  if (meDot) meDot.getElement().classList.toggle('est', !!me.est); if (!meDot) { const e = document.createElement('div'); e.className = 'me'; e.innerHTML = '<i></i>'; meDot = new maplibregl.Marker({ element: e, rotationAlignment: 'map' }).setLngLat(me.at).addTo(map); } else meDot.setLngLat(me.at);
 }
 
 /* ---------- turning the map ---------- */
@@ -174,6 +184,7 @@ function turned() {
   $('#locate').classList.toggle('on', turnWith); if (target) spinArrow();
 }
 async function startCompass() {
+  const M = window.DeviceMotionEvent; if (M) (M.requestPermission ? M.requestPermission() : Promise.resolve('granted')).then(v => { if (v === 'granted') T.motion(); }).catch(() => {});
   try { if (typeof DeviceOrientationEvent === 'undefined') return false; if (DeviceOrientationEvent.requestPermission && await DeviceOrientationEvent.requestPermission() !== 'granted') return false; } catch { return false; }
   const seen = e => { const way = T.turn(e); if (document.body.classList.contains('ar')) { if (meDot && way != null) { meDot.setRotation(way); meDot.getElement().classList.add('aim'); } return; } const h = e.webkitCompassHeading ?? (e.absolute && e.alpha != null ? 360 - e.alpha : null); if (h == null || Number.isNaN(h)) return; const v = (h + (screen.orientation ? screen.orientation.angle : window.orientation || 0) + 360) % 360, t = Date.now(); if (heading && t - heading.t < (mine.low ? 500 : 80)) return; heading = { v, t }; if (meDot) { meDot.setRotation(v); meDot.getElement().classList.add('aim'); } if (turnWith && map && !map.isMoving()) map.jumpTo({ bearing: v }); };
   if (!startCompass.on) { startCompass.on = true; addEventListener('deviceorientation', seen); addEventListener('deviceorientationabsolute', seen); } return true;
@@ -197,9 +208,10 @@ function drawRuler() {
 /* ---------- where I am ---------- */
 function startGps() {
   if (!navigator.geolocation) { gpsError = 'This phone does not share its location.'; return refresh(); }
-  if (watch !== null) { navigator.geolocation.clearWatch(watch); clearInterval(watch); }
+  if (watch !== null) { if (startGps.timer) clearInterval(watch); else navigator.geolocation.clearWatch(watch); } startGps.timer = !!mine.low;
   gpsError = null;
   const got = p => {
+    if (!T.fix({ at: [p.coords.longitude, p.coords.latitude], acc: p.coords.accuracy, t: p.timestamp })) return;
     const first = !me; me = { at: [p.coords.longitude, p.coords.latitude], acc: p.coords.accuracy, t: p.timestamp }; gpsError = null;
     if (!mine.gps) { mine.gps = true; saveMine(); }
     drawMe(); if (follow) goMe(first); onTrip(); drawGuide(); T.gps(); if (['go', 'help', 'steps'].includes(tab)) refresh();
@@ -230,14 +242,14 @@ const mins = t => t < 3600 ? `${Math.max(1, Math.round(t / 60))} min` : `${Math.
 const spinArrow = () => { const e = $('#guide .dir.go'); if (e && me && target) e.style.transform = `rotate(${bearing(me.at, target.at) - (map ? map.getBearing() : 0)}deg)`; };
 let endPin = null;
 function drawGuide() {
-  const at = target && !mine.places.some(p => p.lon === target.at[0] && p.lat === target.at[1]) ? target.at : null;
+  const at = target && !target.trail && !mine.places.some(p => p.lon === target.at[0] && p.lat === target.at[1]) ? target.at : null;
   if (!at || !map) { if (endPin) endPin.remove(); endPin = null; } else if (!endPin || endPin.for !== map || endPin.getLngLat().lng !== at[0]) { if (endPin) endPin.remove(); endPin = new maplibregl.Marker({ color: '#c0262d' }).setLngLat(at).addTo(map); endPin.for = map; }
   const g = $('#guide'), src = map && map.getSource('line'), road = map && map.getSource('trip');
   const showLine = d => src && src.setData(d), showRoad = d => road && road.setData(d);
-  if (!target) { g.hidden = true; showLine(empty); showRoad(empty); return; }
+  if (!target) { g.hidden = true; showLine(empty); showRoad(empty); return T.sync(); }
   g.hidden = false; const by = target.by;
-  const pick = `<div class="modes tabs" role="group" aria-label="How to get there">${[['line', 'near', 'Direct'], ['walk', 'walk', 'Walk'], ['drive', 'car', 'Drive']].map(([k, i, l]) => `<button data-by="${k}" aria-pressed="${by === k}">${icon(i)}<span class="t">${l}</span></button>`).join('')}</div>`;
-  const card = (dir, big, small, end = '') => { g.innerHTML = `<div class="top">${dir}<div class="gt"><b>${esc(target.name)}</b>${big ? `<span class="big">${big}</span>` : ''}<span>${small}</span></div><button class="btn secondary round tap" data-do="stop" aria-label="Stop">${icon('x')}</button></div>${end}${pick}`; };
+  const pick = target.trail ? T.pick('streets') : `<div class="modes tabs" role="group" aria-label="How to get there">${[['line', 'near', 'Direct'], ['walk', 'walk', 'Walk'], ['drive', 'car', 'Drive']].map(([k, i, l]) => `<button data-by="${k}" aria-pressed="${by === k}">${icon(i)}<span class="t">${l}</span></button>`).join('')}</div>`;
+  const card = (dir, big, small, end = '') => { g.innerHTML = `<div class="top">${dir}<div class="gt"><b>${esc(target.name)}</b>${big ? `<span class="big">${big}</span>` : ''}<span>${small}</span></div><button class="btn secondary round tap" data-do="stop" aria-label="Stop">${icon('x')}</button></div>${end}${target.trail && trip && trip.dist - trip.on < 25 ? '' : pick}`; };
   const old = me && Date.now() - me.t > 90000 ? ` Your location is ${Math.round((Date.now() - me.t) / 60000)} min old.` : '';
   if (!me) { card(`<div class="dir wait">${icon('near')}</div>`, '', esc(gpsError || 'Finding where you are…')); showLine(empty); showRoad(empty); return; }
   if (by === 'line') {
@@ -248,17 +260,18 @@ function drawGuide() {
   showLine(empty); const ic = `<div class="dir">${icon(by === 'walk' ? 'walk' : 'car')}</div>`;
   if (!trip) { showRoad(empty); return card(ic, '', tripBusy ? 'Finding the way…' : esc(target.fail || 'Finding the way…')); }
   const left = trip.dist - trip.on, next = trip.steps[trip.step + 1], here = trip.steps[trip.step], to = next ? trip.done[next.at] - trip.on : 0;
-  if (left < 25) card(ic, 'You are there', '');
-  else card(ic, `${far(left)} · ${mins(trip.time * left / trip.dist)}`, `Not live. Roads may be closed.${old}`, `<button class="next" data-do="steps"><span><b>${esc(trip.on < 5 ? here.text : next.text)}</b><small>${trip.on < 5 ? `for ${far(here.l)}` : next.text === 'Arrive' ? `${far(to)} left` : `in ${far(to)}`}</small></span><em>All steps</em></button>`);
+  if (left < 25) card(ic, target.trail ? 'You made it' : 'You are there', '');
+  else card(ic, `${far(left)} · ${mins(trip.time * left / trip.dist)}`, me.est ? 'No GPS. Counting your steps.' : `Not live. Roads may be closed.${old}`, `<button class="next" data-do="steps"><span><b>${esc(trip.on < 5 ? here.text : next.text)}</b><small>${trip.on < 5 ? `for ${far(here.l)}` : next.text === 'Arrive' ? `${far(to)} left` : `in ${far(to)}`}</small></span><em>All steps</em></button>`);
   showRoad({ type: 'Feature', geometry: { type: 'LineString', coordinates: trip.coords }, properties: {} });
 }
 async function findTrip(fit) {
   if (!target || target.by === 'line' || !me) return;
+  if (target.trail && (!has('roads.bin') || !inside(city, me.at) || !inside(city, target.at))) return T.noStreets();
   if (!has('roads.bin')) { trip = null; target.fail = 'Update this map in Offline to get routes.'; return drawGuide(); }
   if (!inside(city, me.at) || !inside(city, target.at)) { trip = null; target.fail = 'Routes work only when you and the place are both on this map. Use Direct.'; return drawGuide(); }
   if (tripBusy) return; const t = target; tripBusy = true; tripT = Date.now(); target.fail = ''; drawGuide(); let r;
   try { r = await ask('route', { from: me.at, to: t.at, mode: t.by }); } catch { r = { fail: 'engine' }; }
-  tripBusy = false; if (target !== t) return findTrip(true);
+  tripBusy = false; if (target !== t) return findTrip(true); if (t.trail && (r.fail || metres(me.at, r.coords[0]) > 80)) return T.noStreets();
   if (r.fail) { trip = null; t.fail = `No ${t.by === 'walk' ? 'walking' : 'driving'} route found on the saved map. Use Direct.`; }
   else { trip = { ...r, on: 0, step: 0 }; if (r.gap > 60) toast(`The route ends ${far(r.gap)} from the place`); }
   drawGuide(); if (fit && trip) fitTo(trip.coords); if (tab === 'steps') refresh();
@@ -270,10 +283,10 @@ function onTrip() {
   trip.step = 0; trip.steps.forEach((s, i) => { if (s.at <= bi && i < trip.steps.length - 1) trip.step = i; });
   if (bd > Math.max(target.by === 'walk' ? 50 : 90, me.acc * 1.5) && Date.now() - tripT > 12000) findTrip();
 }
-function fitTo(pts) { if (!map) return; const b = new maplibregl.LngLatBounds(pts[0], pts[0]); pts.forEach(p => b.extend(p)); const land = innerWidth > innerHeight && innerHeight < 560; turnWith = false; map.fitBounds(b, { padding: land ? { top: 70, bottom: 30, left: 420, right: 80 } : { top: 345, bottom: 50, left: 45, right: 75 }, maxZoom: 16, bearing: map.getBearing(), animate: !mine.low }); }
-function guide(name, at) {
+function fitTo(pts) { if (!map) return; const b = new maplibregl.LngLatBounds(pts[0], pts[0]); pts.forEach(p => b.extend(p)); const land = innerWidth > innerHeight && innerHeight < 560; turnWith = false; map.fitBounds(b, { padding: land ? { top: 70, bottom: 30, left: 420, right: 80 } : { top: 345, bottom: 50, left: 45, right: 75 }, maxZoom: T.counting() ? 18.5 : 16, bearing: map.getBearing(), animate: !mine.low }); }
+function guide(name, at, trail) {
   if (document.querySelector('#tbar:not([hidden])')) document.querySelector('[data-t=stopback]').click();
-  const d = me ? metres(me.at, at) : 0, ready = has('roads.bin'); target = { name, at, by: ready ? mine.by || (d > 4000 ? 'drive' : 'walk') : 'line' }; trip = null; close(); if (watch === null) startGps(); drawGuide();
+  const d = me ? metres(me.at, at) : 0, ready = has('roads.bin'); target = trail ? { name, at, by: 'walk', trail } : { name, at, by: ready ? mine.by || (d > 4000 ? 'drive' : 'walk') : 'line' }; trip = null; close(); if (watch === null) startGps(); drawGuide();
   if (me) { if (target.by !== 'line') findTrip(true); else fitTo([me.at, at]); } else if (map) move({ center: at, zoom: 14 });
 }
 
@@ -287,8 +300,8 @@ const sorted = () => [...mine.places].sort((a, b) => order.indexOf(a.type) - ord
 // The last step before something is deleted for good: Keep it, or the filled red button.
 const sure = o => open('sure', o);
 const VIEWS = {
-  sure() { const o = view; return sheetHead(o.title, o.sub) + `<div class="two"><button class="second btn secondary tap" data-do="sureno"><span class="t">Keep it</span></button><button class="btn negative tap" data-do="sureyes"><span class="t">${esc(o.yes || 'Delete')}</span></button></div>`; },
-  trail: () => T.sheet(),
+  sure() { const o = view; return sheetHead(o.title, o.sub) + `<div class="two"><button class="second btn secondary tap" data-do="sureno"><span class="t">${o.calm ? 'Not yet' : 'Keep it'}</span></button><button class="btn ${o.calm ? 'primary' : 'negative'} tap" data-do="sureyes"><span class="t">${esc(o.yes || 'Delete')}</span></button></div>`; },
+  trail: () => T.sheet(), pins: () => T.tip(),
   go() {
     const homes = sorted().filter(p => p.type === 'home'), meet = sorted().filter(p => p.type === 'near' || p.type === 'far');
     return sheetHead('Get Home', 'Works with no internet') + (gpsError ? `<p class="note">${esc(gpsError)}</p>` : '') +
@@ -311,18 +324,18 @@ const VIEWS = {
       <label class="lab">Group<input name="group" maxlength="30" value="${esc(p.group)}" placeholder="Optional, like School or Work" list="groups" autocomplete="off"></label><datalist id="groups">${groups().map(g => `<option value="${esc(g)}">`).join('')}</datalist><button class="main btn primary wide tap"><span class="t">Save</span></button></form>`;
   },
   help() {
-    const learn = `<button class="row tap" data-do="topics"><i style="background:#000d33">${icon('book')}</i><span><b>What to do</b><small>Power cut, flood, tornado, cold, heat</small></span></button>`;
-    if (!S.packs[city].active) return sheetHead('Help nearby') + learn + `<p class="body">Download the ${CITY[city].name} map first.</p><button class="main btn primary wide tap" data-tab="offline"><span class="t">Go to downloads</span></button>`;
+    const learn = `<button class="row tap" data-do="topics"><i style="background:#000d33">${icon('book')}</i><span><b>What to do</b><small>Flood, tornado, safe water, cold, heat</small></span></button>`, black = `<button class="row tap" data-topic="0"><i>${icon('bolt')}</i><span><b>Blackout</b><small>Do this first</small></span></button>`;
+    if (!S.packs[city].active) return sheetHead('Help nearby') + black + learn + `<p class="body">Download the ${CITY[city].name} map first.</p><button class="main btn primary wide tap" data-tab="offline"><span class="t">Go to downloads</span></button>`;
     const from = me && inside(city, me.at) ? me.at : map ? map.getCenter().toArray() : CITY[city].centre;
     const list = help.map((h, i) => [h, i]).filter(([h]) => h[0] === kind).map(([h, i]) => [h, i, metres(from, [h[2], h[3]])]).sort((a, b) => a[2] - b[2]).slice(0, 25);
-    return sheetHead('Help nearby', from === (me && me.at) ? 'Nearest to you' : 'Nearest to the middle of the map') + learn +
+    return sheetHead('Help nearby', from === (me && me.at) ? 'Nearest to you' : 'Nearest to the middle of the map') + black + learn +
       `<div class="chips choices">${Object.entries(HELP).map(([k, h]) => `<button class="btn secondary choice tap" data-kind="${k}" aria-pressed="${k === kind}"><span class="t">${h.label}</span></button>`).join('')}</div>
-      <p class="note">Stored on ${day(S.packs[city].active.version)}, not live. A place may be closed, and not every place is listed.</p>` +
+      <p class="note">${HELP[kind].note || `Stored on ${day(S.packs[city].active.version)}, not live. A place may be closed, and not every place is listed.`}</p>` +
       list.map(([h, i, d]) => row({ attr: `data-spot="${i}"`, color: HELP[kind].color, icon: HELP[kind].icon, title: h[1] || HELP[kind].one, end: far(d) })).join('');
   },
-  spot() { const h = view; return sheetHead(h[1] || HELP[h[0]].one, HELP[h[0]].one + (me ? ` · ${far(metres(me.at, [h[2], h[3]]))} away` : '')) + `<p class="note">Stored on ${day(S.packs[city].active.version)}, not live. It may be closed.</p><button class="main btn primary wide tap" data-do="spotguide"><span class="t">Show the way</span></button><button class="second btn secondary wide tap" data-do="spotsave"><span class="t">Save to My places</span></button>`; },
+  spot() { const h = view; return sheetHead(h[1] || HELP[h[0]].one, HELP[h[0]].one + (me ? ` · ${far(metres(me.at, [h[2], h[3]]))} away` : '')) + `<p class="note">${HELP[h[0]].note || `Stored on ${day(S.packs[city].active.version)}, not live. It may be closed.`}</p><button class="main btn primary wide tap" data-do="spotguide"><span class="t">Show the way</span></button><button class="second btn secondary wide tap" data-do="spotsave"><span class="t">Save to My places</span></button>`; },
   topics() { return sheetHead('What to do', 'In danger, call 911 if a phone works') + TOPICS.map((t, i) => `<button class="row tap" data-topic="${i}"><i>${icon(t.icon)}</i><span><b>${t.name}</b></span></button>`).join(''); },
-  topic() { const t = view; return sheetHead(t.name) + t.parts.map(([h, l]) => `<h3>${h}</h3><ul class="steps">${l.map(x => `<li>${x}</li>`).join('')}</ul>`).join('') + `<p class="soft">Shortened from ${t.from}, read in December 2026. Local officials may tell you something different. Follow them.</p><button class="second btn secondary wide tap" data-do="topics"><span class="t">Back to the list</span></button>`; },
+  topic() { const t = view, blackout = t.name === 'Blackout'; return sheetHead(t.name) + t.parts.map(([h, l], i) => `<h3>${h}</h3><${h === 'Do this first' ? 'ol' : 'ul'} class="steps">${l.map(x => `<li>${x}</li>`).join('')}</${h === 'Do this first' ? 'ol' : 'ul'}>${blackout && !i ? '<div class="two"><button class="second btn secondary tap" data-kind="warm"><span class="t">Warm places</span></button><button class="second btn secondary tap" data-topic="3"><span class="t">Safe water</span></button></div>' : ''}`).join('') + `<p class="soft">Shortened from ${t.from}, read in December 2026. Local officials may tell you something different. Follow them.</p><button class="second btn secondary wide tap" data-do="topics"><span class="t">Back to the list</span></button>`; },
   steps() { if (!trip) return sheetHead('Steps') + '<p class="body">Finding the way…</p>'; return sheetHead(target.name, `${far(trip.dist)} · about ${mins(trip.time)} by ${target.by === 'walk' ? 'foot' : 'car'}`) + `<p class="note">Made from the saved map. It does not know closed roads, traffic or every turn ban. Follow the signs.</p><ol class="turns">${trip.steps.map((s, i) => `<li ${i === trip.step ? 'aria-current="step"' : ''}><b>${esc(s.text)}</b>${s.l ? `<small>${far(s.l)}</small>` : ''}</li>`).join('')}</ol>`; },
   search() { return sheetHead('Search', 'Works with no internet') + (has('search.json') ? `<label class="field">${icon('find')}<input id="q" type="search" placeholder="Address, street or place" value="${esc(q)}" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" aria-label="Address, street or place"></label><div id="hits">${hits()}</div>` : `<p class="body">${S.packs[city].active ? 'Update this map to get search.' : `Download the ${CITY[city].name} map first.`}</p><button class="main btn primary wide tap" data-tab="offline"><span class="t">Go to downloads</span></button>`); },
   found() { const f = view; return sheetHead(f.name, f.sub + (me ? ` · ${far(metres(me.at, f.at))} away` : '')) + `<button class="main btn primary wide tap" data-do="foundguide"><span class="t">Show the way</span></button><button class="second btn secondary wide tap" data-do="foundsave"><span class="t">Save to My places</span></button>`; },
@@ -498,7 +511,7 @@ function installGuide() {
   for (const c of Object.keys(CITY)) try { await S.loadPack(c); } catch { S.packs[c] = { city: c, state: 'none', done: 0 }; }
   const alone = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
   if (!alone && !mine.browser) installGuide();
-  await T.init({ sure, walk: (from, to) => has('roads.bin') && inside(city, from) && inside(city, to) ? ask('route', { from, to, mode: 'walk' }) : Promise.resolve(null), map: () => map, me: () => me, metres, bearing, compass, far, esc, icon, toast, close, open, refresh, turned, startCompass, head: sheetHead, tab: () => tab, gpsError: () => gpsError, gpsOn: f => { if (f) { target = null; trip = null; drawGuide(); } if (watch === null || gpsError) startGps(); }, fit: fitTo });
+  await T.init({ low: () => mine.low, middle: () => map ? map.getCenter().toArray() : CITY[city].centre.slice(), tilt: () => me && inside('dallas', me.at) ? 2 : me && inside('toronto', me.at) || !me && city === 'toronto' ? -10 : 0, est(at, acc) { me = { at, acc, t: Date.now(), est: true }; drawMe(); if (map && !document.body.classList.contains('open') && !map.isMoving()) { const q = map.project(at), r = map.getContainer(); if (q.x < 60 || q.y < 220 || q.x > r.clientWidth - 70 || q.y > r.clientHeight - 190) move({ center: at }); if (map.getZoom() < 16.5 && T.counting()) move({ center: at, zoom: 18 }); } onTrip(); drawGuide(); T.gps(); }, sure, guide, guiding: () => !!(target && target.trail), unguide() { target = null; trip = null; drawGuide(); }, streets: at => has('roads.bin') && inside(city, at), walk: (from, to) => has('roads.bin') && inside(city, from) && inside(city, to) ? ask('route', { from, to, mode: 'walk' }) : Promise.resolve(null), map: () => map, me: () => me, metres, bearing, compass, far, esc, icon, toast, close, open, refresh, turned, startCompass, head: sheetHead, tab: () => tab, gpsError: () => gpsError, gpsOn: f => { if (f) { target = null; trip = null; drawGuide(); } if (watch === null || gpsError) startGps(); }, fit: fitTo });
   await showCity(CITY[mine.city] ? mine.city : 'toronto');
   if (mine.gps) startGps();
   kept = await S.keepStorage();

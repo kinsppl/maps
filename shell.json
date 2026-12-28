@@ -1,5 +1,5 @@
 {
- "version": "7b752b4545",
+ "version": "ae1ea62251",
  "files": [
   {
    "path": "index.html",
@@ -7,11 +7,11 @@
   },
   {
    "path": "styles.css",
-   "sha256": "ac42fa36ca614c2f9a1464016165f622f139bcac1b1fca35f1a1e380564ef1d0"
+   "sha256": "b0adf8639623d5ab0504ea4086404e882eb9338abac9f0679ce47bc398aa79c6"
   },
   {
    "path": "app.js",
-   "sha256": "3112a71b105118dcb15b882d2de1ecda1a82e88bd48dfd044b2902d3534f5032"
+   "sha256": "d965518676b3660bb4dafc6faac14d8f9f28e123feab0514b8ac2ec8ae6842d8"
   },
   {
    "path": "store.js",
@@ -19,11 +19,15 @@
   },
   {
    "path": "engine.js",
-   "sha256": "7e41f2357f27954b55b8ba45919f1dd3d1e13e9b2850f3ee5f0e10f6178c8d19"
+   "sha256": "e5d4fe21b583c98ed2a7b361127113b9a033ed05eb7b7e7a71c236adf436ef90"
   },
   {
    "path": "trail.js",
-   "sha256": "4cac8613542aedc3d9bc6d51fbd7756250ac36bd53e7a137f0b8433d550bc8b2"
+   "sha256": "bfb22c4a7eac44382f326491651d78cfc96e80a11edfc74c80a194b702d46d90"
+  },
+  {
+   "path": "steps.js",
+   "sha256": "fd03f3d99cf4e5a69e8190fc0bb44f2f5840af406784d4cc374fbd7e58b0a332"
   },
   {
    "path": "manifest.webmanifest",
