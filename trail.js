@@ -124,7 +124,7 @@ function settle() {
 }
 async function drop() {
   if (busy) return; if (!navigator.geolocation) return X.toast('This phone does not share its location.');
-  if (S && S.state === 'kept') { if (!confirm('Start a new trail? Your last trail will be deleted.')) return; await wipe(); }
+  if (S && S.state === 'kept') { X.startCompass(); return X.sure({ title: 'Start a new trail?', sub: 'Your last trail will be deleted.', yes: 'Start new', back: () => X.open('trail'), async run() { X.close(); await wipe(); drop(); } }); }
   const first = !S; X.startCompass(); X.gpsOn(first); busy = 'Stand still…'; paint(); const p = await settle(); busy = null;
   if (!p) { paint(); return X.toast(X.gpsError() || 'Your phone could not find you. Go outside and try again.'); }
   if (first) { S = { id: Date.now().toString(36), state: 'out', pts: [], pins: [] }; turnAsked = 0; reached.clear(); }
@@ -185,7 +185,7 @@ export function sheet() {
   const last = S.pins[S.pins.length - 1], me = X.me(), nearby = last && me && X.metres(me.at, last.at) < 60, on = S.state === 'out';
   const rows = S.pins.map((p, i) => `<button class="row tap" data-t="pin" data-id="${p.id}"><i class="num">${i + 1}</i><span><b>Pin ${i + 1}</b><small>${X.far(p.s)} from your start${p.acc > 25 ? `, may be ${X.far(p.acc)} off` : ''}</small></span>${p.photo ? `<u class="tphoto" data-bg="${p.photo}"></u>` : ''}</button>`).reverse().join('');
   return X.head(on ? 'Your trail' : 'Your last trail', `${count()}, ${X.far(D)}`) + `<button class="main btn primary wide tap" data-t="back"><span class="t">Take me back</span></button>` + (on && nearby ? `<button class="second btn secondary wide tap" data-t="addphoto"><span class="t">${last.photo ? 'Change the photo of' : 'Add a photo to'} pin ${S.pins.length}</span></button>` : '') + (rows ? `<h3>Pins</h3>${rows}` : '') +
-    (on ? `${last ? '<button class="text btn secondary danger wide tap" data-t="undo"><span class="t">Remove the last pin</span></button>' : ''}<button class="second btn secondary wide tap" data-t="stop"><span class="t">Finish this trail</span></button><p class="soft">You can lock your phone between pins. Dotted parts were not recorded, so they follow the streets on your map.</p>` : `<button class="text btn secondary danger wide tap" data-t="delete"><span class="t">Delete this trail</span></button>`);
+    (on ? `${last ? '<button class="second btn secondary wide tap" data-t="undo"><span class="t">Remove the last pin</span></button>' : ''}<button class="second btn secondary wide tap" data-t="stop"><span class="t">Finish this trail</span></button><p class="soft">You can lock your phone between pins. Dotted parts were not recorded, so they follow the streets on your map.</p>` : `<button class="text btn secondary danger wide tap" data-t="delete"><span class="t">Delete this trail</span></button>`);
 }
 async function wipe() { if (S) for (const { photo: p } of S.pins) if (p) { await run('photos', 'readwrite', o => o.delete(p)).catch(() => {}); delete urls[p]; } S = null; prog = near = null; cum = []; D = 0; await save(); draw(); }
 
@@ -195,7 +195,7 @@ const DO = {
   undo() { const p = S.pins.pop(); if (!p) return; if (p.photo) run('photos', 'readwrite', o => o.delete(p.photo)).catch(() => {}); save(); draw(); paint(); X.toast(`Pin ${S.pins.length + 1} removed`); },
   stop() { S.state = 'kept'; save(); paint(); X.open('trail'); }, stopback() { S.state = 'kept'; near = null; save(); paint(); X.open('trail'); },
   pin(e) { const i = S.pins.findIndex(p => p.id === e.dataset.id), p = S.pins[i]; if (!p) return; if (p.photo) return DO.photo(e); const m = X.map(); if (m) m.easeTo({ center: p.at, zoom: Math.max(m.getZoom(), 16) }); X.toast(`Pin ${i + 1}, right to about ${X.far(p.acc || 10)}`); },
-  delete() { if (confirm('Delete this trail and its photos?')) wipe().then(() => { paint(); X.open('trail'); }); },
+  delete() { X.sure({ title: 'Delete this trail?', sub: 'Its pins and photos will be gone too.', back: () => X.open('trail'), run: () => wipe().then(() => { paint(); X.close(); X.toast('Trail deleted'); }) }); },
   shoot, exit: closeCamera, ghost() { ghost = !ghost; bump(); scene(); },
   light() { bump(); const tr = stream && stream.getVideoTracks()[0]; if (!tr) return; DO.lit = !DO.lit; tr.applyConstraints({ advanced: [{ torch: DO.lit }] }).then(() => $('#light').classList.toggle('on', DO.lit)).catch(() => { $('#light').hidden = true; }); },
   async photo(e) { const i = S.pins.findIndex(p => p.id === e.dataset.id), u = i < 0 ? null : await pic(S.pins[i].photo); if (!u) return; $('#big').innerHTML = `<img src="${u}" alt="Photo ${i + 1}"><button class="btn secondary round tap" data-t="hide" aria-label="Close">${X.icon('x')}</button><p>Pin ${i + 1}, ${X.far(S.pins[i].s)} from your start</p>`; $('#big').hidden = false; }, hide() { $('#big').hidden = true; }
