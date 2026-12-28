@@ -1,17 +1,17 @@
 {
- "version": "ae1ea62251",
+ "version": "b5e92eafb0",
  "files": [
   {
    "path": "index.html",
-   "sha256": "cffba00e719f68b356acccbbe3d3f4b73a5386dac49406dc07b684713229acd0"
+   "sha256": "867e140d174c276a1e9701acb38bab2806397aed2bf6e1f077c0761ea0d4a151"
   },
   {
    "path": "styles.css",
-   "sha256": "b0adf8639623d5ab0504ea4086404e882eb9338abac9f0679ce47bc398aa79c6"
+   "sha256": "9d1097ff83ae884cc40b55d47b999bb9080106dda3a55fcff1b16c16cb196aea"
   },
   {
    "path": "app.js",
-   "sha256": "d965518676b3660bb4dafc6faac14d8f9f28e123feab0514b8ac2ec8ae6842d8"
+   "sha256": "bb3187fdcb2efdc9afe692952ca8b00895fc385460557a3bca204977ff92d526"
   },
   {
    "path": "store.js",
@@ -72,6 +72,10 @@
   {
    "path": "vendor/pmtiles.js",
    "sha256": "ca16879182f180bd18648457701ec7106d2159944dca107fd17afc4110c79056"
+  },
+  {
+   "path": "icons/bluejesus.png",
+   "sha256": "d76e0be092a363bd530e6f142ba978ed53b4e90ef0b755d70234687c321396e4"
   },
   {
    "path": "icons/icon-180.png",

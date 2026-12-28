@@ -24,8 +24,12 @@
 <body>
 <div id="map" aria-label="Map"></div>
 <header id="top">
-  <div class="seg tabs" role="group" aria-label="City">
-    <button data-city="toronto"><span class="t">Toronto</span></button><button data-city="dallas"><span class="t">Dallas</span></button>
+  <div id="brand">
+    <button id="logo" class="gl1 tap" aria-haspopup="true" aria-expanded="false" aria-controls="cities"><img src="icons/bluejesus.png" alt="Bluejesus" width="114" height="29"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+    <div id="cities" class="menu" role="group" aria-label="City" hidden>
+      <button data-city="toronto">Toronto<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></button>
+      <button data-city="dallas">Dallas<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></button>
+    </div>
   </div>
   <button id="pill" class="gl1 tap" data-tab="offline"></button>
 </header>

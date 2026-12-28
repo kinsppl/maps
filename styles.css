@@ -20,7 +20,9 @@ h1,h2,h3,p{margin:0}
 
 /* top: city tabs and the offline pill */
 #top{position:fixed;z-index:3;top:calc(var(--t) + 10px);left:calc(var(--l) + 16px);right:calc(var(--r) + 16px);display:flex;justify-content:space-between;gap:8px;pointer-events:none}#top>*{pointer-events:auto}
-.seg button{height:36px;padding:0 14px}
+/* Logo pill: same glass, height, spacing and arrow as the Kinsmusic one. Opens the city list. */
+#brand{position:relative;flex:none}#logo{display:flex;align-items:center;gap:6px;height:44px;padding:0 10px 0 14px;border-radius:var(--round)}#logo img{display:block;height:29px;width:auto}#logo svg{width:18px;height:18px;transition:transform .2s}#logo[aria-expanded="true"] svg{transform:rotate(180deg)}body.low #logo img{filter:brightness(0) invert(1)}
+#cities{position:absolute;z-index:4;top:52px;left:0}#cities[hidden]{display:none}#cities button{display:flex;align-items:center;justify-content:space-between;height:44px;padding:0 14px;border:0;border-radius:var(--round);background:none;color:var(--navy);font:500 16px/1 var(--font);letter-spacing:-.02em;cursor:pointer}#cities button svg{visibility:hidden}#cities [aria-pressed="true"]{background:rgb(0 13 51/.06);font-weight:600}#cities [aria-pressed="true"] svg{visibility:visible}body.low #cities{box-shadow:0 0 0 1px #4b546e}body.low #cities [aria-pressed="true"]{background:#39415a}
 #pill{display:flex;align-items:center;gap:6px;height:44px;padding:0 14px;border-radius:var(--round);font:600 13px/1 var(--font);letter-spacing:-.02em;white-space:nowrap}#pill svg{width:16px;height:16px;stroke-width:3;color:var(--good)}#pill:not(.ok)::before{-webkit-backdrop-filter:blur(10px) saturate(110%);backdrop-filter:blur(10px) saturate(110%)}#pill:not(.ok) .t{display:flex;align-items:center;gap:6px;text-box:normal}#pill:not(.ok) .t::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--red)}
 
 /* round buttons on the map */
@@ -96,9 +98,9 @@ body.low .maplibregl-ctrl-attrib,body.low .maplibregl-ctrl-scale{background:#000
 #guide,#tbar{top:calc(var(--t) + 10px);width:360px;right:auto}body:has(#guide:not([hidden])) #top,body:has(#tbar:not([hidden])) #top{left:calc(var(--l) + 388px)}#tools{gap:6px;bottom:calc(var(--tabs) + var(--b) + 8px)}#tools .btn{width:44px;height:44px}#tdock{gap:8px;max-width:260px;bottom:calc(var(--tabs) + var(--b) + 8px)}
 #ar{inset:0 46% 0 0}body.ar #map{top:0;left:54%}}
 @media (min-width:800px) and (min-height:561px){#sheet{right:auto;width:420px;left:16px;bottom:calc(var(--tabs) + var(--b) + 12px);border-radius:28px;max-height:70%}}
-@media (max-width:374px){.seg button{padding:0 10px}#pill{padding:0 11px}#tabs{padding-left:10px;padding-right:10px}#tabs button{font-size:11.5px}.choices{gap:6px}#sheet .btn.choice{padding:0 9px;font-size:14px}}
+@media (max-width:374px){#logo{gap:3px;padding:0 6px 0 10px}#logo img{height:24px}#pill{padding:0 11px}#tabs{padding-left:10px;padding-right:10px}#tabs button{font-size:11.5px}.choices{gap:6px}#sheet .btn.choice{padding:0 9px;font-size:14px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
-body.low .row i[style*="#000d33"],body.low .switch i[style*="#000d33"]{background:#39415a!important}body.low #tools .btn,body.low #pill,body.low #top .tabs,body.low #tchip,body.low #tback{box-shadow:0 0 0 1px #4b546e}
+body.low .row i[style*="#000d33"],body.low .switch i[style*="#000d33"]{background:#39415a!important}body.low #tools .btn,body.low #pill,body.low #logo,body.low #tchip,body.low #tback{box-shadow:0 0 0 1px #4b546e}
 /* From the Claude design system, page Button. Negative: only the last step before deleting. Warning: only Repair. */
 .btn.negative{color:#fff;background:#B02A1B}.btn.negative:active{background:#8C2115;opacity:1}.btn.warning{color:#7b6c2c;background:linear-gradient(180deg,#f0edd2a1 0px,#ede8c494 1px,#ebe5bc8c 2px,#e9e3b789 3px,#e8e2b486 4px,#e7e1b084 5px,#e7e0ae82 6.5px,#e6dfab80 8px,#e6dfab80 calc(100% - 8px),#e7e0ae82 calc(100% - 6.5px),#e7e1b084 calc(100% - 5px),#e8e2b486 calc(100% - 4px),#e9e3b789 calc(100% - 3px),#ebe5bc8c calc(100% - 2px),#ede8c494 calc(100% - 1px),#f0edd2a1 calc(100% - 0px)),#fff}
 @media (orientation:landscape) and (max-height:560px){body.open #toast,body.placing #toast{left:calc(50% + 188px);max-width:calc(100% - 420px)}}
