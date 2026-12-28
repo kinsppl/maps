@@ -1,5 +1,5 @@
 // Keeps the app itself on the phone. City maps are saved separately by store.js.
-const VERSION = '62ea327733';
+const VERSION = '66c8ac1909';
 const CACHE = 'app-' + VERSION;
 self.addEventListener('install', e => e.waitUntil((async () => {
   const c = await caches.open(CACHE);

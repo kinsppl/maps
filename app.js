@@ -2,8 +2,8 @@ import * as S from './store.js';
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const CITY = {
-  toronto: { name: 'Toronto', centre: [-79.383, 43.653], bounds: [-79.80, 43.40, -78.90, 44.10], miles: false, mb: 108 },
-  dallas: { name: 'Dallas', centre: [-96.797, 32.777], bounds: [-97.55, 32.50, -96.38, 33.25], miles: true, mb: 177 }
+  toronto: { name: 'Toronto', centre: [-79.383, 43.653], bounds: [-79.80, 43.40, -78.90, 44.10], miles: false, mb: 111 },
+  dallas: { name: 'Dallas', centre: [-96.797, 32.777], bounds: [-97.55, 32.50, -96.38, 33.25], miles: true, mb: 183 }
 };
 const P = {
   home: '<path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>',
@@ -37,6 +37,10 @@ const TYPE = {
   far: { label: 'Meeting place outside the area', icon: 'people', color: '#6938ef' },
   supply: { label: 'Supplies', icon: 'box', color: '#93370d' },
   other: { label: 'Other', icon: 'pin', color: '#475467' }
+};
+const FLOOD = {
+  toronto: 'Blue shows where a very large storm, like Hurricane Hazel, could flood. Grey has no flood data. Contains information made available under the Toronto and Region Conservation Authority (TRCA)’s Open Data Licence v 1.0.',
+  dallas: 'Blue shows places with at least a 1 in 100 chance of flooding each year. Source: FEMA National Flood Hazard Layer.'
 };
 const TOPICS = [
   { name: 'Power cut', icon: 'bolt', color: '#b54708', from: 'Ontario (ontario.ca/poweroutages)', parts: [['Do now', ['Keep the fridge and freezer closed. A fridge stays cold for about 4 hours. A full freezer lasts about 2 days, and a half-full one about 1 day.', 'Turn heating or cooling down to the minimum.', 'If home gets too hot or too cold and it is safe to leave, go somewhere else.']], ['Never', ['Never use a barbecue, camp stove or generator indoors. The fumes can kill you, and you cannot smell them.', 'Never use a gas stove or oven to heat your home.']], ['Alarm sounds', ['If a carbon monoxide alarm sounds, get everyone outside and call 911.']]] },
@@ -94,7 +98,9 @@ function style(m) {
     help: { type: 'geojson', data: empty }, flood: { type: 'geojson', data: empty }, ruler: { type: 'geojson', data: empty }, trip: { type: 'geojson', data: empty }, line: { type: 'geojson', data: empty }, me: { type: 'geojson', data: empty } },
     layers: [...layers,
       { id: 'acc', type: 'fill', source: 'me', paint: { 'fill-color': '#1570ef', 'fill-opacity': .15 } },
-      { id: 'flood', type: 'fill', source: 'flood', paint: { 'fill-color': '#0b6bcb', 'fill-opacity': .28 } },
+      { id: 'flood', type: 'fill', source: 'flood', filter: ['!', ['has', 'no']], paint: { 'fill-color': plainMap() ? '#0b6bcb' : '#53b1fd', 'fill-opacity': .32 } },
+      { id: 'flood-no', type: 'fill', source: 'flood', filter: ['all', ['has', 'no'], ['==', ['geometry-type'], 'Polygon']], paint: { 'fill-color': plainMap() ? '#475467' : '#98a2b3', 'fill-opacity': .38 } },
+      { id: 'flood-no-name', type: 'symbol', source: 'flood', filter: ['all', ['has', 'no'], ['==', ['geometry-type'], 'Point']], layout: { 'text-field': 'No flood data here', 'text-font': BOLD, 'text-size': 13, 'text-max-width': 7 }, paint: { 'text-color': '#fff', 'text-halo-color': '#101828', 'text-halo-width': 1.5 } },
       { id: 'trip-edge', type: 'line', source: 'trip', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#fff', 'line-width': 10 } },
       { id: 'trip', type: 'line', source: 'trip', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#1570ef', 'line-width': 6 } },
       { id: 'ruler', type: 'line', source: 'ruler', layout: { 'line-cap': 'round' }, paint: { 'line-color': '#c4162a', 'line-width': 4 } },
@@ -316,7 +322,7 @@ const VIEWS = {
     return sheetHead('Map') + `<button class="row" data-do="ruler"><i style="background:#c4162a">${icon('ruler')}</i><span><b>Measure distance</b></span></button>` +
       `<label class="switch"><i style="background:#101828">${icon('moon')}</i><span>Low power<small>Dark screen, fewer GPS checks</small></span><input type="checkbox" role="switch" data-low ${mine.low ? 'checked' : ''}></label><h3>Show on the map</h3>` +
       sw('mine', 'My places', mine.show.mine, 'pin', '#475467') + (mine.show.mine ? g.map(x => sw('g:' + x, x, !mine.off.includes(x), 'pin', '#475467')).join('') : '') + Object.entries(HELP).map(([k, h]) => sw(k, h.label, mine.show[k], h.icon, h.color)).join('') +
-      (has('flood.json') ? sw('flood', 'Flood zones', mine.show.flood, 'wave', '#0b6bcb') : '') + (g.length ? '' : '<p class="soft">Give your places a group, like School, to switch them on and off together.</p>');
+      (has('flood.json') ? sw('flood', 'Flood zones', mine.show.flood, 'wave', '#0b6bcb') + (mine.show.flood ? `<p class="note">${FLOOD[city]} Saved in December 2026, not live. Water can also flood places outside the blue.</p>` : '') : '') + (g.length ? '' : '<p class="soft">Give your places a group, like School, to switch them on and off together.</p>');
   },
   contacts() {
     const c = [...mine.contacts].sort((a, b) => (b.away ? 1 : 0) - (a.away ? 1 : 0) || a.name.localeCompare(b.name));
@@ -451,7 +457,7 @@ document.addEventListener('input', e => {
 document.addEventListener('keydown', e => { if (e.target.id === 'q' && e.key === 'Enter') e.target.blur(); });
 document.addEventListener('change', e => {
   const d = e.target.dataset;
-  if (d.show) { if (d.show.startsWith('g:')) { const g = d.show.slice(2); mine.off = mine.off.filter(x => x !== g); if (!e.target.checked) mine.off.push(g); } else mine.show[d.show] = e.target.checked; saveMine(); drawPins(); drawHelp(); drawFlood(); if (d.show === 'mine') open('layers'); }
+  if (d.show) { if (d.show.startsWith('g:')) { const g = d.show.slice(2); mine.off = mine.off.filter(x => x !== g); if (!e.target.checked) mine.off.push(g); } else mine.show[d.show] = e.target.checked; saveMine(); drawPins(); drawHelp(); drawFlood(); if (d.show === 'mine' || d.show === 'flood') { const y = $('#sheet').scrollTop; open('layers'); $('#sheet').scrollTop = y; } }
   if ('low' in d) { mine.low = e.target.checked; saveMine(); lowPower(); const v = map && [map.getCenter(), map.getZoom()]; showCity(city).then(() => { if (v && map) map.jumpTo({ center: v[0], zoom: v[1] }); if (watch !== null) startGps(); }); }
 });
 const lowPower = () => { document.body.classList.toggle('low', mine.low); $('meta[name=theme-color]').content = mine.low ? '#000000' : '#ffffff'; };

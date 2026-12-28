@@ -11,7 +11,7 @@ for c in("toronto","dallas"):
     d=os.path.join(R,c)
     json.dump({"names":j["names"],"places":pl,"kinds":kinds,"pois":[[n,ki[k],x,y] for n,k,x,y in p]},open(f"{d}/search.json","w"),ensure_ascii=False,separators=(",",":"))
     shutil.copy(f"{W}/{c}.roads.bin",f"{d}/roads.bin"); shutil.copy(f"{W}/{c}.addr.bin",f"{d}/addr.bin")
-    m=json.load(open(f"{d}/manifest.json")); m["files"]=[f for f in m["files"] if f["name"] not in("roads.bin","addr.bin","search.json")]
-    for n in("roads.bin","addr.bin","search.json"):
+    m=json.load(open(f"{d}/manifest.json")); m["files"]=[f for f in m["files"] if f["name"] not in("roads.bin","addr.bin","search.json","flood.json")]
+    for n in("roads.bin","addr.bin","search.json","flood.json"):
         b=open(f"{d}/{n}","rb").read(); m["files"].append({"name":n,"size":len(b),"sha256":hashlib.sha256(b).hexdigest()})
     m["version"]=V; m["total"]=sum(f["size"] for f in m["files"]); json.dump(m,open(f"{d}/manifest.json","w")); print(c,round(m["total"]/1e6,1),"MB")
