@@ -1,4 +1,5 @@
 import * as S from './store.js';
+import * as T from './trail.js';
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const CITY = {
@@ -19,6 +20,8 @@ const P = {
   save: '<path d="M12 4v11m0 0 4-4m-4 4-4-4M5 19h14"/>',
   near: '<path d="M20 4 4 11l7 2 2 7z"/>',
   edit: '<path d="m5 19 1-4L16 5l3 3L9 18zM14 7l3 3"/>',
+  trail: '<circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h7a3.500 3.500 0 0 0 0-7H9a3.500 3.500 0 0 1 0-7h7"/>',
+  camera: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.500"/>',
   find: '<circle cx="11" cy="11" r="6"/><path d="m20 20-4.500-4.500"/>',
   layers: '<path d="m12 4 9 5-9 5-9-5zM4 13.500l8 4.500 8-4.500"/>',
   ruler: '<path d="M3 16 16 3l5 5L8 21zM7 12l2 2M10 9l3 3M13 6l2 2"/>',
@@ -95,7 +98,7 @@ function style(m) {
   });
   return { version: 8, sources: {
     base: { type: 'vector', url: 'pmtiles://' + saved.getKey(), attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, Protomaps' },
-    help: { type: 'geojson', data: empty }, flood: { type: 'geojson', data: empty }, ruler: { type: 'geojson', data: empty }, trip: { type: 'geojson', data: empty }, line: { type: 'geojson', data: empty }, me: { type: 'geojson', data: empty } },
+    help: { type: 'geojson', data: empty }, flood: { type: 'geojson', data: empty }, ruler: { type: 'geojson', data: empty }, trip: { type: 'geojson', data: empty }, line: { type: 'geojson', data: empty }, me: { type: 'geojson', data: empty }, ...T.sources },
     layers: [...layers,
       { id: 'acc', type: 'fill', source: 'me', paint: { 'fill-color': '#1570ef', 'fill-opacity': .15 } },
       { id: 'flood', type: 'fill', source: 'flood', filter: ['!', ['has', 'no']], paint: { 'fill-color': plainMap() ? '#0b6bcb' : '#53b1fd', 'fill-opacity': .32 } },
@@ -103,6 +106,7 @@ function style(m) {
       { id: 'flood-no-name', type: 'symbol', source: 'flood', filter: ['all', ['has', 'no'], ['==', ['geometry-type'], 'Point']], layout: { 'text-field': 'No flood data here', 'text-font': BOLD, 'text-size': 13, 'text-max-width': 7 }, paint: { 'text-color': '#fff', 'text-halo-color': '#101828', 'text-halo-width': 1.5 } },
       { id: 'trip-edge', type: 'line', source: 'trip', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#fff', 'line-width': 10 } },
       { id: 'trip', type: 'line', source: 'trip', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#1570ef', 'line-width': 6 } },
+      ...T.layers(plainMap()),
       { id: 'ruler', type: 'line', source: 'ruler', layout: { 'line-cap': 'round' }, paint: { 'line-color': '#c4162a', 'line-width': 4 } },
       { id: 'ruler-dot', type: 'circle', source: 'ruler', filter: ['==', ['geometry-type'], 'Point'], paint: { 'circle-radius': 7, 'circle-color': '#c4162a', 'circle-stroke-color': '#fff', 'circle-stroke-width': 2 } },
       { id: 'line', type: 'line', source: 'line', layout: { 'line-cap': 'round' }, paint: { 'line-color': plainMap() ? '#101828' : '#fff', 'line-width': 4, 'line-dasharray': [.2, 2] } },
@@ -133,7 +137,7 @@ async function showCity(c, keepView) {
     const p = [e.point.x, e.point.y], f = map.queryRenderedFeatures([[p[0] - 12, p[1] - 12], [p[0] + 12, p[1] + 12]], { layers: ['help'] })[0];
     if (f) open('spot', help[f.properties.i]);
   });
-  map.on('load', () => { drawHelp(); drawMe(); drawGuide(); drawFlood(); });
+  map.on('load', () => { drawHelp(); drawMe(); drawGuide(); drawFlood(); T.draw(); });
   drawPins(); pill();
 }
 function drawPins() {
@@ -171,7 +175,7 @@ function turned() {
 }
 async function startCompass() {
   try { if (typeof DeviceOrientationEvent === 'undefined') return false; if (DeviceOrientationEvent.requestPermission && await DeviceOrientationEvent.requestPermission() !== 'granted') return false; } catch { return false; }
-  const seen = e => { const h = e.webkitCompassHeading ?? (e.absolute && e.alpha != null ? 360 - e.alpha : null); if (h == null || Number.isNaN(h)) return; const v = (h + (screen.orientation ? screen.orientation.angle : window.orientation || 0) + 360) % 360, t = Date.now(); if (heading && t - heading.t < (mine.low ? 500 : 80)) return; heading = { v, t }; if (meDot) { meDot.setRotation(v); meDot.getElement().classList.add('aim'); } if (turnWith && map && !map.isMoving()) map.jumpTo({ bearing: v }); };
+  const seen = e => { const way = T.turn(e); if (document.body.classList.contains('ar')) { if (meDot && way != null) { meDot.setRotation(way); meDot.getElement().classList.add('aim'); } return; } const h = e.webkitCompassHeading ?? (e.absolute && e.alpha != null ? 360 - e.alpha : null); if (h == null || Number.isNaN(h)) return; const v = (h + (screen.orientation ? screen.orientation.angle : window.orientation || 0) + 360) % 360, t = Date.now(); if (heading && t - heading.t < (mine.low ? 500 : 80)) return; heading = { v, t }; if (meDot) { meDot.setRotation(v); meDot.getElement().classList.add('aim'); } if (turnWith && map && !map.isMoving()) map.jumpTo({ bearing: v }); };
   if (!startCompass.on) { startCompass.on = true; addEventListener('deviceorientation', seen); addEventListener('deviceorientationabsolute', seen); } return true;
 }
 async function followTurn() {
@@ -198,7 +202,7 @@ function startGps() {
   const got = p => {
     const first = !me; me = { at: [p.coords.longitude, p.coords.latitude], acc: p.coords.accuracy, t: p.timestamp }; gpsError = null;
     if (!mine.gps) { mine.gps = true; saveMine(); }
-    drawMe(); if (follow) goMe(first); onTrip(); drawGuide(); if (['go', 'help', 'steps'].includes(tab)) refresh();
+    drawMe(); if (follow) goMe(first); onTrip(); drawGuide(); T.gps(); if (['go', 'help', 'steps'].includes(tab)) refresh();
   }, lost = e => {
     gpsError = e.code === 1 ? 'Location is off for this app. Turn it on in Settings, Privacy & Security, Location Services, Safari Websites.' : 'No GPS signal yet. Move near a window or go outside.';
     if (e.code === 1) { mine.gps = false; saveMine(); }
@@ -268,6 +272,7 @@ function onTrip() {
 }
 function fitTo(pts) { if (!map) return; const b = new maplibregl.LngLatBounds(pts[0], pts[0]); pts.forEach(p => b.extend(p)); const land = innerWidth > innerHeight && innerHeight < 560; turnWith = false; map.fitBounds(b, { padding: land ? { top: 70, bottom: 30, left: 420, right: 80 } : { top: 345, bottom: 50, left: 45, right: 75 }, maxZoom: 16, bearing: map.getBearing(), animate: !mine.low }); }
 function guide(name, at) {
+  if (document.querySelector('#tbar:not([hidden])')) document.querySelector('[data-t=stopback]').click();
   const d = me ? metres(me.at, at) : 0, ready = has('roads.bin'); target = { name, at, by: ready ? mine.by || (d > 4000 ? 'drive' : 'walk') : 'line' }; trip = null; close(); if (watch === null) startGps(); drawGuide();
   if (me) { if (target.by !== 'line') findTrip(true); else fitTo([me.at, at]); } else if (map) move({ center: at, zoom: 14 });
 }
@@ -280,6 +285,7 @@ const placeRow = (p, act) => row({ attr: `data-do="${act}" data-id="${esc(p.id)}
 const sorted = () => [...mine.places].sort((a, b) => order.indexOf(a.type) - order.indexOf(b.type) || (me ? metres(me.at, [a.lon, a.lat]) - metres(me.at, [b.lon, b.lat]) : 0));
 
 const VIEWS = {
+  trail: () => T.sheet(),
   go() {
     const homes = sorted().filter(p => p.type === 'home'), meet = sorted().filter(p => p.type === 'near' || p.type === 'far');
     return sheetHead('Get Home', 'Works with no internet') + (gpsError ? `<p class="note">${esc(gpsError)}</p>` : '') +
@@ -482,6 +488,7 @@ function installGuide() {
   for (const c of Object.keys(CITY)) try { await S.loadPack(c); } catch { S.packs[c] = { city: c, state: 'none', done: 0 }; }
   const alone = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
   if (!alone && !mine.browser) installGuide();
+  await T.init({ map: () => map, me: () => me, metres, bearing, compass, far, esc, icon, toast, close, open, refresh, turned, startCompass, head: sheetHead, tab: () => tab, gpsError: () => gpsError, gpsOn: f => { if (f) { target = null; trip = null; drawGuide(); } if (watch === null || gpsError) startGps(); }, fit: fitTo });
   await showCity(CITY[mine.city] ? mine.city : 'toronto');
   if (mine.gps) startGps();
   kept = await S.keepStorage();

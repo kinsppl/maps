@@ -1,0 +1,65 @@
+{
+ "version": "694e9449f1",
+ "files": [
+  {
+   "path": "index.html",
+   "sha256": "528e9126ddeab5a868c222f8a64393cde7747b211de059ae49480dc3dc7539b9"
+  },
+  {
+   "path": "styles.css",
+   "sha256": "96377bb3223a0cbf09248b6d1ed718cfa184e33762f1cc4e1c862fd08959ab5b"
+  },
+  {
+   "path": "app.js",
+   "sha256": "c3ac6930c528e65f6442878f3927a6aae0f30248c1744343e620232b058457a9"
+  },
+  {
+   "path": "store.js",
+   "sha256": "d917d8eb17a2b798237e8ad211e34ca30e47202e1104f8620eb7e00a136536d9"
+  },
+  {
+   "path": "engine.js",
+   "sha256": "7e41f2357f27954b55b8ba45919f1dd3d1e13e9b2850f3ee5f0e10f6178c8d19"
+  },
+  {
+   "path": "trail.js",
+   "sha256": "961d1610e80a8d75b88d9f26e9f074f261bcc7f27fc15084392762e60066cfcf"
+  },
+  {
+   "path": "manifest.webmanifest",
+   "sha256": "51a552cc65b16b4082c8e8494b8569184a0b94e8daac50480f197365d77d4539"
+  },
+  {
+   "path": "vendor/LICENSES.txt",
+   "sha256": "be72f9a7b4a316d120a44d4b8d15769145c64f58d863ec78cce6a4b096986f27"
+  },
+  {
+   "path": "vendor/basemaps.js",
+   "sha256": "5beeab0e0d2208f6b6332dfc7b518bf9da0349a4b457659f4b7df370a1d29695"
+  },
+  {
+   "path": "vendor/maplibre-gl.css",
+   "sha256": "ab1e70d59ec40465bae7e7030da2f3ccf28133fd502e62bd598eefbadfd7a732"
+  },
+  {
+   "path": "vendor/maplibre-gl.js",
+   "sha256": "b7943ba42349252f10b3d7b8ffe031dfc204ccc691da75f8ea767f37b720288d"
+  },
+  {
+   "path": "vendor/pmtiles.js",
+   "sha256": "ca16879182f180bd18648457701ec7106d2159944dca107fd17afc4110c79056"
+  },
+  {
+   "path": "icons/icon-180.png",
+   "sha256": "a238aefd4fea312b89df08e06da03efd45122f5f60337dfde2342c3696942dbb"
+  },
+  {
+   "path": "icons/icon-192.png",
+   "sha256": "ec75d5551c883a778b500df20b88cbc2f81600957c5b03778911eee1ef00d9a0"
+  },
+  {
+   "path": "icons/icon-512.png",
+   "sha256": "b2f877e7d5c028ec994c8bd5f000eb88b4de90712fd6f149e66cd197b1da821e"
+  }
+ ]
+}
