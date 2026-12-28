@@ -1,1 +1,16 @@
-# map
+# Offline Map
+
+Toronto and Dallas on your phone, with no internet needed after the first download.
+
+- The app is plain HTML, CSS and JavaScript. GitHub Pages serves this folder as it is.
+- Your places, contacts and location stay on your phone. The app only connects to its own site.
+- City maps are in `maps/`, cut from the Protomaps daily build of 2026-12-28.
+
+## Changing it
+
+- After any change to the app files, run `python3 tools/stamp.py`. It lists the files the phone must save.
+- To make newer maps, run `python3 tools/build_maps.py YYYYMMDD`.
+
+## Credits
+
+Map data © OpenStreetMap contributors, under the [Open Database License](https://www.openstreetmap.org/copyright). Map files by Protomaps. Map engine: MapLibre GL JS. Licenses are in `vendor/LICENSES.txt`.
