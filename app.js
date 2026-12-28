@@ -2,8 +2,8 @@ import * as S from './store.js';
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const CITY = {
-  toronto: { name: 'Toronto', centre: [-79.383, 43.653], bounds: [-79.80, 43.40, -78.90, 44.10], miles: false, mb: 91 },
-  dallas: { name: 'Dallas', centre: [-96.797, 32.777], bounds: [-97.55, 32.50, -96.38, 33.25], miles: true, mb: 153 }
+  toronto: { name: 'Toronto', centre: [-79.383, 43.653], bounds: [-79.80, 43.40, -78.90, 44.10], miles: false, mb: 108 },
+  dallas: { name: 'Dallas', centre: [-96.797, 32.777], bounds: [-97.55, 32.50, -96.38, 33.25], miles: true, mb: 177 }
 };
 const P = {
   home: '<path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>',
@@ -19,6 +19,15 @@ const P = {
   save: '<path d="M12 4v11m0 0 4-4m-4 4-4-4M5 19h14"/>',
   near: '<path d="M20 4 4 11l7 2 2 7z"/>',
   edit: '<path d="m5 19 1-4L16 5l3 3L9 18zM14 7l3 3"/>',
+  find: '<circle cx="11" cy="11" r="6"/><path d="m20 20-4.500-4.500"/>',
+  layers: '<path d="m12 4 9 5-9 5-9-5zM4 13.500l8 4.500 8-4.500"/>',
+  ruler: '<path d="M3 16 16 3l5 5L8 21zM7 12l2 2M10 9l3 3M13 6l2 2"/>',
+  book: '<path d="M12 6c-2-1.500-5-2-8-1.500V18c3-.500 6 0 8 1.500 2-1.500 5-2 8-1.500V4.500C17 4 14 4.500 12 6Zm0 0v13.500"/>',
+  moon: '<path d="M19 14.500A8 8 0 0 1 9.500 5a7.500 7.500 0 1 0 9.500 9.500Z"/>',
+  wave: '<path d="M3 9c2-2 4-2 6 0s4 2 6 0 4-2 6 0M3 15c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/>',
+  walk: '<circle cx="13" cy="4.500" r="1.500"/><path d="m8 21 3-6-1-6 4 1 2 3h3M10 9l-3 2v3m5 1 3 6"/>',
+  car: '<path d="M4 16v-4l2-5.500h12L20 12v4zM4 12h16M6.500 16v2.500M17.500 16v2.500"/>',
+  bolt: '<path d="M13 3 5 14h6l-1 7 8-11h-6z"/>', snow: '<path d="M12 3v18M4 7.500l16 9M20 7.500l-16 9"/>', sun: '<circle cx="12" cy="12" r="4"/><path d="M12 3v2m0 14v2M3 12h2m14 0h2M5.600 5.600 7 7m10 10 1.400 1.400M5.600 18.400 7 17M17 7l1.400-1.400"/>', wind: '<path d="M3 9h11a2.500 2.500 0 1 0-2.500-2.500M3 13h15a2.500 2.500 0 1 1-2.500 2.500M3 17h7a2 2 0 1 1-2 2"/>',
   x: '<path d="M6 6l12 12M18 6 6 18"/>', tick: '<path d="m5 12.500 4.500 4.500L19 7.500"/>', arrow: '<path d="M12 20V5m0 0-6 6m6-6 6 6"/>'
 };
 const icon = n => `<svg viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
@@ -29,6 +38,13 @@ const TYPE = {
   supply: { label: 'Supplies', icon: 'box', color: '#93370d' },
   other: { label: 'Other', icon: 'pin', color: '#475467' }
 };
+const TOPICS = [
+  { name: 'Power cut', icon: 'bolt', color: '#b54708', from: 'Ontario (ontario.ca/poweroutages)', parts: [['Do now', ['Keep the fridge and freezer closed. A fridge stays cold for about 4 hours. A full freezer lasts about 2 days, and a half-full one about 1 day.', 'Turn heating or cooling down to the minimum.', 'If home gets too hot or too cold and it is safe to leave, go somewhere else.']], ['Never', ['Never use a barbecue, camp stove or generator indoors. The fumes can kill you, and you cannot smell them.', 'Never use a gas stove or oven to heat your home.']], ['Alarm sounds', ['If a carbon monoxide alarm sounds, get everyone outside and call 911.']]] },
+  { name: 'Flood', icon: 'wave', color: '#0b6bcb', from: 'Ready.gov (ready.gov/floods)', parts: [['Do now', ['Go to higher ground or a higher floor.', 'Leave right away if officials tell you to.', 'Do not walk, swim or drive through flood water. 6 inches (15 cm) of moving water can knock you down. 1 foot (30 cm) can carry a car away.', 'Stay off bridges over fast water.']], ['If you are trapped', ['In a building, go to the highest floor. Do not go into a closed attic. Go on the roof only if you must, then signal for help.', 'In a car in fast water, stay inside. If water rises inside the car, get on the roof.']]] },
+  { name: 'Tornado', icon: 'wind', color: '#475467', from: 'Ready.gov (ready.gov/tornado) and the US National Weather Service', parts: [['Do now', ['Go to a basement, storm cellar or safe room.', 'If there is none, go to a small inside room on the lowest floor of a strong building.', 'Stay away from windows, doors and outside walls.', 'Cover your head and neck with your arms, and use blankets or furniture around you.', 'Leave a mobile home and go to the nearest strong building.']], ['In a car', ['Do not shelter under a bridge or overpass.', 'If flying debris hits you, park out of traffic, keep your seat belt on, get your head below the windows and cover it.', 'If you can safely get much lower than the road, lie there and cover your head.']], ['After', ['Stay away from fallen power lines.', 'Send texts instead of calling, and keep calls for emergencies.']]] },
+  { name: 'Extreme cold', icon: 'snow', color: '#1570ef', from: 'the US National Weather Service and CDC', parts: [['Do now', ['Stay inside. If you go out, cover your nose, ears, cheeks, chin, fingers and toes.', 'Wear warm, dry layers and a hat.', 'Never heat your home with a gas oven, barbecue or camp stove.']], ['Dangerous body cold (hypothermia)', ['Signs: shivering, very tired, confused, fumbling hands, memory loss, slurred speech, sleepy.', 'Below 95°F (35°C) is an emergency. Call 911.', 'Move the person somewhere warm. Warm the chest, neck and head first. Keep them dry and wrapped.']], ['Frozen skin (frostbite)', ['Signs: no feeling, pale or waxy skin on the face, fingers or toes.', 'Do not rub it and do not use a heating pad. Warm it with body heat and get medical help.']]] },
+  { name: 'Extreme heat', icon: 'sun', color: '#c4162a', from: 'Ready.gov (ready.gov/heat)', parts: [['Do now', ['Go somewhere with air conditioning, or a cooling centre.', 'Drink plenty of fluids. Take cool showers or baths.', 'Never leave people or pets in a closed car.', 'Check on older people and neighbours.']], ['Heat stroke: call 911', ['Signs: body above 103°F (39.4°C), hot red skin, fast strong pulse, dizzy, confused or passed out.', 'Move the person to a cool place and take off outer clothing.', 'Put cold wet cloths or ice packs on the head, neck, armpits and groin, or soak their clothes with cool water.']], ['Heat exhaustion', ['Signs: heavy sweating, pale skin, cramps, tired, weak, dizzy, headache, sick to the stomach.', 'Move to a cooler place, loosen clothing and sip water.', 'Get medical help if it gets worse or lasts more than 1 hour.']]] }
+];
 const HELP = {
   hospital: { label: 'Hospitals', one: 'Hospital', icon: 'cross', color: '#c4162a' },
   pharmacy: { label: 'Pharmacies', one: 'Pharmacy', icon: 'pill', color: '#117a3d' },
@@ -37,9 +53,18 @@ const HELP = {
 };
 const TABS = [['go', 'home', 'Get Home'], ['places', 'pin', 'My places'], ['help', 'help', 'Help'], ['contacts', 'phone', 'Contacts'], ['offline', 'save', 'Offline']];
 
-let mine = { places: [], contacts: [], city: 'toronto', gps: false, browser: false };
+let mine = { places: [], contacts: [], city: 'toronto', gps: false, browser: false, show: { mine: true }, off: [], low: false, by: '' };
+let trip = null, tripBusy = false, tripT = 0, ruler = null, heading = null, turnWith = false, flood = null, filed = {}, q = '', found = [];
 let city = 'toronto', tab = null, view = null, kind = 'hospital', help = [], me = null, gpsError = null, target = null, placing = null, appOk = { ok: false, why: 'saving' }, kept = false, watch = null, follow = false, map = null, pins = [], updates = {};
 const saveMine = () => S.put('mine', 'data', mine).catch(() => toast('This could not be saved. Your phone may be out of space.'));
+
+/* ---------- routes and search run in the background ---------- */
+let worker = null, jobN = 0; const jobs = {};
+const ask = (job, a) => new Promise((ok, no) => {
+  if (!worker) { worker = new Worker('engine.js', { type: 'module' }); worker.onmessage = e => { const j = jobs[e.data.id]; delete jobs[e.data.id]; if (j) e.data.err ? j[1](new Error(e.data.err)) : j[0](e.data.ok); }; worker.onerror = () => { for (const k in jobs) { jobs[k][1](new Error('engine')); delete jobs[k]; } worker = null; }; }
+  jobs[++jobN] = [ok, no]; const m = S.packs[city].active; worker.postMessage({ id: jobN, job, m: { city: m.city, version: m.version }, ...a });
+});
+const has = f => { const m = S.packs[city].active; return !!m && m.files.some(x => x.name === f); };
 
 /* ---------- distance and direction ---------- */
 const rad = d => d * Math.PI / 180;
@@ -56,25 +81,31 @@ let toastT; const toast = t => { const e = $('#toast'); e.textContent = t; e.hid
 const protocol = new pmtiles.Protocol(); maplibregl.addProtocol('pmtiles', protocol.tile);
 const FONT = ['Helvetica Neue', 'Arial', 'sans-serif'], BOLD = ['Helvetica Neue Bold', 'Arial', 'sans-serif'];
 const empty = { type: 'FeatureCollection', features: [] };
+const plainMap = () => !mine.low;
 function style(m) {
   const saved = new S.SavedMap(m); protocol.add(new pmtiles.PMTiles(saved));
-  const layers = basemaps.layers('base', basemaps.namedFlavor('light'), { lang: 'en' }).filter(l => !/poi|shield/.test(l.id)).map(l => {
+  const layers = basemaps.layers('base', plainMap() ? basemaps.namedFlavor('light') : { ...basemaps.namedFlavor('black'), highway: '#8a93a3', major: '#6b7482', minor_a: '#4b5361', minor_b: '#4b5361', minor_service: '#333a45', link: '#6b7482', other: '#333a45', water: '#0d2b45', buildings: '#15181d', roads_label_minor: '#dfe3ea', roads_label_minor_halo: '#000', roads_label_major: '#fff', roads_label_major_halo: '#000', subplace_label: '#c4c9d4', subplace_label_halo: '#000', city_label: '#fff', city_label_halo: '#000' }, { lang: 'en' }).filter(l => !/poi|shield/.test(l.id)).map(l => {
     if (l.type !== 'symbol') return l;
     l = structuredClone(l); for (const k of Object.keys(l.layout)) if (k.startsWith('icon')) delete l.layout[k];
     l.layout['text-font'] = /locality|region|country/.test(l.id) ? BOLD : FONT; return l;
   });
   return { version: 8, sources: {
     base: { type: 'vector', url: 'pmtiles://' + saved.getKey(), attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, Protomaps' },
-    help: { type: 'geojson', data: empty }, line: { type: 'geojson', data: empty }, me: { type: 'geojson', data: empty } },
+    help: { type: 'geojson', data: empty }, flood: { type: 'geojson', data: empty }, ruler: { type: 'geojson', data: empty }, trip: { type: 'geojson', data: empty }, line: { type: 'geojson', data: empty }, me: { type: 'geojson', data: empty } },
     layers: [...layers,
       { id: 'acc', type: 'fill', source: 'me', paint: { 'fill-color': '#1570ef', 'fill-opacity': .15 } },
-      { id: 'line', type: 'line', source: 'line', layout: { 'line-cap': 'round' }, paint: { 'line-color': '#101828', 'line-width': 4, 'line-dasharray': [.2, 2] } },
+      { id: 'flood', type: 'fill', source: 'flood', paint: { 'fill-color': '#0b6bcb', 'fill-opacity': .28 } },
+      { id: 'trip-edge', type: 'line', source: 'trip', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#fff', 'line-width': 10 } },
+      { id: 'trip', type: 'line', source: 'trip', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#1570ef', 'line-width': 6 } },
+      { id: 'ruler', type: 'line', source: 'ruler', layout: { 'line-cap': 'round' }, paint: { 'line-color': '#c4162a', 'line-width': 4 } },
+      { id: 'ruler-dot', type: 'circle', source: 'ruler', filter: ['==', ['geometry-type'], 'Point'], paint: { 'circle-radius': 7, 'circle-color': '#c4162a', 'circle-stroke-color': '#fff', 'circle-stroke-width': 2 } },
+      { id: 'line', type: 'line', source: 'line', layout: { 'line-cap': 'round' }, paint: { 'line-color': plainMap() ? '#101828' : '#fff', 'line-width': 4, 'line-dasharray': [.2, 2] } },
       { id: 'help', type: 'circle', source: 'help', paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 9, 4, 13, 8, 16, 11], 'circle-color': ['get', 'color'], 'circle-stroke-color': '#fff', 'circle-stroke-width': 2 } },
-      { id: 'help-name', type: 'symbol', source: 'help', minzoom: 14, layout: { 'text-field': ['get', 'name'], 'text-font': BOLD, 'text-size': 12, 'text-offset': [0, 1.2], 'text-anchor': 'top', 'text-max-width': 9 }, paint: { 'text-color': ['get', 'color'], 'text-halo-color': '#fff', 'text-halo-width': 1.5 } }]
+      { id: 'help-name', type: 'symbol', source: 'help', minzoom: 14, layout: { 'text-field': ['get', 'name'], 'text-font': BOLD, 'text-size': 12, 'text-offset': [0, 1.2], 'text-anchor': 'top', 'text-max-width': 9 }, paint: { 'text-color': plainMap() ? ['get', 'color'] : '#fff', 'text-halo-color': plainMap() ? '#fff' : '#000', 'text-halo-width': 1.5 } }]
   };
 }
 async function showCity(c, keepView) {
-  city = c; mine.city = c; saveMine(); help = [];
+  city = c; mine.city = c; saveMine(); help = []; flood = null; found = []; trip = null; if (ruler) ruler = null;
   document.querySelectorAll('[data-city]').forEach(b => b.setAttribute('aria-pressed', b.dataset.city === c));
   if (map && !keepView) { map.remove(); map = null; pins = []; meDot = null; }
   const m = S.packs[c].active;
@@ -83,34 +114,40 @@ async function showCity(c, keepView) {
   try { help = await S.helpPlaces(m); } catch { S.packs[c].state = 'broken'; }
   if (city !== c) return;
   const b = CITY[c].bounds;
-  map = new maplibregl.Map({ container: 'map', style: style(m), center: CITY[c].centre, zoom: 12, minZoom: 8, maxZoom: 19, maxBounds: [[b[0] - .3, b[1] - .3], [b[2] + .3, b[3] + .3]], dragRotate: false, pitchWithRotate: false, touchPitch: false, attributionControl: false });
+  map = new maplibregl.Map({ container: 'map', style: style(m), center: CITY[c].centre, zoom: 12, minZoom: 8, maxZoom: 19, maxBounds: [[b[0] - .3, b[1] - .3], [b[2] + .3, b[3] + .3]], pitchWithRotate: false, touchPitch: false, fadeDuration: mine.low ? 0 : 300, pixelRatio: mine.low ? 1 : devicePixelRatio, attributionControl: false });
   window.__map = map;
-  map.touchZoomRotate.disableRotation(); map.keyboard.disableRotation();
+  map.on('rotate', turned); map.on('rotatestart', e => { if (e.originalEvent) turnWith = false; }); turned();
   map.addControl(new maplibregl.AttributionControl({ compact: true }), 'top-left');
   map.addControl(new maplibregl.ScaleControl({ unit: CITY[c].miles ? 'imperial' : 'metric' }), 'top-left');
-  map.on('dragstart', () => { follow = false; });
+  map.on('dragstart', () => { follow = false; turnWith = false; turned(); });
   map.on('error', e => { if (/missing map piece/.test(e.error && e.error.message)) { S.loadPack(c).then(pill); } });
   map.on('click', e => {
     if (placing) return;
+    if (ruler) { ruler.push(e.lngLat.toArray()); return drawRuler(); }
     const p = [e.point.x, e.point.y], f = map.queryRenderedFeatures([[p[0] - 12, p[1] - 12], [p[0] + 12, p[1] + 12]], { layers: ['help'] })[0];
     if (f) open('spot', help[f.properties.i]);
   });
-  map.on('load', () => { drawHelp(); drawMe(); drawGuide(); });
+  map.on('load', () => { drawHelp(); drawMe(); drawGuide(); drawFlood(); });
   drawPins(); pill();
 }
 function drawPins() {
   pins.forEach(p => p.remove()); pins = [];
   if (!map) return;
-  for (const p of mine.places) {
+  if (mine.show.mine) for (const p of mine.places.filter(p => !p.group || !mine.off.includes(p.group))) {
     const e = document.createElement('button'); e.className = 'mark'; e.style.background = TYPE[p.type].color; if (p.type === 'home') e.style.zIndex = 2; e.innerHTML = icon(TYPE[p.type].icon); e.setAttribute('aria-label', p.name);
-    e.onclick = ev => { ev.stopPropagation(); if (!placing) open('place', p); };
+    e.onclick = ev => { ev.stopPropagation(); if (ruler) { ruler.push([p.lon, p.lat]); return drawRuler(); } if (!placing) open('place', p); };
     pins.push(new maplibregl.Marker({ element: e }).setLngLat([p.lon, p.lat]).addTo(map));
   }
 }
 function drawHelp() {
   if (!map || !map.getSource('help')) return;
-  const on = tab === 'help' || tab === 'spot';
-  map.getSource('help').setData({ type: 'FeatureCollection', features: on ? help.flatMap((h, i) => h[0] === kind ? [{ type: 'Feature', geometry: { type: 'Point', coordinates: [h[2], h[3]] }, properties: { i, name: h[1], color: HELP[kind].color } }] : []) : [] });
+  const on = k => mine.show[k] || (k === kind && (tab === 'help' || tab === 'spot'));
+  map.getSource('help').setData({ type: 'FeatureCollection', features: help.flatMap((h, i) => on(h[0]) ? [{ type: 'Feature', geometry: { type: 'Point', coordinates: [h[2], h[3]] }, properties: { i, name: h[1], color: HELP[h[0]].color } }] : []) });
+}
+async function drawFlood() {
+  if (!map || !map.getSource('flood')) return; const c = city;
+  if (mine.show.flood && has('flood.json') && !flood) flood = await S.floodZones(S.packs[c].active).catch(() => null);
+  if (c === city && map && map.getSource('flood')) map.getSource('flood').setData(mine.show.flood && flood ? flood : empty);
 }
 let meDot = null;
 function drawMe() {
@@ -118,23 +155,51 @@ function drawMe() {
   const r = me.acc / 111320, k = Math.cos(rad(me.at[1])), ring = [];
   for (let i = 0; i <= 48; i++) ring.push([me.at[0] + r / k * Math.cos(i / 24 * Math.PI), me.at[1] + r * Math.sin(i / 24 * Math.PI)]);
   map.getSource('me').setData({ type: 'Feature', geometry: { type: 'Polygon', coordinates: [ring] }, properties: {} });
-  if (!meDot) { const e = document.createElement('div'); e.className = 'me'; meDot = new maplibregl.Marker({ element: e }).setLngLat(me.at).addTo(map); } else meDot.setLngLat(me.at);
+  if (!meDot) { const e = document.createElement('div'); e.className = 'me'; e.innerHTML = '<i></i>'; meDot = new maplibregl.Marker({ element: e, rotationAlignment: 'map' }).setLngLat(me.at).addTo(map); } else meDot.setLngLat(me.at);
+}
+
+/* ---------- turning the map ---------- */
+function turned() {
+  const b = map ? map.getBearing() : 0, n = $('#north'); n.hidden = Math.abs(b) < 1 && !turnWith; n.firstChild.style.transform = `rotate(${-b}deg)`;
+  $('#locate').classList.toggle('on', turnWith); if (target) spinArrow();
+}
+async function startCompass() {
+  try { if (typeof DeviceOrientationEvent === 'undefined') return false; if (DeviceOrientationEvent.requestPermission && await DeviceOrientationEvent.requestPermission() !== 'granted') return false; } catch { return false; }
+  const seen = e => { const h = e.webkitCompassHeading ?? (e.absolute && e.alpha != null ? 360 - e.alpha : null); if (h == null || Number.isNaN(h)) return; const v = (h + (screen.orientation ? screen.orientation.angle : window.orientation || 0) + 360) % 360, t = Date.now(); if (heading && t - heading.t < (mine.low ? 500 : 80)) return; heading = { v, t }; if (meDot) { meDot.setRotation(v); meDot.getElement().classList.add('aim'); } if (turnWith && map && !map.isMoving()) map.jumpTo({ bearing: v }); };
+  if (!startCompass.on) { startCompass.on = true; addEventListener('deviceorientation', seen); addEventListener('deviceorientationabsolute', seen); } return true;
+}
+async function followTurn() {
+  if (turnWith) { turnWith = false; move({ bearing: 0 }); return turned(); }
+  if (!await startCompass()) return toast('The compass is off for this app. You can still turn the map with two fingers.');
+  turnWith = true; turned(); toast('The map now turns with you'); setTimeout(() => { if (turnWith && !heading) { turnWith = false; turned(); toast('This phone gives no compass reading.'); } }, 2500);
+}
+const move = o => map && (mine.low ? map.jumpTo({ ...o, padding: undefined }) : map.easeTo(o));
+
+/* ---------- measuring ---------- */
+function drawRuler() {
+  const src = map && map.getSource('ruler'), s = $('#sheet');
+  if (src) src.setData(ruler && ruler.length ? { type: 'FeatureCollection', features: [...ruler.map(c => ({ type: 'Feature', geometry: { type: 'Point', coordinates: c }, properties: {} })), ...(ruler.length > 1 ? [{ type: 'Feature', geometry: { type: 'LineString', coordinates: ruler }, properties: {} }] : [])] } : empty);
+  if (!ruler) return; let d = 0; for (let i = 1; i < ruler.length; i++) d += metres(ruler[i - 1], ruler[i]);
+  tab = 'ruler'; tabs(); s.hidden = false; s.classList.remove('tall'); document.body.classList.add('open');
+  s.innerHTML = `<div class="head"><div><h2>${ruler.length > 1 ? far(d) : 'Measure distance'}</h2><p>${ruler.length > 1 ? 'Straight lines between your points' : 'Tap the map to add points'}</p></div><button class="round" data-do="endruler" aria-label="Close">${icon('x')}</button></div><div class="two"><button class="second" data-do="undo" ${ruler.length ? '' : 'disabled'}>Undo</button><button class="second" data-do="clear" ${ruler.length ? '' : 'disabled'}>Clear</button></div>`;
 }
 
 /* ---------- where I am ---------- */
 function startGps() {
   if (!navigator.geolocation) { gpsError = 'This phone does not share its location.'; return refresh(); }
-  if (watch !== null) navigator.geolocation.clearWatch(watch);
+  if (watch !== null) { navigator.geolocation.clearWatch(watch); clearInterval(watch); }
   gpsError = null;
-  watch = navigator.geolocation.watchPosition(p => {
+  const got = p => {
     const first = !me; me = { at: [p.coords.longitude, p.coords.latitude], acc: p.coords.accuracy, t: p.timestamp }; gpsError = null;
     if (!mine.gps) { mine.gps = true; saveMine(); }
-    drawMe(); if (follow) goMe(first); drawGuide(); if (['go', 'help'].includes(tab)) refresh();
-  }, e => {
+    drawMe(); if (follow) goMe(first); onTrip(); drawGuide(); if (['go', 'help', 'steps'].includes(tab)) refresh();
+  }, lost = e => {
     gpsError = e.code === 1 ? 'Location is off for this app. Turn it on in Settings, Privacy & Security, Location Services, Safari Websites.' : 'No GPS signal yet. Move near a window or go outside.';
     if (e.code === 1) { mine.gps = false; saveMine(); }
     if (follow || tab === 'go') { toast(gpsError); refresh(); } drawGuide();
-  }, { enableHighAccuracy: true, maximumAge: 10000, timeout: 30000 });
+  };
+  if (mine.low) { const once = () => navigator.geolocation.getCurrentPosition(got, lost, { enableHighAccuracy: true, maximumAge: 20000, timeout: 25000 }); once(); watch = setInterval(() => { if (!document.hidden) once(); }, 30000); }
+  else watch = navigator.geolocation.watchPosition(got, lost, { enableHighAccuracy: true, maximumAge: 10000, timeout: 30000 });
 }
 async function goMe(announce) {
   if (!me) return;
@@ -145,39 +210,73 @@ async function goMe(announce) {
     if (!S.packs[other].active) return toast(`You are in ${CITY[other].name}. Download that map first.`);
     await showCity(other);
   }
-  map && map.easeTo({ center: me.at, zoom: Math.max(map.getZoom(), 15), padding: pad() });
-  if (announce) toast(`Accurate to about ${far(me.acc)}`);
+  move({ center: me.at, zoom: Math.max(map.getZoom(), 15), padding: pad() });
+  if (announce) toast(`Accurate to about ${far(me.acc)}. Tap again to turn the map with you.`);
 }
 const pad = () => { const s = $('#sheet'); if (s.hidden) return { top: 0, bottom: 0, left: 0, right: 0 }; const land = innerWidth > innerHeight && innerHeight < 560; return { top: 0, right: 0, left: land ? s.offsetWidth : 0, bottom: land ? 0 : s.offsetHeight }; };
 
-/* ---------- direction to a place (never a route) ---------- */
+/* ---------- getting to a place ---------- */
+const mins = t => t < 3600 ? `${Math.max(1, Math.round(t / 60))} min` : `${Math.floor(t / 3600)} h ${Math.round(t % 3600 / 60)} min`;
+const spinArrow = () => { const e = $('#guide .dir.go'); if (e && me && target) e.style.transform = `rotate(${bearing(me.at, target.at) - (map ? map.getBearing() : 0)}deg)`; };
+let endPin = null;
 function drawGuide() {
-  const g = $('#guide'), src = map && map.getSource('line');
-  if (!target) { g.hidden = true; src && src.setData(empty); return; }
-  g.hidden = false;
-  const head = `<div class="gt"><b>${esc(target.name)}</b>`, x = `<button class="round" data-do="stop" aria-label="Stop">${icon('x')}</button>`;
-  if (!me) { g.innerHTML = `<div class="dir wait">${icon('near')}</div>${head}<span>${esc(gpsError || 'Finding where you are…')}</span></div>${x}`; src && src.setData(empty); return; }
-  const d = metres(me.at, target.at), b = bearing(me.at, target.at), old = Date.now() - me.t > 90000;
-  g.innerHTML = `<div class="dir" style="transform:rotate(${b}deg)">${icon('arrow')}</div>${head}<span class="big">${far(d)} ${compass(b)}</span><span>Straight line, not a route. Top of the map is north.${old ? ` Your location is ${Math.round((Date.now() - me.t) / 60000)} min old.` : ''}</span></div>${x}`;
-  src && src.setData({ type: 'Feature', geometry: { type: 'LineString', coordinates: [me.at, target.at] }, properties: {} });
+  const at = target && !mine.places.some(p => p.lon === target.at[0] && p.lat === target.at[1]) ? target.at : null;
+  if (!at || !map) { if (endPin) endPin.remove(); endPin = null; } else if (!endPin || endPin.for !== map || endPin.getLngLat().lng !== at[0]) { if (endPin) endPin.remove(); endPin = new maplibregl.Marker({ color: '#c4162a' }).setLngLat(at).addTo(map); endPin.for = map; }
+  const g = $('#guide'), src = map && map.getSource('line'), road = map && map.getSource('trip');
+  const showLine = d => src && src.setData(d), showRoad = d => road && road.setData(d);
+  if (!target) { g.hidden = true; showLine(empty); showRoad(empty); return; }
+  g.hidden = false; const by = target.by;
+  const pick = `<div class="modes" role="group" aria-label="How to get there">${[['line', 'near', 'Direct'], ['walk', 'walk', 'Walk'], ['drive', 'car', 'Drive']].map(([k, i, l]) => `<button data-by="${k}" aria-pressed="${by === k}">${icon(i)}${l}</button>`).join('')}</div>`;
+  const card = (dir, big, small, end = '') => { g.innerHTML = `<div class="top">${dir}<div class="gt"><b>${esc(target.name)}</b>${big ? `<span class="big">${big}</span>` : ''}<span>${small}</span></div><button class="round" data-do="stop" aria-label="Stop">${icon('x')}</button></div>${end}${pick}`; };
+  const old = me && Date.now() - me.t > 90000 ? ` Your location is ${Math.round((Date.now() - me.t) / 60000)} min old.` : '';
+  if (!me) { card(`<div class="dir wait">${icon('near')}</div>`, '', esc(gpsError || 'Finding where you are…')); showLine(empty); showRoad(empty); return; }
+  if (by === 'line') {
+    const d = metres(me.at, target.at), b = bearing(me.at, target.at);
+    card(`<div class="dir go">${icon('arrow')}</div>`, `${far(d)} ${compass(b)}`, `Straight line, not a route.${old}`); spinArrow(); showRoad(empty);
+    return showLine({ type: 'Feature', geometry: { type: 'LineString', coordinates: [me.at, target.at] }, properties: {} });
+  }
+  showLine(empty); const ic = `<div class="dir">${icon(by === 'walk' ? 'walk' : 'car')}</div>`;
+  if (!trip) { showRoad(empty); return card(ic, '', tripBusy ? 'Finding the way…' : esc(target.fail || 'Finding the way…')); }
+  const left = trip.dist - trip.on, next = trip.steps[trip.step + 1], here = trip.steps[trip.step], to = next ? trip.done[next.at] - trip.on : 0;
+  if (left < 25) card(ic, 'You are there', '');
+  else card(ic, `${far(left)} · ${mins(trip.time * left / trip.dist)}`, `Not live. Roads may be closed.${old}`, `<button class="next" data-do="steps"><span><b>${esc(trip.on < 5 ? here.text : next.text)}</b><small>${trip.on < 5 ? `for ${far(here.l)}` : next.text === 'Arrive' ? `${far(to)} left` : `in ${far(to)}`}</small></span><em>All steps</em></button>`);
+  showRoad({ type: 'Feature', geometry: { type: 'LineString', coordinates: trip.coords }, properties: {} });
 }
+async function findTrip(fit) {
+  if (!target || target.by === 'line' || !me) return;
+  if (!has('roads.bin')) { trip = null; target.fail = 'Update this map in Offline to get routes.'; return drawGuide(); }
+  if (!inside(city, me.at) || !inside(city, target.at)) { trip = null; target.fail = 'Routes work only when you and the place are both on this map. Use Direct.'; return drawGuide(); }
+  if (tripBusy) return; const t = target; tripBusy = true; tripT = Date.now(); target.fail = ''; drawGuide(); let r;
+  try { r = await ask('route', { from: me.at, to: t.at, mode: t.by }); } catch { r = { fail: 'engine' }; }
+  tripBusy = false; if (target !== t) return findTrip(true);
+  if (r.fail) { trip = null; t.fail = `No ${t.by === 'walk' ? 'walking' : 'driving'} route found on the saved map. Use Direct.`; }
+  else { trip = { ...r, on: 0, step: 0 }; if (r.gap > 60) toast(`The route ends ${far(r.gap)} from the place`); }
+  drawGuide(); if (fit && trip) fitTo(trip.coords); if (tab === 'steps') refresh();
+}
+function onTrip() {
+  if (!target || target.by === 'line') return; if (!trip) { if (!tripBusy && !target.fail) findTrip(true); return; }
+  let bd = Infinity, bi = 0; const k = Math.cos(rad(me.at[1]));
+  for (let i = 1; i < trip.coords.length; i++) { const [x, y] = trip.coords[i - 1], dx = (trip.coords[i][0] - x) * k, dy = trip.coords[i][1] - y, px = (me.at[0] - x) * k, py = me.at[1] - y, l = dx * dx + dy * dy, t = l ? Math.max(0, Math.min(1, (px * dx + py * dy) / l)) : 0, d = Math.hypot(px - t * dx, py - t * dy) * 111320; if (d < bd) { bd = d; bi = i - 1; trip.on = trip.done[i - 1] + t * (trip.done[i] - trip.done[i - 1]); } }
+  trip.step = 0; trip.steps.forEach((s, i) => { if (s.at <= bi && i < trip.steps.length - 1) trip.step = i; });
+  if (bd > Math.max(target.by === 'walk' ? 50 : 90, me.acc * 1.5) && Date.now() - tripT > 12000) findTrip();
+}
+function fitTo(pts) { if (!map) return; const b = new maplibregl.LngLatBounds(pts[0], pts[0]); pts.forEach(p => b.extend(p)); const land = innerWidth > innerHeight && innerHeight < 560; turnWith = false; map.fitBounds(b, { padding: land ? { top: 70, bottom: 30, left: 420, right: 80 } : { top: 345, bottom: 50, left: 45, right: 75 }, maxZoom: 16, bearing: map.getBearing(), animate: !mine.low }); }
 function guide(name, at) {
-  target = { name, at }; close(); if (watch === null) startGps(); drawGuide();
-  if (map && me) { const b = new maplibregl.LngLatBounds(me.at, me.at).extend(at); map.fitBounds(b, { padding: { top: 230, bottom: 110, left: 60, right: 60 }, maxZoom: 16 }); }
-  else if (map) map.easeTo({ center: at, zoom: 14 });
+  const d = me ? metres(me.at, at) : 0, ready = has('roads.bin'); target = { name, at, by: ready ? mine.by || (d > 4000 ? 'drive' : 'walk') : 'line' }; trip = null; close(); if (watch === null) startGps(); drawGuide();
+  if (me) { if (target.by !== 'line') findTrip(true); else fitTo([me.at, at]); } else if (map) move({ center: at, zoom: 14 });
 }
 
 /* ---------- sheets ---------- */
 const sheetHead = (t, sub) => `<div class="head"><div><h2>${esc(t)}</h2>${sub ? `<p>${esc(sub)}</p>` : ''}</div><button class="round" data-do="close" aria-label="Close">${icon('x')}</button></div>`;
 const row = (o) => `<button class="row" ${o.attr}><i style="background:${o.color}">${icon(o.icon)}</i><span><b>${esc(o.title)}</b>${o.sub ? `<small>${esc(o.sub)}</small>` : ''}</span>${o.end ? `<em>${esc(o.end)}</em>` : ''}</button>`;
 const order = Object.keys(TYPE);
-const placeRow = (p, act) => row({ attr: `data-do="${act}" data-id="${esc(p.id)}"`, color: TYPE[p.type].color, icon: TYPE[p.type].icon, title: p.name, sub: TYPE[p.type].label === p.name ? p.note : [TYPE[p.type].label, p.note].filter(Boolean).join(' · '), end: me ? far(metres(me.at, [p.lon, p.lat])) : '' });
+const placeRow = (p, act) => row({ attr: `data-do="${act}" data-id="${esc(p.id)}"`, color: TYPE[p.type].color, icon: TYPE[p.type].icon, title: p.name, sub: TYPE[p.type].label === p.name ? p.note : [p.type === 'other' && p.group ? p.group : TYPE[p.type].label, p.note].filter(Boolean).join(' · '), end: me ? far(metres(me.at, [p.lon, p.lat])) : '' });
 const sorted = () => [...mine.places].sort((a, b) => order.indexOf(a.type) - order.indexOf(b.type) || (me ? metres(me.at, [a.lon, a.lat]) - metres(me.at, [b.lon, b.lat]) : 0));
 
 const VIEWS = {
   go() {
     const homes = sorted().filter(p => p.type === 'home'), meet = sorted().filter(p => p.type === 'near' || p.type === 'far');
-    return sheetHead('Get Home', 'Shows the direction and distance. It is not a route.') + (gpsError ? `<p class="note">${esc(gpsError)}</p>` : '') +
+    return sheetHead('Get Home', 'Works with no internet') + (gpsError ? `<p class="note">${esc(gpsError)}</p>` : '') +
       (homes.length ? homes.map(p => placeRow(p, 'guide')).join('') : `<button class="main" data-do="add" data-type="home">Add your home</button>`) +
       (meet.length ? `<h3>Or meet your family</h3>` + meet.map(p => placeRow(p, 'guide')).join('') : '');
   },
@@ -189,22 +288,36 @@ const VIEWS = {
       `<button class="main" data-do="add" data-type="${has('home') ? 'other' : 'home'}">Add a place</button>
       <h3>Backup</h3><p class="soft">Keep a copy of your places and contacts.</p><div class="two"><button class="second" data-do="export">Save a copy</button><button class="second" data-do="import">Load a copy</button></div>`;
   },
-  place() { const p = view; return sheetHead(p.name, TYPE[p.type].label) + (p.note ? `<p class="body">${esc(p.note)}</p>` : '') + `<button class="main" data-do="guide" data-id="${esc(p.id)}">Show direction</button><div class="two"><button class="second" data-do="edit" data-id="${esc(p.id)}">Edit</button><button class="second" data-do="move" data-id="${esc(p.id)}">Move the pin</button></div><button class="text" data-do="remove" data-id="${esc(p.id)}">Delete this place</button>`; },
+  place() { const p = view; return sheetHead(p.name, TYPE[p.type].label) + (p.note ? `<p class="body">${esc(p.note)}</p>` : '') + `<button class="main" data-do="guide" data-id="${esc(p.id)}">Show the way</button><div class="two"><button class="second" data-do="edit" data-id="${esc(p.id)}">Edit</button><button class="second" data-do="move" data-id="${esc(p.id)}">Move the pin</button></div><button class="text" data-do="remove" data-id="${esc(p.id)}">Delete this place</button>`; },
   form() {
     const p = view; return sheetHead(p.id ? 'Edit place' : 'Save this place') + `<form data-form="place"><label>What is it?<select name="type">${order.map(t => `<option value="${t}" ${p.type === t ? 'selected' : ''}>${TYPE[t].label}</option>`).join('')}</select></label>
       <label>Name<input name="name" maxlength="60" value="${esc(p.name)}" placeholder="${esc(TYPE[p.type].label)}" autocomplete="off"></label>
-      <label>Note<textarea name="note" maxlength="500" rows="2" placeholder="Buzzer code, floor, what is stored">${esc(p.note)}</textarea></label><button class="main">Save</button></form>`;
+      <label>Note<textarea name="note" maxlength="500" rows="2" placeholder="Buzzer code, floor, what is stored">${esc(p.note)}</textarea></label>
+      <label>Group<input name="group" maxlength="30" value="${esc(p.group)}" placeholder="Optional, like School or Work" list="groups" autocomplete="off"></label><datalist id="groups">${groups().map(g => `<option value="${esc(g)}">`).join('')}</datalist><button class="main">Save</button></form>`;
   },
   help() {
-    if (!S.packs[city].active) return sheetHead('Help nearby') + `<p class="body">Download the ${CITY[city].name} map first.</p><button class="main" data-tab="offline">Go to downloads</button>`;
+    const learn = `<button class="row" data-do="topics"><i style="background:#101828">${icon('book')}</i><span><b>What to do</b><small>Power cut, flood, tornado, cold, heat</small></span></button>`;
+    if (!S.packs[city].active) return sheetHead('Help nearby') + learn + `<p class="body">Download the ${CITY[city].name} map first.</p><button class="main" data-tab="offline">Go to downloads</button>`;
     const from = me && inside(city, me.at) ? me.at : map ? map.getCenter().toArray() : CITY[city].centre;
     const list = help.map((h, i) => [h, i]).filter(([h]) => h[0] === kind).map(([h, i]) => [h, i, metres(from, [h[2], h[3]])]).sort((a, b) => a[2] - b[2]).slice(0, 25);
-    return sheetHead('Help nearby', from === (me && me.at) ? 'Nearest to you' : 'Nearest to the middle of the map') +
+    return sheetHead('Help nearby', from === (me && me.at) ? 'Nearest to you' : 'Nearest to the middle of the map') + learn +
       `<div class="chips">${Object.entries(HELP).map(([k, h]) => `<button data-kind="${k}" aria-pressed="${k === kind}">${h.label}</button>`).join('')}</div>
       <p class="note">Stored on ${day(S.packs[city].active.version)}, not live. A place may be closed, and not every place is listed.</p>` +
       list.map(([h, i, d]) => row({ attr: `data-spot="${i}"`, color: HELP[kind].color, icon: HELP[kind].icon, title: h[1] || HELP[kind].one, end: far(d) })).join('');
   },
-  spot() { const h = view; return sheetHead(h[1] || HELP[h[0]].one, HELP[h[0]].one + (me ? ` · ${far(metres(me.at, [h[2], h[3]]))} away` : '')) + `<p class="note">Stored on ${day(S.packs[city].active.version)}, not live. It may be closed.</p><button class="main" data-do="spotguide">Show direction</button><button class="second wide" data-do="spotsave">Save to My places</button>`; },
+  spot() { const h = view; return sheetHead(h[1] || HELP[h[0]].one, HELP[h[0]].one + (me ? ` · ${far(metres(me.at, [h[2], h[3]]))} away` : '')) + `<p class="note">Stored on ${day(S.packs[city].active.version)}, not live. It may be closed.</p><button class="main" data-do="spotguide">Show the way</button><button class="second wide" data-do="spotsave">Save to My places</button>`; },
+  topics() { return sheetHead('What to do', 'In danger, call 911 if a phone works') + TOPICS.map((t, i) => `<button class="row" data-topic="${i}"><i style="background:${t.color}">${icon(t.icon)}</i><span><b>${t.name}</b></span></button>`).join(''); },
+  topic() { const t = view; return sheetHead(t.name) + t.parts.map(([h, l]) => `<h3>${h}</h3><ul class="steps">${l.map(x => `<li>${x}</li>`).join('')}</ul>`).join('') + `<p class="soft">Shortened from ${t.from}, read in December 2026. Local officials may tell you something different. Follow them.</p><button class="second wide" data-do="topics">Back to the list</button>`; },
+  steps() { if (!trip) return sheetHead('Steps') + '<p class="body">Finding the way…</p>'; return sheetHead(target.name, `${far(trip.dist)} · about ${mins(trip.time)} by ${target.by === 'walk' ? 'foot' : 'car'}`) + `<p class="note">Made from the saved map. It does not know closed roads, traffic or every turn ban. Follow the signs.</p><ol class="turns">${trip.steps.map((s, i) => `<li ${i === trip.step ? 'aria-current="step"' : ''}><b>${esc(s.text)}</b>${s.l ? `<small>${far(s.l)}</small>` : ''}</li>`).join('')}</ol>`; },
+  search() { return sheetHead('Search', 'Works with no internet') + (has('search.json') ? `<input id="q" type="search" placeholder="Address, street or place" value="${esc(q)}" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" aria-label="Address, street or place"><div id="hits">${hits()}</div>` : `<p class="body">${S.packs[city].active ? 'Update this map to get search.' : `Download the ${CITY[city].name} map first.`}</p><button class="main" data-tab="offline">Go to downloads</button>`); },
+  found() { const f = view; return sheetHead(f.name, f.sub + (me ? ` · ${far(metres(me.at, f.at))} away` : '')) + `<button class="main" data-do="foundguide">Show the way</button><button class="second wide" data-do="foundsave">Save to My places</button>`; },
+  layers() {
+    const sw = (k, l, on, i, c) => `<label class="switch"><i style="background:${c}">${icon(i)}</i><span>${esc(l)}</span><input type="checkbox" role="switch" data-show="${esc(k)}" ${on ? 'checked' : ''}></label>`, g = groups();
+    return sheetHead('Map') + `<button class="row" data-do="ruler"><i style="background:#c4162a">${icon('ruler')}</i><span><b>Measure distance</b></span></button>` +
+      `<label class="switch"><i style="background:#101828">${icon('moon')}</i><span>Low power<small>Dark screen, fewer GPS checks</small></span><input type="checkbox" role="switch" data-low ${mine.low ? 'checked' : ''}></label><h3>Show on the map</h3>` +
+      sw('mine', 'My places', mine.show.mine, 'pin', '#475467') + (mine.show.mine ? g.map(x => sw('g:' + x, x, !mine.off.includes(x), 'pin', '#475467')).join('') : '') + Object.entries(HELP).map(([k, h]) => sw(k, h.label, mine.show[k], h.icon, h.color)).join('') +
+      (has('flood.json') ? sw('flood', 'Flood zones', mine.show.flood, 'wave', '#0b6bcb') : '') + (g.length ? '' : '<p class="soft">Give your places a group, like School, to switch them on and off together.</p>');
+  },
   contacts() {
     const c = [...mine.contacts].sort((a, b) => (b.away ? 1 : 0) - (a.away ? 1 : 0) || a.name.localeCompare(b.name));
     return sheetHead('Contacts', 'Calls and texts need a phone signal') +
@@ -223,24 +336,27 @@ const VIEWS = {
       const why = { network: 'No internet. Your progress is saved.', full: `Not enough space. Free up about ${mb(Math.max(total - s.done, 0) * 1.1)} on your phone.`, damaged: 'Some files arrived damaged. Try again to replace them.', storage: 'Your phone refused to save the map. Try again.' }[s.error] || '';
       const line = { none: `${mb(total)} on your phone`, paused: `Stopped at ${pct}%`, loading: `Downloading ${pct}%`, checking: 'Checking every file…', ready: `Offline Ready · ${mb(m ? m.total : 0)} · map from ${m ? day(m.version) : ''}`, broken: 'Some files are missing' }[s.state];
       const btn = { none: `Download ${CITY[c].name}`, paused: 'Continue', broken: 'Repair', loading: '', checking: '', ready: updates[c] ? 'Update map' : '' }[s.state];
-      return `<div class="card" data-pack="${c}"><div class="who"><span><b>${CITY[c].name}</b><small class="${s.state === 'ready' ? 'ok' : ['broken', 'paused'].includes(s.state) ? 'bad' : ''}">${line}</small></span>${s.state === 'ready' ? `<i class="okay">${icon('tick')}</i>` : ''}</div>${['loading', 'paused'].includes(s.state) ? `<div class="bar"><div style="width:${pct}%"></div></div>` : ''}${why ? `<p class="soft bad">${why}</p>` : ''}${btn ? `<button class="main" data-do="download" data-c="${c}">${btn}</button>` : ''}${s.state === 'ready' ? `<button class="text left" data-do="recheck" data-c="${c}">Check the files again</button>` : ''}</div>`;
+      return `<div class="card" data-pack="${c}"><div class="who"><span><b>${CITY[c].name}</b><small class="${s.state === 'ready' ? 'ok' : ['broken', 'paused'].includes(s.state) ? 'bad' : ''}">${line}</small></span>${s.state === 'ready' ? `<i class="okay">${icon('tick')}</i>` : ''}</div>${['loading', 'paused'].includes(s.state) ? `<div class="bar"><div style="width:${pct}%"></div></div>` : ''}${why ? `<p class="soft bad">${why}</p>` : ''}${btn ? `<button class="main" data-do="download" data-c="${c}">${btn}</button>` : ''}${s.state === 'ready' ? `<button class="text left" data-do="recheck" data-c="${c}">Check the files again</button><button class="text left" data-do="file" data-c="${c}">${filed[c] === undefined ? 'Save this map to Files' : typeof filed[c] === 'number' ? `Preparing the file ${filed[c]}%` : 'File ready. Tap to save it'}</button>` : ''}</div>`;
     }).join('');
     return sheetHead(all ? 'Offline Ready' : 'Get ready for offline', all ? 'Everything is saved and checked' : 'Use Wi-Fi and keep the app open') +
       `<div class="card"><div class="who"><span><b>The app</b><small class="${appOk.ok ? 'ok' : ''}">${appOk.ok ? 'Offline Ready' : { saving: 'Saving…', missing: 'Some files are missing. Open the app once with internet.', unsupported: 'This browser cannot save the app.' }[appOk.why]}</small></span>${appOk.ok ? `<i class="okay">${icon('tick')}</i>` : ''}</div></div>` + packs +
-      `<p class="soft" id="room"></p><p class="soft">${kept ? 'Your phone agreed to keep these files.' : 'Your phone may delete saved files if it runs very low on space.'} Open the app now and then to check it still says Offline Ready.</p>`;
+      `<button class="second" data-do="import">Load a map or backup from Files</button><p class="soft" id="room"></p><p class="soft">${kept ? 'Your phone agreed to keep these files.' : 'Your phone may delete saved files if it runs very low on space.'} Open the app now and then to check it still says Offline Ready.</p>`;
   }
 };
+const hits = () => found.map((f, i) => row({ attr: `data-found="${i}"`, color: /Address|number/.test(f.sub) ? '#101828' : '#475467', icon: 'pin', title: f.name, sub: f.sub, end: me ? far(metres(me.at, f.at)) : '' })).join('') || (q.trim().length > 1 ? '<p class="body">Nothing found on this map. Check the spelling, or switch city.</p>' : '<p class="soft">Try 5100 Yonge St, or a hospital name. House numbers are matched to the nearest street, so a few may be wrong.</p>');
 const tel = p => encodeURIComponent(String(p).replace(/[^\d+*#,]/g, ''));
 function open(name, v) {
-  tab = name; view = v ?? null; const s = $('#sheet'); s.hidden = false; s.innerHTML = VIEWS[name](); s.scrollTop = 0; tabs(); drawHelp();
+  if (foundPin && name !== 'found') { foundPin.remove(); foundPin = null; }
+  if (ruler) { ruler = null; drawRuler(); }
+  tab = name; view = v ?? null; const s = $('#sheet'); s.hidden = false; s.classList.toggle('tall', name === 'search'); s.innerHTML = VIEWS[name](); s.scrollTop = 0; tabs(); drawHelp();
   document.body.classList.add('open'); if (name === 'offline') room();
-  if (name === 'spot' && map) map.easeTo({ center: [v[2], v[3]], zoom: Math.max(map.getZoom(), 15), padding: pad() });
-  if (name === 'place' && map && inside(city, [v.lon, v.lat])) map.easeTo({ center: [v.lon, v.lat], zoom: Math.max(map.getZoom(), 15), padding: pad() });
+  if (name === 'spot' && map) move({ center: [v[2], v[3]], zoom: Math.max(map.getZoom(), 15), padding: pad() });
+  if (name === 'place' && map && inside(city, [v.lon, v.lat])) move({ center: [v.lon, v.lat], zoom: Math.max(map.getZoom(), 15), padding: pad() });
 }
-function close() { tab = view = null; $('#sheet').hidden = true; document.body.classList.remove('open'); tabs(); drawHelp(); }
-function refresh() { if (tab && !['form', 'contactForm'].includes(tab)) { const s = $('#sheet'), y = s.scrollTop; s.innerHTML = VIEWS[tab](); s.scrollTop = y; if (tab === 'offline') room(); } pill(); }
+function close() { if (foundPin) { foundPin.remove(); foundPin = null; } if (ruler) { ruler = null; drawRuler(); } tab = view = null; $('#sheet').hidden = true; document.body.classList.remove('open'); tabs(); drawHelp(); }
+function refresh() { if (tab && !['form', 'contactForm', 'search', 'ruler', 'layers'].includes(tab)) { const s = $('#sheet'), y = s.scrollTop; s.innerHTML = VIEWS[tab](); s.scrollTop = y; if (tab === 'offline') room(); } pill(); }
 async function room() { const r = await S.space(), e = $('#room'); if (e && r) e.textContent = `Space this app can use: about ${r.free > 1e9 ? (r.free / 1e9).toFixed(0) + ' GB' : mb(r.free)}`; }
-function tabs() { const on = { place: 'places', form: 'places', spot: 'help', contactForm: 'contacts' }[tab] || tab; $('#tabs').innerHTML = TABS.map(([k, i, l]) => `<button data-tab="${k}" ${on === k ? 'aria-current="page"' : ''}>${icon(i)}<span>${l}</span></button>`).join(''); }
+function tabs() { const on = { place: 'places', form: 'places', spot: 'help', contactForm: 'contacts', topics: 'help', topic: 'help' }[tab] || tab; $('#tabs').innerHTML = TABS.map(([k, i, l]) => `<button data-tab="${k}" ${on === k ? 'aria-current="page"' : ''}>${icon(i)}<span>${l}</span></button>`).join(''); }
 function pill() {
   const s = S.packs[city].state, e = $('#pill'), ok = s === 'ready' && appOk.ok;
   e.className = ok ? 'ok' : ''; e.innerHTML = ok ? `${icon('tick')}Offline Ready` : { none: 'Not downloaded', loading: 'Downloading', checking: 'Checking', paused: 'Not finished', broken: 'Needs repair', ready: 'Saving app' }[s];
@@ -253,6 +369,7 @@ function place(p) { placing = p; close(); target = null; drawGuide(); if (!map) 
   if (p.lon != null) map.jumpTo({ center: [p.lon, p.lat], zoom: 16 });
 }
 function endPlacing() { placing = null; $('#cross').hidden = true; document.body.classList.remove('placing'); }
+const groups = () => [...new Set(mine.places.map(p => p.group).filter(Boolean))].sort();
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 
 /* ---------- backup ---------- */
@@ -263,10 +380,14 @@ async function exportMine() {
   const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
 }
 async function importMine(file) {
+  if (await S.isMapFile(file)) {
+    try { const c = await S.unpackFile(file, Object.keys(CITY), (n, p) => toast(`Loading ${CITY[n].name} ${p}%`)); await showCity(c); open('offline'); toast(`${CITY[c].name} is ready`); }
+    catch (e) { toast(e.message === 'full' || e.name === 'QuotaExceededError' ? 'Not enough space on your phone.' : 'This map file is damaged. Nothing was replaced.'); } return;
+  }
   try {
     const d = JSON.parse(await file.text()); if (d.app !== 'offline-map' || !Array.isArray(d.places) || !Array.isArray(d.contacts)) throw 0;
     const t = (v, n) => String(v ?? '').slice(0, n), id = v => t(v, 40) || uid();
-    const places = d.places.filter(p => Number.isFinite(p.lon) && Number.isFinite(p.lat) && Math.abs(p.lon) <= 180 && Math.abs(p.lat) <= 85).map(p => ({ id: id(p.id), type: Object.hasOwn(TYPE, p.type) ? p.type : 'other', name: t(p.name, 60) || 'Place', note: t(p.note, 500), lon: p.lon, lat: p.lat }));
+    const places = d.places.filter(p => Number.isFinite(p.lon) && Number.isFinite(p.lat) && Math.abs(p.lon) <= 180 && Math.abs(p.lat) <= 85).map(p => ({ id: id(p.id), type: Object.hasOwn(TYPE, p.type) ? p.type : 'other', name: t(p.name, 60) || 'Place', note: t(p.note, 500), group: t(p.group, 30), lon: p.lon, lat: p.lat }));
     const contacts = d.contacts.map(c => ({ id: id(c.id), name: t(c.name, 60), phone: t(c.phone, 30), note: t(c.note, 200), away: !!c.away }));
     const merge = (a, b) => [...new Map([...a, ...b].map(x => [x.id, x])).values()];
     mine.places = merge(mine.places, places); mine.contacts = merge(mine.contacts, contacts); await saveMine(); drawPins(); refresh();
@@ -277,7 +398,15 @@ async function importMine(file) {
 /* ---------- taps ---------- */
 const byId = (l, id) => mine[l].find(x => x.id === id);
 const DO = {
-  close, stop() { target = null; drawGuide(); },
+  close, stop() { target = null; trip = null; drawGuide(); },
+  steps() { open('steps'); }, topics() { open('topics'); }, ruler() { close(); target = null; drawGuide(); ruler = []; drawRuler(); }, undo() { ruler.pop(); drawRuler(); }, clear() { ruler = []; drawRuler(); }, endruler() { close(); },
+  north() { turnWith = false; move({ bearing: 0 }); turned(); },
+  foundguide() { guide(view.name, view.at); }, foundsave() { open('form', { type: 'other', name: view.name, note: '', lon: view.at[0], lat: view.at[1] }); },
+  async file(e) {
+    const c = e.dataset.c; if (typeof filed[c] === 'number') return;
+    if (filed[c]) { const f = filed[c]; try { if (navigator.canShare && navigator.canShare({ files: [f] })) await navigator.share({ files: [f] }); else { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 300000); } delete filed[c]; } catch (x) { if (x.name !== 'AbortError') { delete filed[c]; toast('This phone could not save the file.'); } } return refresh(); }
+    filed[c] = 0; refresh(); try { filed[c] = await S.packFile(c, n => { filed[c] = n; refresh(); }); } catch { delete filed[c]; toast('The file could not be made. Check the files again.'); } refresh();
+  },
   guide(e) { const p = byId('places', e.dataset.id), at = [p.lon, p.lat], c = Object.keys(CITY).find(k => inside(k, at)); (c && c !== city && S.packs[c].active ? showCity(c) : Promise.resolve()).then(() => guide(p.name, at)); },
   place(e) { const p = byId('places', e.dataset.id), c = Object.keys(CITY).find(k => inside(k, [p.lon, p.lat])); (c && c !== city && S.packs[c].active ? showCity(c) : Promise.resolve()).then(() => open('place', p)); },
   add(e) { place({ type: e.dataset.type, name: '', note: '' }); },
@@ -302,15 +431,30 @@ document.addEventListener('click', e => {
   if (b.dataset.do) return DO[b.dataset.do](b);
   if (b.dataset.city) { if (placing) endPlacing(); close(); target = null; if (b.dataset.city !== city) showCity(b.dataset.city); return; }
   if (b.dataset.tab) { if (placing) endPlacing(); if (b.dataset.tab === 'go' && watch === null) startGps(); return tab === b.dataset.tab ? close() : open(b.dataset.tab); }
+  if (b.dataset.topic) return open('topic', TOPICS[+b.dataset.topic]);
+  if (b.dataset.found) { const f = found[+b.dataset.found]; open('found', f); if (foundPin) foundPin.remove(); foundPin = new maplibregl.Marker({ color: '#101828' }).setLngLat(f.at).addTo(map); return move({ center: f.at, zoom: Math.max(map.getZoom(), 16), padding: pad() }); }
+  if (b.dataset.by) { mine.by = b.dataset.by; saveMine(); target.by = mine.by; trip = null; target.fail = ''; drawGuide(); return mine.by === 'line' ? me && fitTo([me.at, target.at]) : findTrip(true); }
+  if (b.id === 'north') return DO.north(); if (b.id === 'find') { open('search'); const i = $('#q'); return i && i.focus(); } if (b.id === 'lay') return tab === 'layers' ? close() : open('layers');
   if (b.dataset.kind) { kind = b.dataset.kind; return open('help'); }
   if (b.dataset.spot) return open('spot', help[+b.dataset.spot]);
-  if (b.id === 'locate') { follow = true; if (me && watch !== null && !gpsError) goMe(true); else { toast('Finding where you are…'); startGps(); } }
+  if (b.id === 'locate') { if (follow && me && !gpsError) return followTurn(); follow = true; if (me && watch !== null && !gpsError) goMe(true); else { toast('Finding where you are…'); startGps(); } }
 });
 document.addEventListener('submit', e => {
   e.preventDefault(); const f = Object.fromEntries(new FormData(e.target)), t = e.target.dataset.form;
-  if (t === 'place') { const p = { id: view.id || uid(), type: f.type, name: f.name.trim() || TYPE[f.type].label, note: f.note.trim(), lon: view.lon, lat: view.lat }; mine.places = [...mine.places.filter(x => x.id !== p.id), p]; saveMine(); drawPins(); open('places'); }
+  if (t === 'place') { const p = { id: view.id || uid(), type: f.type, name: f.name.trim() || TYPE[f.type].label, note: f.note.trim(), group: f.group.trim(), lon: view.lon, lat: view.lat }; mine.places = [...mine.places.filter(x => x.id !== p.id), p]; saveMine(); drawPins(); open('places'); }
   else { const c = { id: view.id || uid(), name: f.name.trim(), phone: f.phone.trim(), note: f.note.trim(), away: !!f.away }; mine.contacts = [...mine.contacts.filter(x => x.id !== c.id), c]; saveMine(); open('contacts'); }
 });
+let foundPin = null, qT = 0;
+document.addEventListener('input', e => {
+  if (e.target.id === 'q') { q = e.target.value; clearTimeout(qT); qT = setTimeout(async () => { const w = q, at = me && inside(city, me.at) ? me.at : map.getCenter().toArray(); let r = []; try { r = await ask('search', { q: w, near: at }); } catch { toast('Search could not start. Check the files in Offline.'); } if (w !== q) return; found = r; if ($('#hits')) $('#hits').innerHTML = hits(); }, 180); }
+});
+document.addEventListener('keydown', e => { if (e.target.id === 'q' && e.key === 'Enter') e.target.blur(); });
+document.addEventListener('change', e => {
+  const d = e.target.dataset;
+  if (d.show) { if (d.show.startsWith('g:')) { const g = d.show.slice(2); mine.off = mine.off.filter(x => x !== g); if (!e.target.checked) mine.off.push(g); } else mine.show[d.show] = e.target.checked; saveMine(); drawPins(); drawHelp(); drawFlood(); if (d.show === 'mine') open('layers'); }
+  if ('low' in d) { mine.low = e.target.checked; saveMine(); lowPower(); const v = map && [map.getCenter(), map.getZoom()]; showCity(city).then(() => { if (v && map) map.jumpTo({ center: v[0], zoom: v[1] }); if (watch !== null) startGps(); }); }
+});
+const lowPower = () => { document.body.classList.toggle('low', mine.low); $('meta[name=theme-color]').content = mine.low ? '#000000' : '#ffffff'; };
 $('#file').onchange = e => { if (e.target.files[0]) importMine(e.target.files[0]); e.target.value = ''; };
 addEventListener('online', () => Object.values(S.packs).forEach(p => { if (p.error === 'network' && ['paused', 'broken'].includes(p.state)) DO.download({ dataset: { c: p.city } }); }));
 
@@ -326,8 +470,9 @@ function installGuide() {
 
 /* ---------- start ---------- */
 (async () => {
-  $('#locate').innerHTML = icon('near'); tabs();
+  $('#locate').innerHTML = icon('near'); $('#find').innerHTML = icon('find'); $('#lay').innerHTML = icon('layers'); $('#north').innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 3l4.500 9h-9z" fill="#c4162a" stroke="none"/><path d="M12 21l4.500-9h-9z" fill="#98a2b3" stroke="none"/></svg>'; tabs();
   try { mine = { ...mine, ...(await S.get('mine', 'data') || {}) }; } catch { toast('This browser blocks saved data. Turn off Private Browsing.'); }
+  lowPower();
   for (const c of Object.keys(CITY)) try { await S.loadPack(c); } catch { S.packs[c] = { city: c, state: 'none', done: 0 }; }
   const alone = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
   if (!alone && !mine.browser) installGuide();

@@ -92,7 +92,12 @@ export async function download(city, tick) {
   try {
     let m;
     try { m = await remoteManifest(city); } catch { throw new Error('network'); }
-    const have = new Set(await keysOf(base(m)));
+    let have = new Set(await keysOf(base(m)));
+    if (s.active && s.active.version !== m.version) {
+      const old = new Map(s.active.files.map(f => [f.sha256, f.name]));
+      for (const f of m.files) if (!have.has(base(m) + f.name) && old.has(f.sha256)) { const b = await get('pieces', base(s.active) + old.get(f.sha256)); if (b) await put('pieces', base(m) + f.name, b); }
+      have = new Set(await keysOf(base(m)));
+    }
     const todo = m.files.filter(f => !have.has(base(m) + f.name));
     const need = todo.reduce((a, f) => a + f.size, 0), room = await space();
     if (room && room.free < need * 1.1) throw new Error('full');
@@ -165,3 +170,29 @@ export class SavedMap {
   }
 }
 export const helpPlaces = async m => JSON.parse(new TextDecoder().decode(await get('pieces', base(m) + 'help.json')));
+
+/* ---------- one file per city, for the Files app ---------- */
+const MARK = 'OFFLINE-MAP-1\n';
+export async function packFile(city, tick) {
+  const m = S_active(city), head = new TextEncoder().encode(MARK + JSON.stringify(m) + '\n'), parts = [head];
+  for (let i = 0; i < m.files.length; i++) { const b = await get('pieces', base(m) + m.files[i].name); if (!b) throw new Error('missing'); parts.push(new Blob([b])); tick(Math.round((i + 1) / m.files.length * 100)); }
+  return new File(parts, `offline-map-${city}-${m.version}.bin`, { type: 'application/octet-stream' });
+}
+const S_active = city => packs[city].active;
+export const isMapFile = async f => (await f.slice(0, MARK.length).text()) === MARK;
+export async function unpackFile(file, allowed, tick) {
+  const text = await file.slice(MARK.length, 400000).text(), cut = text.indexOf('\n'), m = JSON.parse(text.slice(0, cut));
+  if (!allowed.includes(m.city) || !/^[\w.]+$/.test(m.version) || !Array.isArray(m.files)) throw new Error('damaged');
+  let at = MARK.length + new TextEncoder().encode(text.slice(0, cut + 1)).length, n = 0;
+  const room = await space(); if (room && room.free < m.total * 1.1) throw new Error('full');
+  const s = packs[m.city];
+  for (const f of m.files) {
+    const b = await file.slice(at, at + f.size).arrayBuffer(); at += f.size;
+    if (b.byteLength !== f.size || await hex(b) !== f.sha256) throw new Error('damaged');
+    await put('pieces', base(m) + f.name, b); tick(m.city, Math.round(++n / m.files.length * 100));
+  }
+  const old = s.active; Object.assign(s, { active: m, pending: null, verifiedAt: Date.now() }); await save(s);
+  if (old && old.version !== m.version) await dropVersion(old);
+  await loadPack(m.city); return m.city;
+}
+export const floodZones = async m => JSON.parse(new TextDecoder().decode(await get('pieces', base(m) + 'flood.json')));

@@ -11,6 +11,10 @@ Toronto and Dallas on your phone, with no internet needed after the first downlo
 - After any change to the app files, run `python3 tools/stamp.py`. It lists the files the phone must save.
 - To make newer maps, run `python3 tools/build_maps.py YYYYMMDD`.
 
+## Routes and search
+
+`tools/routes/` rebuilds the road network and address list from the saved map: `ext.py`, `poi.py`, then `g.cpp`, `enc.cpp`, then `pack.py`. The map does not name the street of each house number, so each number is matched to the nearest named street. Turn bans are not included.
+
 ## Credits
 
 Map data © OpenStreetMap contributors, under the [Open Database License](https://www.openstreetmap.org/copyright). Map files by Protomaps. Map engine: MapLibre GL JS. Licenses are in `vendor/LICENSES.txt`.
