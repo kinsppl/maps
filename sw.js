@@ -10,8 +10,11 @@ self.addEventListener('install', e => e.waitUntil((async () => {
   await self.skipWaiting();
 })()));
 self.addEventListener('activate', e => e.waitUntil((async () => {
-  for (const k of await caches.keys()) if (k.startsWith(PRE) && k !== CACHE) await caches.delete(k);
+  const old = (await caches.keys()).filter(k => k.startsWith(PRE) && k !== CACHE);
+  for (const k of old) await caches.delete(k);
   await self.clients.claim();
+  // An update: show the new version right away, not the next time the app opens
+  if (old.length) for (const w of await self.clients.matchAll({ type: 'window' })) if (new URL(w.url).pathname.includes('/test/') === (PRE === 'trailtest-')) w.navigate(w.url).catch(() => {});
 })()));
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
