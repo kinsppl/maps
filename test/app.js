@@ -284,7 +284,10 @@ const order = Object.keys(TYPE);
 const placeRow = (p, act) => row({ attr: `data-do="${act}" data-id="${esc(p.id)}"`, color: TYPE[p.type].color, icon: TYPE[p.type].icon, title: p.name, sub: TYPE[p.type].label === p.name ? p.note : [p.type === 'other' && p.group ? p.group : TYPE[p.type].label, p.note].filter(Boolean).join(' · '), end: me ? far(metres(me.at, [p.lon, p.lat])) : '' });
 const sorted = () => [...mine.places].sort((a, b) => order.indexOf(a.type) - order.indexOf(b.type) || (me ? metres(me.at, [a.lon, a.lat]) - metres(me.at, [b.lon, b.lat]) : 0));
 
+// The last step before something is deleted for good: Keep it, or the filled red button.
+const sure = o => open('sure', o);
 const VIEWS = {
+  sure() { const o = view; return sheetHead(o.title, o.sub) + `<div class="two"><button class="second btn secondary tap" data-do="sureno"><span class="t">Keep it</span></button><button class="btn negative tap" data-do="sureyes"><span class="t">${esc(o.yes || 'Delete')}</span></button></div>`; },
   trail: () => T.sheet(),
   go() {
     const homes = sorted().filter(p => p.type === 'home'), meet = sorted().filter(p => p.type === 'near' || p.type === 'far');
@@ -348,7 +351,7 @@ const VIEWS = {
       const why = { network: 'No internet. Your progress is saved.', full: `Not enough space. Free up about ${mb(Math.max(total - s.done, 0) * 1.1)} on your phone.`, damaged: 'Some files arrived damaged. Try again to replace them.', storage: 'Your phone refused to save the map. Try again.' }[s.error] || '';
       const line = { none: `${mb(total)} on your phone`, paused: `Stopped at ${pct}%`, loading: `Downloading ${pct}%`, checking: 'Checking every file…', ready: `Offline Ready · ${mb(m ? m.total : 0)} · map from ${m ? day(m.version) : ''}`, broken: 'Some files are missing' }[s.state];
       const btn = { none: `Download ${CITY[c].name}`, paused: 'Continue', broken: 'Repair', loading: '', checking: '', ready: updates[c] ? 'Update map' : '' }[s.state];
-      return `<div class="panel" data-pack="${c}"><div class="who"><span><b>${CITY[c].name}</b><small class="${s.state === 'ready' ? 'ok' : ['broken', 'paused'].includes(s.state) ? 'bad' : ''}">${line}</small></span>${s.state === 'ready' ? `<i class="okay tag good">${icon('tick')}</i>` : ''}</div>${['loading', 'paused'].includes(s.state) ? `<div class="bar"><div style="width:${pct}%"></div></div>` : ''}${why ? `<p class="soft bad">${why}</p>` : ''}${btn ? `<button class="main btn primary wide tap" data-do="download" data-c="${c}"><span class="t">${btn}</span></button>` : ''}${s.state === 'ready' ? `<button class="second btn secondary wide tap" data-do="recheck" data-c="${c}"><span class="t">Check the files again</span></button><button class="second btn secondary wide tap" data-do="file" data-c="${c}"><span class="t">${filed[c] === undefined ? 'Save this map to Files' : typeof filed[c] === 'number' ? `Preparing the file ${filed[c]}%` : 'File ready. Tap to save it'}</span></button>` : ''}</div>`;
+      return `<div class="panel" data-pack="${c}"><div class="who"><span><b>${CITY[c].name}</b><small class="${s.state === 'ready' ? 'ok' : ['broken', 'paused'].includes(s.state) ? 'bad' : ''}">${line}</small></span>${s.state === 'ready' ? `<i class="okay tag good">${icon('tick')}</i>` : ''}</div>${['loading', 'paused'].includes(s.state) ? `<div class="bar"><div style="width:${pct}%"></div></div>` : ''}${why ? `<p class="soft bad">${why}</p>` : ''}${btn ? `<button class="main btn ${s.state === 'broken' ? 'warning' : 'primary'} wide tap" data-do="download" data-c="${c}"><span class="t">${btn}</span></button>` : ''}${s.state === 'ready' ? `<button class="second btn secondary wide tap" data-do="recheck" data-c="${c}"><span class="t">Check the files again</span></button><button class="second btn secondary wide tap" data-do="file" data-c="${c}"><span class="t">${filed[c] === undefined ? 'Save this map to Files' : typeof filed[c] === 'number' ? `Preparing the file ${filed[c]}%` : 'File ready. Tap to save it'}</span></button>` : ''}</div>`;
     }).join('');
     return sheetHead(all ? 'Offline Ready' : 'Get ready for offline', all ? 'Everything is saved and checked' : 'Use Wi-Fi and keep the app open') +
       `<div class="panel"><div class="who"><span><b>The app</b><small class="${appOk.ok ? 'ok' : ''}">${appOk.ok ? 'Offline Ready' : { saving: 'Saving…', missing: 'Some files are missing. Open the app once with internet.', unsupported: 'This browser cannot save the app.' }[appOk.why]}</small></span>${appOk.ok ? `<i class="okay tag good">${icon('tick')}</i>` : ''}</div></div>` + packs +
@@ -368,7 +371,7 @@ function open(name, v) {
 function close() { if (foundPin) { foundPin.remove(); foundPin = null; } if (ruler) { ruler = null; drawRuler(); } tab = view = null; $('#sheet').hidden = true; document.body.classList.remove('open'); tabs(); drawHelp(); }
 function refresh() { if (tab && !['form', 'contactForm', 'search', 'ruler', 'layers'].includes(tab)) { const s = $('#sheet'), y = s.scrollTop; s.innerHTML = VIEWS[tab](); s.scrollTop = y; if (tab === 'offline') room(); } pill(); }
 async function room() { const r = await S.space(), e = $('#room'); if (e && r) e.textContent = `Space this app can use: about ${r.free > 1e9 ? (r.free / 1e9).toFixed(0) + ' GB' : mb(r.free)}`; }
-function tabs() { const on = { place: 'places', form: 'places', spot: 'help', contactForm: 'contacts', topics: 'help', topic: 'help' }[tab] || tab; $('#tabs').innerHTML = `<div class="tabs">${TABS.map(([k, i, l]) => `<button data-tab="${k}" aria-pressed="${on === k}">${icon(i)}<span>${l}</span></button>`).join('')}</div>`; }
+function tabs() { const on = { place: 'places', form: 'places', spot: 'help', contactForm: 'contacts', topics: 'help', topic: 'help', sure: view && view.on }[tab] || tab; $('#tabs').innerHTML = `<div class="tabs">${TABS.map(([k, i, l]) => `<button data-tab="${k}" aria-pressed="${on === k}">${icon(i)}<span>${l}</span></button>`).join('')}</div>`; }
 function pill() {
   const s = S.packs[city].state, e = $('#pill'), ok = s === 'ready' && appOk.ok;
   e.className = 'gl1 tap' + (ok ? ' ok' : ''); e.innerHTML = ok ? `${icon('tick')}<span class="t">Offline Ready</span>` : '<span class="t">' + { none: 'Not downloaded', loading: 'Downloading', checking: 'Checking', paused: 'Not finished', broken: 'Needs repair', ready: 'Saving app' }[s] + '</span>';
@@ -424,7 +427,8 @@ const DO = {
   add(e) { place({ type: e.dataset.type, name: '', note: '' }); },
   move(e) { const p = byId('places', e.dataset.id); place({ ...p }); },
   edit(e) { open('form', { ...byId('places', e.dataset.id) }); },
-  remove(e) { if (!confirm('Delete this place?')) return; mine.places = mine.places.filter(p => p.id !== e.dataset.id); saveMine(); drawPins(); open('places'); },
+  sureyes() { view.run(); }, sureno() { view.back(); },
+  remove(e) { const p = byId('places', e.dataset.id); sure({ on: 'places', title: `Delete ${p.name}?`, sub: 'You cannot get it back.', back: () => open('place', p), run() { mine.places = mine.places.filter(x => x.id !== p.id); saveMine(); drawPins(); open('places'); toast(`${p.name} deleted`); } }); },
   here() { const r = map.getContainer().getBoundingClientRect(), tip = $('#cross').getBoundingClientRect(), c = map.unproject([tip.left + tip.width / 2 - r.left, tip.bottom - r.top]), p = { ...placing, lon: +c.lng.toFixed(6), lat: +c.lat.toFixed(6) }; endPlacing(); open('form', p); },
   mespot() { follow = true; if (me) goMe(true); else { toast('Finding where you are…'); startGps(); } },
   cancel() { endPlacing(); open('places'); },
@@ -432,7 +436,7 @@ const DO = {
   spotsave() { open('form', { type: 'other', name: view[1] || HELP[view[0]].one, note: '', lon: view[2], lat: view[3] }); },
   addc(e) { open('contactForm', { name: '', phone: '', note: '', away: !!e.dataset.away }); },
   editc(e) { open('contactForm', { ...byId('contacts', e.dataset.id) }); },
-  removec(e) { if (!confirm('Delete this contact?')) return; mine.contacts = mine.contacts.filter(c => c.id !== e.dataset.id); saveMine(); open('contacts'); },
+  removec(e) { const p = byId('contacts', e.dataset.id); sure({ on: 'contacts', title: 'Delete this contact?', sub: `${p.name} will be removed from this app.`, back: () => open('contactForm', { ...p }), run() { mine.contacts = mine.contacts.filter(x => x.id !== p.id); saveMine(); open('contacts'); toast('Contact deleted'); } }); },
   export: exportMine, import() { $('#file').click(); },
   async download(e) { const c = e.dataset.c; const had = S.packs[c].active; await S.download(c, refresh); kept = await S.keepStorage(); if (S.packs[c].state === 'ready') { delete updates[c]; if (c === city || !S.packs[city].active) { const t = tab; await showCity(c); if (t) open(t); } } refresh(); },
   recheck(e) { S.recheck(e.dataset.c, refresh); },
@@ -494,7 +498,7 @@ function installGuide() {
   for (const c of Object.keys(CITY)) try { await S.loadPack(c); } catch { S.packs[c] = { city: c, state: 'none', done: 0 }; }
   const alone = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
   if (!alone && !mine.browser) installGuide();
-  await T.init({ walk: (from, to) => has('roads.bin') && inside(city, from) && inside(city, to) ? ask('route', { from, to, mode: 'walk' }) : Promise.resolve(null), map: () => map, me: () => me, metres, bearing, compass, far, esc, icon, toast, close, open, refresh, turned, startCompass, head: sheetHead, tab: () => tab, gpsError: () => gpsError, gpsOn: f => { if (f) { target = null; trip = null; drawGuide(); } if (watch === null || gpsError) startGps(); }, fit: fitTo });
+  await T.init({ sure, walk: (from, to) => has('roads.bin') && inside(city, from) && inside(city, to) ? ask('route', { from, to, mode: 'walk' }) : Promise.resolve(null), map: () => map, me: () => me, metres, bearing, compass, far, esc, icon, toast, close, open, refresh, turned, startCompass, head: sheetHead, tab: () => tab, gpsError: () => gpsError, gpsOn: f => { if (f) { target = null; trip = null; drawGuide(); } if (watch === null || gpsError) startGps(); }, fit: fitTo });
   await showCity(CITY[mine.city] ? mine.city : 'toronto');
   if (mine.gps) startGps();
   kept = await S.keepStorage();
