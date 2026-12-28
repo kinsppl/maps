@@ -1,5 +1,5 @@
 {
- "version": "bc68f74f23",
+ "version": "1bb52a9247",
  "files": [
   {
    "path": "index.html",
@@ -7,11 +7,11 @@
   },
   {
    "path": "styles.css",
-   "sha256": "9bba9c5d9494fee941401580fdc0a1f996a1e88a1b01c35882f1963c69284a21"
+   "sha256": "a3376abbf25ba5b949cd59f5cb9da5044365c77cf38f8117edb2c2a4ead69d88"
   },
   {
    "path": "app.js",
-   "sha256": "688c231b5d0d1c6bc14df47d62db57278c8b22f9459215dc5d36fc59f11ccf52"
+   "sha256": "b90aa424e47a185c4057840dd8d17f851a8d37df78ef12c03b937c40b84b7e67"
   },
   {
    "path": "store.js",
