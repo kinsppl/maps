@@ -120,7 +120,7 @@ function style(m) {
 }
 async function showCity(c, keepView) {
   city = c; mine.city = c; saveMine(); help = []; flood = null; found = []; trip = null; if (ruler) ruler = null;
-  document.querySelectorAll('[data-city]').forEach(b => b.setAttribute('aria-pressed', b.dataset.city === c));
+  document.querySelectorAll('[data-city]').forEach(b => b.setAttribute('aria-pressed', b.dataset.city === c)); $('#logo').setAttribute('aria-label', `Bluejesus. ${c === 'dallas' ? 'Dallas' : 'Toronto'} map. Change city`);
   if (map && !keepView) { map.remove(); map = null; pins = []; meDot = null; }
   const m = S.packs[c].active;
   if (!m) { $('#map').classList.add('none'); target = null; drawGuide(); pill(); if (!placing) open('offline'); return; }
@@ -455,8 +455,12 @@ const DO = {
   recheck(e) { S.recheck(e.dataset.c, refresh); },
   browser() { mine.browser = true; saveMine(); $('#install').hidden = true; }
 };
+const cities = on => { $('#cities').hidden = !on; $('#logo').setAttribute('aria-expanded', on); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#cities').hidden) { cities(false); $('#logo').focus(); } });
+document.addEventListener('pointerdown', e => { if (!e.target.closest('#brand')) cities(false); }, true);
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
+  if (b.id === 'logo') return cities($('#cities').hidden); if (b.dataset.city) cities(false);
   if (b.dataset.do) return DO[b.dataset.do](b);
   if (b.dataset.city) { if (placing) endPlacing(); close(); target = null; if (b.dataset.city !== city) showCity(b.dataset.city); return; }
   if (b.dataset.tab) { if (placing) endPlacing(); if (b.dataset.tab === 'go' && watch === null) startGps(); return tab === b.dataset.tab ? close() : open(b.dataset.tab); }
