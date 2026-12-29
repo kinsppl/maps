@@ -1,5 +1,5 @@
 """Adds roads, addresses and place names to maps/<city>, after ext.py, poi.py, g and enc have run.
-Usage: python3 tools/routes/pack.py <work folder> <version> [city]"""
+Usage: python3 tools/routes/pack.py <work folder> <version> [vancouver,chicago]"""
 import json,sys,os,hashlib,shutil
 W,V=sys.argv[1],sys.argv[2]; R=os.path.join(os.path.dirname(os.path.abspath(__file__)),"..","..","maps")
 sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),".."))
@@ -15,6 +15,6 @@ for c in table(sys.argv[3] if len(sys.argv)>3 else None):
     shutil.copy(f"{W}/{c}.roads.bin",f"{d}/roads.bin"); shutil.copy(f"{W}/{c}.addr.bin",f"{d}/addr.bin")
     m=json.load(open(f"{d}/manifest.json")); m["files"]=[f for f in m["files"] if f["name"] not in("roads.bin","addr.bin","search.json","flood.json")]
     for n in("roads.bin","addr.bin","search.json","flood.json"):
-        if not os.path.exists(f"{d}/{n}"): continue   # new cities have no flood zones
+        if not os.path.exists(f"{d}/{n}"): continue   # some cities have no flood map yet
         b=open(f"{d}/{n}","rb").read(); m["files"].append({"name":n,"size":len(b),"sha256":hashlib.sha256(b).hexdigest()})
     m["version"]=V; m["total"]=sum(f["size"] for f in m["files"]); json.dump(m,open(f"{d}/manifest.json","w")); print(c,round(m["total"]/1e6,1),"MB")

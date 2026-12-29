@@ -2,7 +2,7 @@
 Usage: python3 tools/add_city.py "Chicago" US 41.9 -87.6
 The GitHub workflow .github/workflows/add-city.yml runs this when the visitor bot asks for a new city.
 New cities have no flood zones (those exist only for Toronto and Dallas).
-Needs: pip install pmtiles mapbox-vector-tile, and g++."""
+Needs: pip install pmtiles mapbox-vector-tile pygeomag, and g++."""
 import sys,os,json,math,re,shutil,subprocess,tempfile,unicodedata,urllib.request,datetime
 HERE=os.path.dirname(os.path.abspath(__file__)); ROOT=os.path.join(HERE,".."); sys.path.insert(0,HERE)
 import cities as C
@@ -12,7 +12,7 @@ LIMIT_MB=900           # GitHub Pages publishes at most 1 GB, so stop here and k
 
 def slug(name):
     s=unicodedata.normalize("NFKD",name).encode("ascii","ignore").decode().lower()
-    return re.sub(r"[^a-z0-9]+","-",s).strip("-")[:40]
+    return re.sub(r"[^a-z0-9]+","",s)[:40]   # like losangeles and newyork
 
 def box(lat,lon):
     w=LON_KM_HALF/max(.2,math.cos(math.radians(lat)))
@@ -42,7 +42,9 @@ def main():
         if overlaps(b,c["bounds"]): raise SystemExit(f"{name} overlaps {c['name']}, which is already on the map")
     if C.site_mb()+90>LIMIT_MB: raise SystemExit(f"No room: the site is {C.site_mb()} MB and GitHub Pages allows 1 GB")
     day=newest_day(); ver=day+".1"; py=sys.executable
-    d["cities"].append({"slug":s,"name":name,"country":country,"centre":[round(lon,3),round(lat,3)],"bounds":b,"miles":country=="US","mb":90})
+    from pygeomag import GeoMag   # the compass lean, from the World Magnetic Model
+    lean=round(GeoMag(coefficients_file="wmm/WMM_2025.COF").calculate(glat=lat,glon=lon,alt=0,time=datetime.date.today().year+.99).d)
+    d["cities"].append({"slug":s,"name":name,"country":country,"centre":[round(lon,3),round(lat,3)],"bounds":b,"miles":country=="US","mb":90,"lean":lean})
     C.save(d); out=os.path.join(ROOT,"maps",s)
     try:
         run([py,os.path.join(HERE,"build_maps.py"),day,s])

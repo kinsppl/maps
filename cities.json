@@ -15,7 +15,8 @@
     44.1
    ],
    "miles": false,
-   "mb": 62
+   "mb": 62,
+   "lean": -10
   },
   {
    "slug": "dallas",
@@ -32,8 +33,81 @@
     33.25
    ],
    "miles": true,
-   "mb": 89
+   "mb": 89,
+   "lean": 2
+  },
+  {
+   "slug": "chicago",
+   "name": "Chicago",
+   "country": "US",
+   "centre": [
+    -87.629,
+    41.878
+   ],
+   "bounds": [
+    -88.15,
+    41.55,
+    -87.45,
+    42.2
+   ],
+   "miles": true,
+   "mb": 65,
+   "lean": -4
+  },
+  {
+   "slug": "losangeles",
+   "name": "Los Angeles",
+   "country": "US",
+   "centre": [
+    -118.25,
+    34.05
+   ],
+   "bounds": [
+    -118.7,
+    33.65,
+    -117.75,
+    34.35
+   ],
+   "miles": true,
+   "mb": 74,
+   "lean": 11
+  },
+  {
+   "slug": "newyork",
+   "name": "New York",
+   "country": "US",
+   "centre": [
+    -73.985,
+    40.75
+   ],
+   "bounds": [
+    -74.3,
+    40.48,
+    -73.65,
+    41.0
+   ],
+   "miles": true,
+   "mb": 73,
+   "lean": -13
+  },
+  {
+   "slug": "vancouver",
+   "name": "Vancouver",
+   "country": "CA",
+   "centre": [
+    -123.117,
+    49.281
+   ],
+   "bounds": [
+    -123.3,
+    49.0,
+    -122.4,
+    49.42
+   ],
+   "miles": false,
+   "mb": 43,
+   "lean": 15
   }
  ],
- "siteMB": 157
+ "siteMB": 413
 }

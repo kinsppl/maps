@@ -1,5 +1,5 @@
 """Cuts the city maps listed in cities.json out of a Protomaps daily build.
-Usage: python3 tools/build_maps.py 20261228 [city]   (with a city, only that one is made)
+Usage: python3 tools/build_maps.py 20261228 [vancouver,chicago]   (with cities, only those are made)
 Needs: pip install pmtiles mapbox-vector-tile
 Writes maps/<city>/NNN.bin (4 MB pieces), help.json and manifest.json."""
 import sys,os,math,gzip,json,hashlib,time,shutil,urllib.request
@@ -10,8 +10,7 @@ import mapbox_vector_tile as M
 DAY=sys.argv[1]; U=os.environ.get("PMTILES_SOURCE") or f"https://build.protomaps.com/{DAY}.pmtiles"; PIECE=4*1024*1024   # PMTILES_SOURCE: a local file, for tests
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from cities import table
-CITY=table(sys.argv[2] if len(sys.argv)>2 else None)   # all cities in cities.json, or only the one named
-assert CITY,"no such city in cities.json"
+CITY=table(sys.argv[2] if len(sys.argv)>2 else None)   # all cities in cities.json, or only the ones named
 KIND={"hospital":"hospital","pharmacy":"pharmacy","supermarket":"food","grocery":"food","drinking_water":"water"}
 def get(o,l):
     if not U.startswith("http"):

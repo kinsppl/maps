@@ -11,8 +11,11 @@ def save(d):
     d["siteMB"]=site_mb()
     with open(FILE,"w") as f: json.dump(d,f,indent=1,ensure_ascii=False); f.write("\n")
 def table(only=None):
-    """{slug: (name, bounds, centre)} for the map tools. only: one slug, or None for all."""
-    return {c["slug"]:(c["name"],tuple(c["bounds"]),tuple(c["centre"])) for c in load()["cities"] if only in (None,c["slug"])}
+    """{slug: (name, bounds, centre)} for the map tools. only: slugs with commas (vancouver,chicago), or None for all."""
+    want=None if only is None else set(only.split(","))
+    t={c["slug"]:(c["name"],tuple(c["bounds"]),tuple(c["centre"])) for c in load()["cities"] if want is None or c["slug"] in want}
+    assert want is None or set(t)==want,f"not in cities.json: {sorted(want-set(t))}"
+    return t
 
 def site_mb():
     """Size of everything GitHub Pages publishes: every file in the repo except .git."""
@@ -23,7 +26,7 @@ def site_mb():
 def esc(s): return s.replace("&","&amp;").replace("<","&lt;").replace(">","&gt;").replace('"',"&quot;")
 def write_app():
     cs=load()["cities"]
-    js="const CITY = {\n"+",\n".join(f"  {c['slug'] if re.fullmatch(r'[a-z_][a-z0-9_]*',c['slug']) else json.dumps(c['slug'])}: {{ name: {json.dumps(c['name'],ensure_ascii=False)}, centre: {json.dumps(c['centre'])}, bounds: {json.dumps(c['bounds'])}, miles: {'true' if c['miles'] else 'false'}, mb: {c['mb']} }}" for c in cs)+"\n};"
+    js="const CITY = {\n"+",\n".join(f"  {c['slug'] if re.fullmatch(r'[a-z_][a-z0-9_]*',c['slug']) else json.dumps(c['slug'])}: {{ name: {json.dumps(c['name'],ensure_ascii=False)}, centre: {json.dumps(c['centre'])}, bounds: {json.dumps(c['bounds'])}, miles: {'true' if c['miles'] else 'false'}, mb: {c['mb']}, lean: {c['lean']} }}" for c in cs)+"\n};"
     p=os.path.join(ROOT,"app.js"); s=open(p).read()
     s2=re.sub(r"const CITY = \{\n.*?\n\};",lambda m:js,s,count=1,flags=re.S)
     assert s2!=s or js in s,"CITY block not found in app.js"

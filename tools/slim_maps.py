@@ -1,5 +1,5 @@
 """Makes the saved maps smaller. Run after build_maps.py, tools/routes/pack.py and flood_pack.py.
-Usage: python3 tools/slim_maps.py 20261229.1 [city]
+Usage: python3 tools/slim_maps.py 20261229.1 [vancouver,chicago]
 Removes building shapes and shop points from the map tiles (house numbers stay) and compresses the other files.
 Everything else in the tiles is copied as it is."""
 import sys,os,glob,gzip,json,hashlib
