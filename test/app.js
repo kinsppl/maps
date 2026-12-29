@@ -22,6 +22,7 @@ const P = {
   phone: '<path d="M6 4h3l1.500 4-2 1.500a11 11 0 0 0 6 6l1.500-2 4 1.500v3a2 2 0 0 1-2 2A15 15 0 0 1 4 6a2 2 0 0 1 2-2Z"/>',
   save: '<path d="M12 4v11m0 0 4-4m-4 4-4-4M5 19h14"/>',
   near: '<path d="M20 4 4 11l7 2 2 7z"/>',
+  guide: '<path d="M3 7.5V5a2 2 0 0 1 2-2h2.500M16.500 3H19a2 2 0 0 1 2 2v2.500M21 16.500V19a2 2 0 0 1-2 2h-2.500M7.500 21H5a2 2 0 0 1-2-2v-2.500M12 17V7.500M8 11.300l4-4 4 4"/>',
   edit: '<path d="m5 19 1-4L16 5l3 3L9 18zM14 7l3 3"/>',
   trail: '<circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h7a3.500 3.500 0 0 0 0-7H9a3.500 3.500 0 0 1 0-7h7"/>',
   camera: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.500"/>',
@@ -259,7 +260,8 @@ function ahead() {
   const on = at(trip.on), off = metres(me.at, on), next = trip.steps[trip.step + 1], to = off > 35 ? on : at(Math.min(trip.dist, trip.on + 22));
   return { b: bearing(me.at, to), text: off > 35 ? `${far(off)} to your route` : next && next.text !== 'Arrive' ? `${next.text} in ${far(trip.done[next.at] - trip.on)}` : `${far(left)} to ${target.name}` };
 }
-function drawGuide() {
+function drawGuide() { try { return drawCard(); } finally { T.cta(); } }
+function drawCard() {
   const at = target && !target.trail && !mine.places.some(p => p.lon === target.at[0] && p.lat === target.at[1]) ? target.at : null;
   if (!at || !map) { if (endPin) endPin.remove(); endPin = null; } else if (!endPin || endPin.for !== map || endPin.getLngLat().lng !== at[0]) { if (endPin) endPin.remove(); endPin = new maplibregl.Marker({ color: '#c0262d' }).setLngLat(at).addTo(map); endPin.for = map; }
   const g = $('#guide'), src = map && map.getSource('line'), road = map && map.getSource('trip');
@@ -301,7 +303,7 @@ function onTrip() {
   trip.step = 0; trip.steps.forEach((s, i) => { if (s.at <= bi && i < trip.steps.length - 1) trip.step = i; });
   if (bd > Math.max(target.by === 'walk' ? 50 : 90, me.acc * 1.5) && Date.now() - tripT > 12000) findTrip();
 }
-function fitTo(pts) { if (!map) return; const b = new maplibregl.LngLatBounds(pts[0], pts[0]); pts.forEach(p => b.extend(p)); const land = innerWidth > innerHeight && innerHeight < 560; turnWith = false; map.stop(); map.setPadding({ top: 0, bottom: 0, left: 0, right: 0 }); /* a sheet leaves its own padding behind */ map.fitBounds(b, { padding: land ? { top: 70, bottom: 30, left: 420, right: 80 } : { top: 345, bottom: 50, left: 45, right: 75 }, maxZoom: T.counting() ? 18.5 : 16, bearing: map.getBearing(), animate: !mine.low }); }
+function fitTo(pts) { if (!map) return; const b = new maplibregl.LngLatBounds(pts[0], pts[0]); pts.forEach(p => b.extend(p)); const land = innerWidth > innerHeight && innerHeight < 560; turnWith = false; map.stop(); map.setPadding({ top: 0, bottom: 0, left: 0, right: 0 }); /* a sheet leaves its own padding behind */ map.fitBounds(b, { padding: land ? { top: 70, bottom: 75, left: 420, right: 80 } : { top: 345, bottom: Math.max(50, Math.min(innerHeight > 600 ? 140 : 75, map.getContainer().clientHeight - 465)), left: 45, right: 75 }, maxZoom: T.counting() ? 18.5 : 16, bearing: map.getBearing(), animate: !mine.low }); }
 function guide(name, at, trail) {
   if (document.querySelector('#tbar:not([hidden])')) document.querySelector('[data-t=stopback]').click();
   const d = me ? metres(me.at, at) : 0, ready = has('roads.bin'); target = trail ? { name, at, by: 'walk', trail } : { name, at, by: ready ? mine.by || (d > 4000 ? 'drive' : 'walk') : 'line' }; trip = null; close(); if (watch === null) startGps(); drawGuide();
@@ -577,13 +579,13 @@ function installGuide() {
 
 /* ---------- start ---------- */
 (async () => {
-  $('#locate').innerHTML = icon('near'); $('#find').innerHTML = icon('find'); $('#lay').innerHTML = icon('layers'); $('#arcam').innerHTML = icon('camera'); $('#north').innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 3l4.500 9h-9z" fill="#c0262d" stroke="none"/><path d="M12 21l4.500-9h-9z" fill="#98a2b3" stroke="none"/></svg>'; tabs();
+  $('#locate').innerHTML = icon('near'); $('#find').innerHTML = icon('find'); $('#lay').innerHTML = icon('layers'); $('#north').innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 3l4.500 9h-9z" fill="#c0262d" stroke="none"/><path d="M12 21l4.500-9h-9z" fill="#98a2b3" stroke="none"/></svg>'; tabs();
   try { mine = { ...mine, ...(await S.get('mine', 'data') || {}) }; } catch { toast('This browser blocks saved data. Turn off Private Browsing.'); }
   lowPower();
   for (const c of Object.keys(CITY)) try { await S.loadPack(c); } catch { S.packs[c] = { city: c, state: 'none', done: 0 }; }
   const alone = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
   if (!agreed()) intro(); if (!alone && !mine.browser) installGuide();
-  await T.init({ ahead, spots, goto(s) { guide(s.name, s.at); if (target && target.by === 'drive') { target.by = 'walk'; trip = null; findTrip(true); drawGuide(); } }, search() { open('search'); const i = $('#q'); if (i) i.focus(); }, low: () => mine.low, middle: () => map ? map.getCenter().toArray() : CITY[city].centre.slice(), tilt: () => me && inside('dallas', me.at) ? 2 : me && inside('toronto', me.at) || !me && city === 'toronto' ? -10 : 0, est(at, acc) { me = { at, acc, t: Date.now(), est: true }; drawMe(); if (map && !document.body.classList.contains('open') && !map.isMoving()) { const q = map.project(at), r = map.getContainer(); if (q.x < 60 || q.y < 220 || q.x > r.clientWidth - 70 || q.y > r.clientHeight - 190) move({ center: at }); if (map.getZoom() < 16.5 && T.counting()) move({ center: at, zoom: 18 }); } onTrip(); drawGuide(); T.gps(); }, sure, guide, guiding: () => !!(target && target.trail), unguide() { target = null; trip = null; drawGuide(); }, streets: at => has('roads.bin') && inside(city, at), walk: (from, to) => has('roads.bin') && inside(city, from) && inside(city, to) ? ask('route', { from, to, mode: 'walk' }) : Promise.resolve(null), map: () => map, me: () => me, metres, bearing, compass, far, esc, icon, toast, close, open, refresh, turned, startCompass, head: sheetHead, tab: () => tab, gpsError: () => gpsError, gpsOn: f => { if (f) { target = null; trip = null; drawGuide(); } if (watch === null || gpsError) startGps(); }, fit: fitTo });
+  await T.init({ goal: () => target, ahead, spots, goto(s) { guide(s.name, s.at); if (target && target.by === 'drive') { target.by = 'walk'; trip = null; findTrip(true); drawGuide(); } }, search() { open('search'); const i = $('#q'); if (i) i.focus(); }, low: () => mine.low, middle: () => map ? map.getCenter().toArray() : CITY[city].centre.slice(), tilt: () => me && inside('dallas', me.at) ? 2 : me && inside('toronto', me.at) || !me && city === 'toronto' ? -10 : 0, est(at, acc) { me = { at, acc, t: Date.now(), est: true }; drawMe(); if (map && !document.body.classList.contains('open') && !map.isMoving()) { const q = map.project(at), r = map.getContainer(); if (q.x < 60 || q.y < 220 || q.x > r.clientWidth - 70 || q.y > r.clientHeight - 190) move({ center: at }); if (map.getZoom() < 16.5 && T.counting()) move({ center: at, zoom: 18 }); } onTrip(); drawGuide(); T.gps(); }, sure, guide, guiding: () => !!(target && target.trail), unguide() { target = null; trip = null; drawGuide(); }, streets: at => has('roads.bin') && inside(city, at), walk: (from, to) => has('roads.bin') && inside(city, from) && inside(city, to) ? ask('route', { from, to, mode: 'walk' }) : Promise.resolve(null), map: () => map, me: () => me, metres, bearing, compass, far, esc, icon, toast, close, open, refresh, turned, startCompass, head: sheetHead, tab: () => tab, gpsError: () => gpsError, gpsOn: f => { if (f) { target = null; trip = null; drawGuide(); } if (watch === null || gpsError) startGps(); }, fit: fitTo });
   await showCity(CITY[mine.city] ? mine.city : 'toronto');
   if (mine.gps) startGps();
   kept = await S.keepStorage();
