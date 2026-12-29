@@ -1,17 +1,17 @@
 {
- "version": "cd6851a917",
+ "version": "e0610f1b53",
  "files": [
   {
    "path": "index.html",
-   "sha256": "0b92f4d59ab750df4c54a7c24b259f38c112d0700950fab00644188a2f1915f5"
+   "sha256": "b904aeefce686c88cbb5aac27594fceaadc30678c7627e4de17076d5e9497fd6"
   },
   {
    "path": "styles.css",
-   "sha256": "cabcbc53db3c2fe6599e8807ae9a9e818f4b443b6d9c3404bebde6f31102b31b"
+   "sha256": "9d1048dd974547b4b1027052d19c1752d1367ddbf5d1125fd10ecbc3d791ee64"
   },
   {
    "path": "app.js",
-   "sha256": "ebd0d59c383a9a4e16cfbffa4731b737e9c02c44055f21a20e1f24916bb10f97"
+   "sha256": "4c42d27bd797bf8b5ded83c5c1d72ff0e2b0ff718a793b7df013b5d3e8a101eb"
   },
   {
    "path": "store.js",

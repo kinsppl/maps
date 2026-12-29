@@ -507,7 +507,7 @@ function tabs() { const on = { place: 'places', form: 'places', spot: 'help', co
 function pill() {
   const s = S.packs[city].state, e = $('#pill'), ok = s === 'ready' && appOk.ok;
   e.className = 'gl1 tap' + (ok ? ' ok' : ''); if (ok) e.setAttribute('aria-label', 'Offline Ready'); else e.removeAttribute('aria-label');
-  e.innerHTML = ok ? icon('saved') : '<span class="t">' + { none: 'Not downloaded', loading: 'Downloading', checking: 'Checking', paused: 'Not finished', broken: 'Not finished', ready: 'Saving app' }[s] + '</span>' + (s === 'none' ? icon('save') : ['paused', 'broken'].includes(s) ? icon('rest') : '');
+  e.innerHTML = ok ? icon('saved') : '<span class="t">' + { none: 'Download', loading: 'Downloading', checking: 'Checking', paused: 'Not finished', broken: 'Not finished', ready: 'Saving app' }[s] + '</span>' + (s === 'none' ? icon('save') : ['paused', 'broken'].includes(s) ? icon('rest') : '');
 }
 
 /* ---------- adding a place ---------- */
@@ -616,8 +616,8 @@ async function capeSite() {
 }
 setInterval(() => { if (tab === 'cape') capeSite(); }, 5000); // the internet can come back without the phone saying so
 const calm = () => !mine.low && !target && !placing && !T.walking() && tab !== 'cape' && !!map;
-const cape = () => { const e = $('#cape'), no = !calm(); if (e.hidden !== no) e.hidden = no; $('#love').hidden = no || !navigator.onLine || !$('#pill').classList.contains('ok'); if (!no) ring(); };
-setInterval(cape, 500); document.addEventListener('visibilitychange', () => { if (document.hidden) $('#love').hidden = true; }); // the pill comes back moving
+const cape = () => { const e = $('#cape'), no = !calm(); if (e.hidden !== no) e.hidden = no; $('#love').hidden = no || !navigator.onLine; $('#love').classList.toggle('mini', !$('#pill').classList.contains('ok')); if (!no) ring(); };
+setInterval(cape, 500);
 addEventListener('online', capeSite);
 const cities = on => { $('#support').hidden = !navigator.onLine; if (on) $('#toast').hidden = true; $('#cities').hidden = !on; $('#logo').setAttribute('aria-expanded', on); };
 document.addEventListener('input', e => { if (e.target.id !== 'giftn') return; giftText = e.target.value; const n = gift(), g = $('#give'); if (n) { g.href = giveUrl(n); g.removeAttribute('aria-disabled'); } else { g.removeAttribute('href'); g.setAttribute('aria-disabled', 'true'); } g.textContent = ''; g.insertAdjacentHTML('beforeend', `<span class="t">${n ? 'Give ' + money(n) : 'Enter an amount'}</span>`); });
