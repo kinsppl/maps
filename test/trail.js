@@ -24,8 +24,9 @@ function walked(n) {
 // Every GPS reading comes here first. While counting steps, only a good one is believed.
 export function fix(f) {
   if (!active()) { W.on = false; W.fix = f; return true; }
-  if (W.on) { if (f.acc > 50) return false; leave(f); return true; }
-  if (f.acc <= 50) { W.fix = f; W.todo = []; W.n = 0; learn(f); } return true;
+  if (W.on && W.fresh && f.acc <= 150) { leave(f); return true; } // asked to look again, or back after a break: believe GPS
+  if (W.on) { W.seen = f.acc <= 100 ? (W.seen || 0) + 1 : 0; if (f.acc > Math.max(50, plusMinus() * 1.5) && W.seen < 4) return false; leave(f); return true; }
+  if (f.acc <= 100) { W.fix = f; W.todo = []; W.n = 0; learn(f); } return true;
 }
 // While GPS works, learn how long this person's steps are, and how far the compass is off
 function learn(f) {
@@ -34,12 +35,13 @@ function learn(f) {
   W.ref = { at: f.at, n: 0, x: 0, y: 0 };
 }
 function enter(from, say) {
-  W.on = true; W.sure = false; W.at = from; W.far = 0; W.from = S ? S.pts.length : 0; near = null; const q = W.todo; W.todo = []; for (const [n, h] of q) { W.far += n * W.stride; W.at = ahead(W.at, n * W.stride, h); }
+  W.on = true; W.fresh = false; W.seen = 0; W.sure = false; W.at = from; W.far = 0; W.from = S ? S.pts.length : 0; near = null; const q = W.todo; W.todo = []; for (const [n, h] of q) { W.far += n * W.stride; W.at = ahead(W.at, n * W.stride, h); }
   X.toast(say || 'No GPS. Counting your steps. Hold the phone in front of you.'); X.est(W.at, plusMinus());
   if (navigator.wakeLock) navigator.wakeLock.request('screen').then(l => { W.lock = l; }).catch(() => {});
 }
 function leave(f) {
-  const dx = f.at[0] - W.at[0], dy = f.at[1] - W.at[1], P = S.pts; // spread the error over the part that was counted
+  const moved = !S.rel && X.metres(W.at, f.at) > Math.max(150, W.far); W.fresh = false; // taken far away in between: do not bend the trail to it
+  const dx = moved ? 0 : f.at[0] - W.at[0], dy = moved ? 0 : f.at[1] - W.at[1], P = S.pts; // spread the error over the part that was counted
   if (S.rel) for (const p of P) { p[0] += dx; p[1] += dy; }
   else for (let i = Math.max(1, W.from), s0 = cum[i - 1] || 0, all = Math.max(1, D - s0); S.state === 'out' && i < P.length; i++) { const k = (cum[i] - s0) / all; P[i][0] += dx * k; P[i][1] += dy * k; }
   for (const p of S.pins) { const q = P.find(x => x[2] === p.t); if (q) p.at = [q[0], q[1]]; else if (S.rel) p.at = [p.at[0] + dx, p.at[1] + dy]; }
@@ -83,7 +85,7 @@ function at(s) { s = Math.max(0, Math.min(D, s)); let i = cum.findIndex(c => c >
 const heard = () => S && S.pts.length > 1 ? (() => { const e = S.pts[S.pts.length - 1]; let i = S.pts.length - 2; while (i > 0 && D - cum[i] < 20) i--; return D - cum[i] > 12 ? X.bearing(S.pts[i], e) : null; })() : null;
 
 export function gps() {
-  const me = X.me(); if (!S || !me) return;
+  const me = X.me(); if (step === 'route') paint(); if (!S || !me) return;
   if (S.state === 'out' && me.est) { const l = S.pts[S.pts.length - 1]; if (!l || X.metres(l, me.at) >= 5) { S.pts.push([me.at[0], me.at[1], me.t, 4]); measure(); save(); draw(); } }
   else if (S.state === 'out' && me.acc <= 40) {
     const l = S.pts[S.pts.length - 1], d = l ? X.metres(l, me.at) : Infinity;
@@ -198,13 +200,14 @@ async function drop() {
   if (!(first && W.on)) X.toast(`${first ? inCity(p.at) ? 'Start saved. Now just walk.' : 'Start saved. Drop a pin at each turn.' : `Pin ${S.pins.length} saved.`}${W.on ? ' Add a photo if you can.' : p.acc > 25 ? ` It may be ${X.far(p.acc)} off.` : ''}`);
 }
 function aim() {
-  const l = S && S.state === 'back' ? lead() : null, d = $('#tdir'), m = X.map(); if (d && l) d.style.transform = `rotate(${W.on && cam != null ? wrap(l.b - north()) : l.b - (m ? m.getBearing() : 0)}deg)`;
+  const route = step === 'route', l = route ? X.ahead() : S && S.state === 'back' ? lead() : null, d = $('#tdir'), m = X.map(); if (d && l) d.style.transform = `rotate(${W.on && cam != null ? wrap(l.b - north()) : l.b - (m ? m.getBearing() : 0)}deg)`;
   if (!view) return; const ar = $('#arrow'), side = $('#aside');
-  let goal = null; if (step === 'back' && l && !l.done) goal = l.b; if (step === 'around') goal = S.want;
-  if (goal == null || cam == null) { ar.hidden = true; side.hidden = true; if (step === 'back' && l && !l.done) say(`Go ${X.compass(l.b)}`, 'No compass on this phone. Use the map below.'); return; }
+  let goal = null; if ((route || step === 'back') && l && !l.done) goal = l.b; if (step === 'around') goal = S.want;
+  if (goal == null || cam == null) { ar.hidden = true; side.hidden = true; if ((route || step === 'back') && l && !l.done) say(`Go ${X.compass(l.b)}`, 'No compass on this phone. Use the map below.'); return; }
   const r = wrap(goal - (step === 'around' ? cam : north())), wide = Math.abs(r) > 50; ar.hidden = wide || step === 'around'; side.hidden = !wide && step !== 'around' || (step === 'around' && Math.abs(r) < 35);
   ar.firstElementChild.style.transform = `rotateX(56deg) rotateZ(${r}deg)`; side.className = r > 0 ? 'r' : 'l';
   if (step === 'around') { const good = Math.abs(r) < 35; $('#ar').classList.toggle('good', good); say(good ? 'Good. Take the photo' : 'Turn around', good ? 'You will see this on the way back' : 'Point the camera where you came from'); }
+  if (route && l) say(wide ? `Turn ${r > 0 ? 'right' : 'left'}` : 'Go straight', l.text);
   if (step === 'back' && l) say(wide ? `Turn ${r > 0 ? 'right' : 'left'}` : 'Go straight', l.lost ? `${X.far(l.off)} off your trail` : l.photo && l.far < 25 ? 'Does it look like your photo?' : W.on ? l.to < 6 ? `Look for ${l.next}` : `About ${Math.max(1, Math.round(l.to / W.stride))} steps to ${l.next}` : `${X.far(l.to)} to ${l.next}`);
 }
 const say = (a, b) => { const e = $('#arsay'), h = `<b>${X.esc(a)}</b><span>${X.esc(dark && step !== 'around' ? 'Too dark to see. Follow the arrow and map.' : b)}</span>`; if (say.h !== h) e.innerHTML = say.h = h; };
@@ -226,10 +229,10 @@ function halt() { if (stream) stream.getTracks().forEach(t => t.stop()); stream 
 function closeCamera() { if (!view) return; view = null; step = ''; halt(); $('#ar').hidden = true; $('#ar').className = ''; document.body.classList.remove('ar'); const m = X.map(); if (m) { m.resize(); m.jumpTo({ bearing: 0, zoom: Math.min(m.getZoom(), 16) }); X.turned(); } paint(); }
 const bump = () => { idle = Date.now(); };
 function scene() {
-  const b = $('#shoot'), t = $('#arthumb'), l = step === 'back' ? lead() : null;
-  b.hidden = step === 'back'; b.querySelector('span').textContent = 'Take photo'; if (step === 'around' && cam == null) say('Turn around', 'Point the camera where you came from');
-  if (l && l.done) { say('You made it', 'This is your start'); t.hidden = true; $('#arrow').hidden = $('#aside').hidden = true; return; }
-  if (step === 'back' && !l) say('Finding you…', X.gpsError() || 'Go outside if you can');
+  const b = $('#shoot'), t = $('#arthumb'), l = step === 'route' ? X.ahead() : step === 'back' ? lead() : null;
+  b.hidden = step !== 'around'; b.querySelector('span').textContent = 'Take photo'; if (step === 'around' && cam == null) say('Turn around', 'Point the camera where you came from');
+  if (l && l.done) { if (step === 'route') say('You are there', l.text); else say('You made it', 'This is your start'); t.hidden = true; $('#arrow').hidden = $('#aside').hidden = true; return; }
+  if (step !== 'around' && !l) say('Finding you…', X.gpsError() || 'Go outside if you can');
   t.hidden = !(l && l.photo); if (l && l.photo) { t.classList.toggle('close', l.far < 25); if (t.dataset.id !== l.photo.photo) { t.dataset.id = l.photo.photo; const id = l.photo.photo; pic(id).then(u => { if (t.dataset.id === id && u) { t.querySelector('img').src = u; $('#ghost').src = u; } }); } t.querySelector('span').textContent = l.far < 25 ? 'Here' : X.far(l.far); }
   $('#ghost').hidden = !(ghost && l && l.photo);
 }
@@ -249,9 +252,15 @@ export function sheet() {
   const noGps = Steps.seen && performance.now() > 25000 && !W.on && (!W.fix || Date.now() - W.fix.t > 60000) && S.state !== 'kept', last = S.pins[S.pins.length - 1], me = X.me(), nearby = last && me && X.metres(me.at, last.at) < 60, on = S.state === 'out';
   const rows = S.pins.map((p, i) => `<button class="row tap" data-t="pin" data-id="${p.id}"><i class="num">${i + 1}</i><span><b>Pin ${i + 1}</b><small>${X.far(p.s)} from your start${p.acc > 25 ? `, may be ${X.far(p.acc)} off` : ''}</small></span>${p.photo ? `<u class="tphoto" data-bg="${p.photo}"></u>` : ''}</button>`).reverse().join('');
   return X.head(on ? 'Your trail' : 'Your last trail', `${count()}, ${X.far(D)}`) + (S.rel ? '<p class="note">Made with no GPS. The shape is about right, but the app does not know where it is on the map.</p>' : '') + (noGps ? `<p class="note">No GPS right now. Standing at a pin you know? Tap it.</p><button class="row tap" data-t="here"><i>${X.icon('pin')}</i><span><b>I am at my start</b></span></button>${S.pins.map((p, i) => `<button class="row tap" data-t="here" data-id="${p.id}"><i class="num">${i + 1}</i><span><b>I am at pin ${i + 1}</b></span></button>`).join('')}` : '') + `<button class="main btn primary wide tap" data-t="back"><span class="t">Take me back</span></button>` + (on && nearby ? `<button class="second btn secondary wide tap" data-t="addphoto"><span class="t">${last.photo ? 'Change the photo of' : 'Add a photo to'} pin ${S.pins.length}</span></button>` : '') + (rows ? `<h3>Pins</h3>${rows}` : '') +
-    (on ? `${last ? '<button class="second btn secondary wide tap" data-t="undo"><span class="t">Remove the last pin</span></button>' : ''}<button class="second btn secondary wide tap" data-t="stop"><span class="t">Finish this trail</span></button><button class="second btn secondary wide tap" data-t="tip"><span class="t">When to use a pin</span></button><p class="soft">You can lock your phone. Dotted parts were not recorded, so they follow the streets on your map.</p>` : `<button class="text btn secondary danger wide tap" data-t="delete"><span class="t">Delete this trail</span></button>`);
+    (on ? `${last ? '<button class="second btn secondary wide tap" data-t="undo"><span class="t">Remove the last pin</span></button>' : ''}<button class="second btn secondary wide tap" data-do="fresh"><span class="t">Start fresh</span></button><button class="second btn secondary wide tap" data-t="stop"><span class="t">Finish this trail</span></button><button class="second btn secondary wide tap" data-t="tip"><span class="t">When to use a pin</span></button><p class="soft">You can lock your phone. Dotted parts were not recorded, so they follow the streets on your map.</p>` : `<button class="text btn secondary danger wide tap" data-t="delete"><span class="t">Delete this trail</span></button>`);
 }
 async function wipe() { W.on = false; W.todo = []; W.ref = null;  if (S) for (const { photo: p } of S.pins) if (p) { await run('photos', 'readwrite', o => o.delete(p)).catch(() => {}); delete urls[p]; } S = null; prog = near = null; cum = []; D = 0; await save(); draw(); blank(); }
+
+// A trail from hours ago is over: keep it to look at, but stop following it
+function stale() { const l = S && S.pts[S.pts.length - 1]; if (!active() || !l || Date.now() - Math.max(l[2], W.fix ? W.fix.t : 0) < 3 * 3600000) return; if (S.rel) { S.rel = false; blank.on = true; blank(); } S.state = 'kept'; W.on = false; near = null; save(); paint(); X.toast('Your earlier trail is finished. Drop a pin to start a new one.'); }
+export const again = () => { if (W.on) W.fresh = true; };
+export async function reset() { closeCamera(); await wipe(); W.fix = null; W.n = 0; reached.clear(); paint(); }
+export const route = () => openCamera('route');
 
 const DO = {
   drop, open() { X.open('trail'); }, camera() { openCamera('back'); }, addphoto() { S.shot = S.pins[S.pins.length - 1].id; S.want = ((heard() ?? cam ?? 0) + 180) % 360; openCamera('around'); },
@@ -280,11 +289,11 @@ export async function init(ctx) {
   document.addEventListener('click', e => { const t = e.target.closest('[data-t]'); if (t) { e.stopPropagation(); DO[t.dataset.t](t); } });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) { closeCamera(); W.hid = Date.now(); return; } if (!active() || Date.now() - W.hid < 20000) return;
-    W.todo = []; W.n = 0; W.ref = null; if (W.on) X.toast('Steps are not counted while the phone is locked. If you moved, tap "I am at" when you reach a pin.'); else W.fix = null;
+    W.todo = []; W.n = 0; W.ref = null; if (W.on) { W.fresh = true; X.toast('Steps are not counted while the phone is locked. Looking for GPS again.'); } else W.fix = null; stale();
   });
   document.addEventListener('click', () => { if (active() && !Steps.seen) X.startCompass(); }, true); // iPhone allows the motion sensor only after a tap
   setInterval(() => { if (active() && !W.on && !busy && W.fix && Steps.seen && Date.now() - W.fix.t > (X.low() ? 45000 : 15000) && W.n >= 10) enter(W.fix.at); }, 1000);
   setInterval(() => { if (!view) return; if (Date.now() - idle > 180000) { closeCamera(); return X.toast('Camera off to save battery'); }
     if (video.videoWidth) { const c = scene.c ||= Object.assign(document.createElement('canvas'), { width: 16, height: 16 }), g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(video, 0, 0, 16, 16); const d = g.getImageData(0, 0, 16, 16).data; let s = 0; for (let i = 0; i < d.length; i += 4) s += d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11; dark = s / 256 < 28; aim(); } }, 1500);
-  try { S = await run('trail', 'readonly', o => o.get('now')) || null; } catch { S = null; } tipSeen = await run('trail', 'readonly', o => o.get('tip')).catch(() => 0) === 2; Object.assign(W, await run('trail', 'readonly', o => o.get('walk')).catch(() => null) || {}); if (S) { measure(); if (S.state === 'back') prog = null; resume = S.state === 'back' && S.by === 'streets'; if (!S.pins) { S.pins = (S.photos || []).map(p => ({ id: p.id, at: p.at, s: p.s, t: p.t, acc: 10, photo: p.id })); delete S.photos; } if (S.state !== 'kept') X.gpsOn(); setTimeout(fill, 3000); } draw(); paint();
+  try { S = await run('trail', 'readonly', o => o.get('now')) || null; } catch { S = null; } setTimeout(stale); tipSeen = await run('trail', 'readonly', o => o.get('tip')).catch(() => 0) === 2; Object.assign(W, await run('trail', 'readonly', o => o.get('walk')).catch(() => null) || {}); if (S) { measure(); if (S.state === 'back') prog = null; resume = S.state === 'back' && S.by === 'streets'; if (!S.pins) { S.pins = (S.photos || []).map(p => ({ id: p.id, at: p.at, s: p.s, t: p.t, acc: 10, photo: p.id })); delete S.photos; } if (S.state !== 'kept') X.gpsOn(); setTimeout(fill, 3000); } draw(); paint();
 }

@@ -1,5 +1,5 @@
 {
- "version": "695d8fad69",
+ "version": "0e2120b84c",
  "files": [
   {
    "path": "index.html",
@@ -7,11 +7,11 @@
   },
   {
    "path": "styles.css",
-   "sha256": "528d1eb33288ea50816acb8aecccbda096f5741378c90fe42ffe1cbee67318be"
+   "sha256": "e4f17c290ecadc187d06d962c5906f745a9d64090a6b85dfded1f0ac2414312c"
   },
   {
    "path": "app.js",
-   "sha256": "f1645a2a4d9069025c4dbc1685f53e5a2dd781c2fadeb47016a55708b2581a6e"
+   "sha256": "7e406f7da14e49eb1e56cd59d4beea9a88513b881a993df662b09dccb314bd32"
   },
   {
    "path": "store.js",
@@ -23,7 +23,7 @@
   },
   {
    "path": "trail.js",
-   "sha256": "607e2e2837b49d62ec8529ed4bbb30bab3c99be9d5f573c1ef229a366150a716"
+   "sha256": "c6e24f1529aa3c1bf485d53d024341778ff34d40fcfdb55c02c89ce86ce84acb"
   },
   {
    "path": "steps.js",
@@ -36,6 +36,10 @@
   {
    "path": "legal.js",
    "sha256": "d701f47a9319b08fbbba7301670cf243794d1616ca7e23d9dcd6ba195387b129"
+  },
+  {
+   "path": "locate.js",
+   "sha256": "6ac524cd839c44fba07aab3ce7b0da90b516f6c550c996a790923a1baba1fb11"
   },
   {
    "path": "manifest.webmanifest",
