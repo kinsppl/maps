@@ -615,7 +615,7 @@ async function capeSite() {
 }
 setInterval(() => { if (tab === 'cape') capeSite(); }, 5000); // the internet can come back without the phone saying so
 const calm = () => !mine.low && !target && !placing && !T.walking() && tab !== 'cape' && !!map;
-const cape = () => { const e = $('#cape'), no = !calm(); if (e.hidden !== no) e.hidden = no; if (!no) ring(); };
+const cape = () => { const e = $('#cape'), no = !calm(); if (e.hidden !== no) e.hidden = no; $('#love').hidden = no || !navigator.onLine; if (!no) ring(); };
 setInterval(cape, 500); addEventListener('online', capeSite);
 const cities = on => { $('#support').hidden = !navigator.onLine; if (on) $('#toast').hidden = true; $('#cities').hidden = !on; $('#logo').setAttribute('aria-expanded', on); };
 document.addEventListener('input', e => { if (e.target.id !== 'giftn') return; giftText = e.target.value; const n = gift(), g = $('#give'); if (n) { g.href = giveUrl(n); g.removeAttribute('aria-disabled'); } else { g.removeAttribute('href'); g.setAttribute('aria-disabled', 'true'); } g.textContent = ''; g.insertAdjacentHTML('beforeend', `<span class="t">${n ? 'Give ' + money(n) : 'Enter an amount'}</span>`); });
