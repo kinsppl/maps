@@ -1,5 +1,5 @@
 """Makes the saved maps smaller. Run after build_maps.py, tools/routes/pack.py and flood_pack.py.
-Usage: python3 tools/slim_maps.py 20261229.1
+Usage: python3 tools/slim_maps.py 20261229.1 [city]
 Removes building shapes and shop points from the map tiles (house numbers stay) and compresses the other files.
 Everything else in the tiles is copied as it is."""
 import sys,os,glob,gzip,json,hashlib
@@ -31,7 +31,9 @@ def slim(d):
     return gzip.compress(o.SerializeToString(),9,mtime=0)
 if __name__=="__main__":
     ver=sys.argv[1]
-    for c in ("toronto","dallas"):
+    sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+    from cities import table
+    for c in table(sys.argv[2] if len(sys.argv)>2 else None):
         D=f"{R}/{c}"; m=json.load(open(D+"/manifest.json")); B=b"".join(open(f,"rb").read() for f in sorted(glob.glob(D+"/[0-9]*.bin"))); g=lambda o,l:B[o:o+l]
         r=Reader(g); h=r.header(); meta=r.metadata(); T=sorted(((zxy_to_tileid(*k),d) for k,d in all_tiles(g)),key=lambda v:v[0]); tmp=f"/tmp/slim-{c}.pmtiles"
         with Pool() as p: N=p.map(slim,[d for _,d in T],chunksize=64)

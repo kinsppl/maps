@@ -6,8 +6,8 @@ import * as T from './trail.js';
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const CITY = {
-  toronto: { name: 'Toronto', centre: [-79.383, 43.653], bounds: [-79.80, 43.40, -78.90, 44.10], miles: false, mb: 62 },
-  dallas: { name: 'Dallas', centre: [-96.797, 32.777], bounds: [-97.55, 32.50, -96.38, 33.25], miles: true, mb: 89 }
+  toronto: { name: "Toronto", centre: [-79.383, 43.653], bounds: [-79.8, 43.4, -78.9, 44.1], miles: false, mb: 62 },
+  dallas: { name: "Dallas", centre: [-96.797, 32.777], bounds: [-97.55, 32.5, -96.38, 33.25], miles: true, mb: 89 }
 };
 const P = {
   home: '<path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>',
@@ -129,7 +129,7 @@ function style(m) {
 }
 async function showCity(c, keepView) {
   city = c; mine.city = c; saveMine(); help = []; flood = null; found = []; trip = null; if (ruler) ruler = null;
-  document.querySelectorAll('[data-city]').forEach(b => b.setAttribute('aria-pressed', b.dataset.city === c)); $('#logo').setAttribute('aria-label', `Bluejesus. ${c === 'dallas' ? 'Dallas' : 'Toronto'} map. Change city`);
+  document.querySelectorAll('[data-city]').forEach(b => b.setAttribute('aria-pressed', b.dataset.city === c)); $('#logo').setAttribute('aria-label', `Bluejesus. ${CITY[c].name} map. Change city`);
   if (map && !keepView) { map.remove(); map = null; pins = []; meDot = null; }
   await S.goLive(c); if (city !== c) return;
   const m = S.mapOf(c);
@@ -435,7 +435,7 @@ const VIEWS = {
     return sheetHead('Add to Home Screen') + `<ol class="home">${step(1, 'Tap Share. On newer iPhones, tap ••• first.', ART.share)}${step(2, 'Tap Add to Home Screen, then Add.', ART.add)}${step(3, 'Open Offline Map from your Home Screen and download your cities there.', ART.tap)}</ol>${any ? `<p class="note">Your places and contacts stay in ${BROWSER}. Save a copy in My places first, then load it in the Home Screen app.</p>` : ''}`;
   },
   offline() {
-    const all = appOk.ok && Object.values(S.packs).every(p => p.state === 'ready');
+    const mineP = Object.values(S.packs).filter(p => p.state !== 'none'), all = appOk.ok && mineP.length > 0 && mineP.every(p => p.state === 'ready');
     const packs = Object.keys(CITY).map(c => {
       const s = S.packs[c], m = s.active || s.pending, total = (s.pending || s.active || {}).total || CITY[c].mb * 1e6, pct = Math.min(100, Math.round(s.done / total * 100));
       const why = whyNot(s, total);

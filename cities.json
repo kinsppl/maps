@@ -1,0 +1,39 @@
+{
+ "cities": [
+  {
+   "slug": "toronto",
+   "name": "Toronto",
+   "country": "CA",
+   "centre": [
+    -79.383,
+    43.653
+   ],
+   "bounds": [
+    -79.8,
+    43.4,
+    -78.9,
+    44.1
+   ],
+   "miles": false,
+   "mb": 62
+  },
+  {
+   "slug": "dallas",
+   "name": "Dallas",
+   "country": "US",
+   "centre": [
+    -96.797,
+    32.777
+   ],
+   "bounds": [
+    -97.55,
+    32.5,
+    -96.38,
+    33.25
+   ],
+   "miles": true,
+   "mb": 89
+  }
+ ],
+ "siteMB": 157
+}
