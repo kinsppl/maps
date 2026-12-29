@@ -24,6 +24,7 @@ const P = {
   saved: '<path d="M6 10.500l4.200 4.200L18.500 6.400"/><path d="M5 19.500h14" stroke="currentColor" class="base"/>',
   rest: '<circle cx="12" cy="12" r="9.500" opacity=".35"/><path d="M12 2.500a9.500 9.500 0 1 1-9.500 9.500"/><path d="M12 7.500v8.500m-3.500-3.500 3.500 3.500 3.500-3.500"/>',
   out: '<path d="M14 4h6v6M20 4l-9 9M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/>',
+  heart: '<path d="M12 20s-7.500-4.600-7.500-10.200A4.300 4.300 0 0 1 12 7a4.300 4.300 0 0 1 7.500 2.800C19.500 15.400 12 20 12 20z"/>',
   save: '<path d="M12 4v11m0 0 4-4m-4 4-4-4M5 19h14"/>',
   near: '<path d="M20 4 4 11l7 2 2 7z"/>',
   guide: '<path d="M3 7.5V5a2 2 0 0 1 2-2h2.500M16.500 3H19a2 2 0 0 1 2 2v2.500M21 16.500V19a2 2 0 0 1-2 2h-2.500M7.500 21H5a2 2 0 0 1-2-2v-2.500M12 17V7.500M8 11.300l4-4 4 4"/>',
@@ -320,7 +321,7 @@ function guide(name, at, trail) {
 
 /* ---------- sheets ---------- */
 const alone = !!navigator.standalone || matchMedia('(display-mode: standalone)').matches, UA = navigator.userAgent, IPAD = /iPad/.test(UA) || /Macintosh/.test(UA) && navigator.maxTouchPoints > 1, IOS = IPAD || /iPhone|iPod/.test(UA);
-const PHONE = IPAD ? 'iPad' : 'iPhone', BROWSER = /CriOS/.test(UA) ? 'Chrome' : /FxiOS/.test(UA) ? 'Firefox' : /EdgiOS/.test(UA) ? 'Edge' : 'Safari';
+const PHONE = IPAD ? 'iPad' : 'iPhone', BROWSER = /CriOS/.test(UA) ? 'Chrome' : /FxiOS/.test(UA) ? 'Firefox' : /EdgiOS/.test(UA) ? 'Edge' : /DuckDuckGo|Ddg\//.test(UA) ? 'DuckDuckGo' : navigator.brave ? 'Brave' : /OPT\/|OPiOS/.test(UA) ? 'Opera' : 'Safari';
 const ART = { share: '<svg viewBox="0 0 120 64"><rect width="120" height="64" rx="14" fill="#eaecf0"/><rect x="44" y="12" width="32" height="40" rx="9" fill="#fff"/><g fill="none" stroke="#1570ef" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round"><path d="M60 35V20m0 0-4.500 4.500M60 20l4.500 4.500"/><path d="M55 29h-2v13h14V29h-2"/></g></svg>', add: '<svg viewBox="0 0 120 64"><rect width="120" height="64" rx="14" fill="#eaecf0"/><rect x="8" y="19" width="104" height="26" rx="8" fill="#fff"/><text x="15" y="35.500" font-size="8" font-family="-apple-system,Helvetica,Arial" fill="#000d33">Add to Home Screen</text><g fill="none" stroke="#000d33" stroke-width="1.500" stroke-linecap="round"><rect x="98" y="27" width="10" height="10" rx="2.500"/><path d="M103 29.500v5M100.500 32h5"/></g></svg>', tap: '<svg viewBox="0 0 120 64"><rect width="120" height="64" rx="14" fill="#eaecf0"/><g fill="#d0d5dd"><rect x="14" y="19" width="26" height="26" rx="7"/><rect x="80" y="19" width="26" height="26" rx="7"/></g><image href="icons/icon-180.png" x="45" y="16" width="30" height="30"/><rect x="45" y="16" width="30" height="30" rx="7" fill="none"/></svg>' };
 // Plays while the map downloads: one small phone, three steps, about ten seconds
 function lesson() {
@@ -416,6 +417,15 @@ const VIEWS = {
     const list = [city, ...Object.keys(CITY).filter(c => c !== city)], bad = list.map(c => whyNot(S.packs[c], sizeOf(c))).find(Boolean);
     return sheetHead('Download your map', 'Then it works with no internet') + (bad ? `<p class="soft bad">${bad}</p>` : '') + list.map((c, i) => `<button class="btn ${i ? 'second secondary' : 'main ring'} wide tap" data-do="download" data-c="${c}"><span class="t">${S.packs[c].state === 'none' ? `Download ${CITY[c].name} · ${mb(sizeOf(c))}` : `Download the rest of ${CITY[c].name}`}</span></button>`).join('') + '<p class="soft mid">Use Wi-Fi if you can.</p>';
   },
+  // A thank-you tip for the free map, paid on Stripe's own page. The app never sees a card.
+  support() {
+    const n = gift(), list = [1, 5, 10];
+    return `<header class="head keep"><div><i class="love">${icon('heart')}</i><h2>Support this map</h2><p>It is free for everyone. Every gift helps us keep it that way.</p></div><button class="btn secondary round tap" data-do="close" aria-label="Close">${icon('x')}</button></header>
+      <div class="gifts" role="group" aria-label="Amount">${[...list, 0].map(v => `<button class="btn choice secondary tap" data-do="gift" data-n="${v}" aria-pressed="${giftOf === v}"><span class="t">${v ? '$' + v : 'Other'}</span></button>`).join('')}</div>
+      ${giftOf ? '' : `<label class="lab">Your amount, $1 to $1,000<input id="giftn" inputmode="decimal" maxlength="7" placeholder="15" value="${esc(giftText)}" autocomplete="off"></label>`}
+      <a id="give" class="btn main ring wide tap" ${n ? `href="${giveUrl(n)}"` : 'aria-disabled="true"'} ${alone ? 'target="_blank" rel="noopener"' : ''}><span class="t">${n ? 'Give ' + money(n) : 'Enter an amount'}</span></a><p class="soft mid">Canadian dollars. You pay on a secure Stripe page.</p>`;
+  },
+  thanks() { return `<header class="head keep"><div><i class="love on">${icon('heart')}</i><h2>Thank you</h2><p>Your gift helps keep this map free.</p></div></header><button class="btn main primary wide tap" data-do="close"><span class="t">Back to the map</span></button>`; },
   // Later, in the browser of an iPhone or iPad, when the map is saved and has been used
   keep() {
     return `<header class="head keep"><div><img src="icons/icon-180.png" alt="" width="64" height="64"><h2>Keep this map on your ${PHONE}</h2><p>${BROWSER} can delete it if you don't open it for 7 days. Your Home Screen keeps it. It downloads once more there.</p></div></header><button class="main btn primary wide tap" data-do="keephome"><span class="t">Add to Home Screen</span></button><button class="second btn secondary wide tap" data-do="close"><span class="t">Not now</span></button>`;
@@ -475,6 +485,10 @@ function open(name, v) {
   if (name === 'place' && map && inside(city, [v.lon, v.lat])) move({ center: [v.lon, v.lat], zoom: Math.max(map.getZoom(), 15), padding: pad() });
 }
 function close() { if (foundPin) { foundPin.remove(); foundPin = null; } if (ruler) { ruler = null; drawRuler(); } if (tab === 'cape') $('#sheet').innerHTML = ''; tab = view = null; $('#sheet').hidden = true; document.body.classList.remove('open'); tabs(); drawHelp(); }
+const GIVE = 'https://buy.stripe.com/bJe14o9YU5kG0GE1dueQM01';
+let giftOf = 5, giftText = '';
+const gift = () => { const n = giftOf || Math.round(Number(giftText.replace(',', '.')) * 100) / 100; return n >= 1 && n <= 1000 ? n : 0; };
+const giveUrl = n => `${GIVE}?prefilled_amount=${Math.round(n * 100)}`, money = n => '$' + (Number.isInteger(n) ? n : n.toFixed(2));
 // While it downloads only the numbers change, so the lesson keeps playing
 function progress() {
   const e = $('#prog'), c = busyCity(); if (tab !== 'get' || !e || c !== e.dataset.c) return false;
@@ -486,7 +500,7 @@ const amount = c => { const s = S.packs[c], t = sizeOf(c); return [Math.min(100,
 const whyNot = (s, t) => ({ network: 'No internet. Your progress is saved.', full: `Not enough space. Free up about ${mb(Math.max(t - s.done, 0) * 1.1)} on your phone.`, damaged: 'Some files arrived damaged. Try again to replace them.', storage: 'Your phone refused to save the map. Try again.' }[s.error] || '');
 // Nothing downloaded yet: this is the most important step, so the sheet opens by itself
 function offer() { if (navigator.onLine && !tab && !placing && !target && !T.walking() && Object.values(S.packs).every(p => ['none', 'paused'].includes(p.state))) open('get'); }
-function refresh() { if (progress() || tab === 'get' && !busyCity() && Object.values(S.packs).some(p => p.state === 'ready')) return pill(); if (tab && !['cape', 'form', 'contactForm', 'search', 'ruler', 'layers'].includes(tab)) { const s = $('#sheet'), y = s.scrollTop; s.innerHTML = VIEWS[tab](); s.scrollTop = y; if (tab === 'offline') room(); } if (tab === 'get') ring(); pill(); }
+function refresh() { if (progress() || tab === 'get' && !busyCity() && Object.values(S.packs).some(p => p.state === 'ready')) return pill(); if (tab && !['cape', 'support', 'form', 'contactForm', 'search', 'ruler', 'layers'].includes(tab)) { const s = $('#sheet'), y = s.scrollTop; s.innerHTML = VIEWS[tab](); s.scrollTop = y; if (tab === 'offline') room(); } if (tab === 'get') ring(); pill(); }
 // What is on the phone, not how much the phone could hold. Free space is shown only when it is nearly gone.
 async function room() { const r = await S.space(), e = $('#room'); if (!e) return; const on = 3.1e6 + Object.values(S.packs).reduce((n, p) => n + (p.done || 0), 0); e.textContent = `This app uses about ${mb(on)} of your phone.${r && r.free < 5e8 ? ` Only ${mb(Math.max(0, r.free))} is left for it.` : ''}`; }
 function tabs() { const on = { place: 'places', form: 'places', spot: 'help', contactForm: 'contacts', topics: 'help', topic: 'help', sure: view && view.on }[tab] || tab; $('#tabs').innerHTML = `<div class="tabs">${TABS.map(([k, i, l]) => `<button data-tab="${k}" aria-pressed="${on === k}">${icon(i)}<span>${l}</span></button>`).join('')}</div>`; }
@@ -573,7 +587,10 @@ const DO = {
     refresh();
   },
   recheck(e) { S.recheck(e.dataset.c, refresh).then(heal); },
+  start() { intro(); },
   agree() { mine.agreed = { v: V, at: new Date().toISOString() }; saveMine(); $('#intro').hidden = true; $('#intro section').innerHTML = ''; here(); offer(); },
+  support() { cities(false); open('support'); ring(); },
+  gift(e) { giftOf = +e.dataset.n; open('support'); ring(); const i = $('#giftn'); if (i) i.focus(); },
   keephome() { mine.keep = 2; saveMine(); open('home'); }
 };
 // A saved map that lost a few files gets them back by itself. A big part, or a newer map, waits for a tap so it never uses a lot of mobile data unasked.
@@ -600,7 +617,8 @@ setInterval(() => { if (tab === 'cape') capeSite(); }, 5000); // the internet ca
 const calm = () => !mine.low && !target && !placing && !T.walking() && tab !== 'cape' && !!map;
 const cape = () => { const e = $('#cape'), no = !calm(); if (e.hidden !== no) e.hidden = no; if (!no) ring(); };
 setInterval(cape, 500); addEventListener('online', capeSite);
-const cities = on => { if (on) $('#toast').hidden = true; $('#cities').hidden = !on; $('#logo').setAttribute('aria-expanded', on); };
+const cities = on => { $('#support').hidden = !navigator.onLine; if (on) $('#toast').hidden = true; $('#cities').hidden = !on; $('#logo').setAttribute('aria-expanded', on); };
+document.addEventListener('input', e => { if (e.target.id !== 'giftn') return; giftText = e.target.value; const n = gift(), g = $('#give'); if (n) { g.href = giveUrl(n); g.removeAttribute('aria-disabled'); } else { g.removeAttribute('href'); g.setAttribute('aria-disabled', 'true'); } g.textContent = ''; g.insertAdjacentHTML('beforeend', `<span class="t">${n ? 'Give ' + money(n) : 'Enter an amount'}</span>`); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#cities').hidden) { cities(false); $('#logo').focus(); } });
 document.addEventListener('pointerdown', e => { if (!e.target.closest('#brand')) cities(false); }, true);
 document.addEventListener('click', e => {
@@ -660,10 +678,11 @@ function intro(page) {
   try { mine = { ...mine, ...(await S.get('mine', 'data') || {}) }; } catch { toast('This browser blocks saved data. Turn off Private Browsing.'); }
   lowPower();
   for (const c of Object.keys(CITY)) try { await S.loadPack(c); } catch { S.packs[c] = { city: c, state: 'none', done: 0 }; }
-  if (!agreed()) intro();
+  const thanked = new URLSearchParams(location.search).has('thanks'); if (thanked) history.replaceState(null, '', location.pathname);
+  if (!agreed()) { if (thanked) $('#intro').hidden = false, $('#intro section').innerHTML = `<div class="hi"><i class="love on">${icon('heart')}</i><h2>Thank you</h2><p>Your gift helps keep this map free. You can close this page and go back to your map.</p><button class="btn primary wide tap" data-do="start"><span class="t">Open the map here</span></button></div>`; else intro(); }
   await T.init({ goal: () => target, ahead, spots, goto(s) { guide(s.name, s.at); if (target && target.by === 'drive') { target.by = 'walk'; trip = null; findTrip(true); drawGuide(); } }, search() { open('search'); const i = $('#q'); if (i) i.focus(); }, low: () => mine.low, middle: () => map ? map.getCenter().toArray() : CITY[city].centre.slice(), tilt: () => me && inside('dallas', me.at) ? 2 : me && inside('toronto', me.at) || !me && city === 'toronto' ? -10 : 0, est(at, acc) { me = { at, acc, t: Date.now(), est: true }; drawMe(); if (map && !document.body.classList.contains('open') && !map.isMoving()) { const q = map.project(at), r = map.getContainer(); if (q.x < 60 || q.y < 220 || q.x > r.clientWidth - 70 || q.y > r.clientHeight - 190) move({ center: at }); if (map.getZoom() < 16.5 && T.counting()) move({ center: at, zoom: 18 }); } onTrip(); drawGuide(); T.gps(); }, sure, guide, guiding: () => !!(target && target.trail), unguide() { target = null; trip = null; drawGuide(); }, streets: at => has('roads.bin') && inside(city, at), walk: (from, to) => has('roads.bin') && inside(city, from) && inside(city, to) ? ask('route', { from, to, mode: 'walk' }) : Promise.resolve(null), map: () => map, me: () => me, metres, bearing, compass, far, esc, icon, toast, close, open, refresh, turned, startCompass, head: sheetHead, tab: () => tab, gpsError: () => gpsError, gpsOn: f => { if (f) { target = null; trip = null; drawGuide(); } if (watch === null || gpsError) startGps(); }, fit: fitTo });
   await showCity(CITY[mine.city] ? mine.city : 'toronto');
-  if (agreed()) { if (mine.gps) here(); offer(); }
+  if (agreed()) { if (thanked) open('thanks'); if (mine.gps) here(); offer(); }
   kept = await S.keepStorage();
   if ('serviceWorker' in navigator) { try { await navigator.serviceWorker.register('sw.js'); } catch {} }
   for (let i = 0; i < 40 && !(appOk = await S.checkApp()).ok; i++) await new Promise(r => setTimeout(r, i < 10 ? 500 : 3000));

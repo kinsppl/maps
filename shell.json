@@ -1,17 +1,17 @@
 {
- "version": "517b7fe22f",
+ "version": "71c2cdc1c9",
  "files": [
   {
    "path": "index.html",
-   "sha256": "92a06b864e670c2a6440b45a2316c95c375e2aa732e2f354e167c6b161dfe3f7"
+   "sha256": "48ca6ea941866b52ad43148c9fbb2975c7e4c6ed9798b3583523288bff2c5b42"
   },
   {
    "path": "styles.css",
-   "sha256": "fb979ac2a698d30f81f0a91f9c40165c7d0fd7ed6013fa6a142d5ae0eb0e7983"
+   "sha256": "ac08d4d79fb416224098122c66b17d5bb8aae2291d58b53cd180941db39d3e2a"
   },
   {
    "path": "app.js",
-   "sha256": "1efcfa1e54c1f2648df0998509387c609c11edd86c3a085ff0c729ad097120a9"
+   "sha256": "fc635bc33e855d104d9e5f44ab98eddc354e85c22de6cd62d8935380832989e6"
   },
   {
    "path": "store.js",
@@ -35,7 +35,7 @@
   },
   {
    "path": "legal.js",
-   "sha256": "d701f47a9319b08fbbba7301670cf243794d1616ca7e23d9dcd6ba195387b129"
+   "sha256": "5dc27eefdcee6f56b1f6b7d37ecce9b94d25dce73a4d31073028c92a4d70d5f1"
   },
   {
    "path": "locate.js",
