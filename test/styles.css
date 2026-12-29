@@ -180,3 +180,6 @@ body:has(#guide:not([hidden])):has(#tdock:not([hidden])):not(.open):not(.placing
 @media (max-width:389px){#logo{gap:3px;padding:0 6px 0 10px}#logo img{height:24px}}
 @media (max-width:349px){#love{padding:0 12px}#love span{max-width:0;padding:0;opacity:0}#pill:not(.ok) .t{font-size:0;gap:0}}
 @media (orientation:landscape) and (max-height:560px){body.open #love{display:none}}
+
+/* more cities */
+#cities{max-height:calc(100dvh - var(--t) - 80px);overflow-y:auto}#cities button{white-space:nowrap}
