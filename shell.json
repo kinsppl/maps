@@ -1,5 +1,5 @@
 {
- "version": "f0943629ab",
+ "version": "631a015e00",
  "files": [
   {
    "path": "index.html",
@@ -11,7 +11,7 @@
   },
   {
    "path": "app.js",
-   "sha256": "90cc7510daaca8f289eabeecd6f923c511a1926e1b7cf95505c885768263cabe"
+   "sha256": "ee7e285e5fbeba322903b1548fb9dcb08dcbae36639767c175c829e05dd4894f"
   },
   {
    "path": "store.js",
@@ -104,10 +104,6 @@
   {
    "path": "icons/bluejesus.png",
    "sha256": "d76e0be092a363bd530e6f142ba978ed53b4e90ef0b755d70234687c321396e4"
-  },
-  {
-   "path": "icons/cape-sketch.webp",
-   "sha256": "0565f5bed8b7c169f00519500f1c1199d617c8f4084fd049b46619b8b92ae8e5"
   },
   {
    "path": "icons/cape.webp",

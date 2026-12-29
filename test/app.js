@@ -435,7 +435,8 @@ function open(name, v) {
 }
 function close() { if (foundPin) { foundPin.remove(); foundPin = null; } if (ruler) { ruler = null; drawRuler(); } if (tab === 'cape') $('#sheet').innerHTML = ''; tab = view = null; $('#sheet').hidden = true; document.body.classList.remove('open'); tabs(); drawHelp(); }
 function refresh() { if (tab && !['cape', 'form', 'contactForm', 'search', 'ruler', 'layers'].includes(tab)) { const s = $('#sheet'), y = s.scrollTop; s.innerHTML = VIEWS[tab](); s.scrollTop = y; if (tab === 'offline') room(); } pill(); }
-async function room() { const r = await S.space(), e = $('#room'); if (e && r) e.textContent = `Space this app can use: about ${r.free > 1e9 ? (r.free / 1e9).toFixed(0) + ' GB' : mb(r.free)}`; }
+// What is on the phone, not how much the phone could hold. Free space is shown only when it is nearly gone.
+async function room() { const r = await S.space(), e = $('#room'); if (!e) return; const on = 3.1e6 + Object.values(S.packs).reduce((n, p) => n + (p.done || 0), 0); e.textContent = `This app uses about ${mb(on)} of your phone.${r && r.free < 5e8 ? ` Only ${mb(Math.max(0, r.free))} is left for it.` : ''}`; }
 function tabs() { const on = { place: 'places', form: 'places', spot: 'help', contactForm: 'contacts', topics: 'help', topic: 'help', sure: view && view.on }[tab] || tab; $('#tabs').innerHTML = `<div class="tabs">${TABS.map(([k, i, l]) => `<button data-tab="${k}" aria-pressed="${on === k}">${icon(i)}<span>${l}</span></button>`).join('')}</div>`; }
 function pill() {
   const s = S.packs[city].state, e = $('#pill'), ok = s === 'ready' && appOk.ok;
