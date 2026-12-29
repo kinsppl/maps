@@ -1,5 +1,5 @@
 {
- "version": "71c2cdc1c9",
+ "version": "9dad597e41",
  "files": [
   {
    "path": "index.html",
@@ -35,7 +35,7 @@
   },
   {
    "path": "legal.js",
-   "sha256": "5dc27eefdcee6f56b1f6b7d37ecce9b94d25dce73a4d31073028c92a4d70d5f1"
+   "sha256": "6e017697afb333ad07c2df8ecab5abaf156c64a0eb0f59b2a173ead7001ba872"
   },
   {
    "path": "locate.js",
@@ -47,7 +47,7 @@
   },
   {
    "path": "cape/index.html",
-   "sha256": "91714fd7f79f090cffc5a725f3c0a4a884436f158e070d0742439524af06b1ac"
+   "sha256": "d7e44724293de7bbdaeae97bb885e22649695c4e03ac43e983f4e7f7ce1188c3"
   },
   {
    "path": "kins/buttons.css",
