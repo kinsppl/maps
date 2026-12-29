@@ -398,15 +398,17 @@ function showNear() {
   const box = map.getContainer().getBoundingClientRect(), r = s.getBoundingClientRect(), side = land || r.width < innerWidth - 40;
   map.fitBounds(b, { padding: { top: 135, right: 50, left: side ? r.right - box.left + 30 : 45, bottom: side ? 40 : Math.max(20, box.bottom - r.top + 25) }, maxZoom: 16, bearing: map.getBearing(), animate: !mine.low });
 }
-/* Dragging a sheet by its top: taller, shorter, or closed */
+/* Dragging a sheet by its top: taller, shorter, or closed. The list below it has its own swipe down (see shut). */
+let onTop = () => false;
 (() => {
   const s = $('#sheet'); let y0 = null, h0 = 0, h = 0, t0 = 0;
   const can = e => { if (innerWidth > innerHeight && innerHeight < 560 || s.scrollTop > 0 || e.target.closest('button,input,a,select,textarea')) return false; const head = s.querySelector('.head'); return e.touches.length === 1 && e.touches[0].clientY < (head ? head.getBoundingClientRect().bottom : s.getBoundingClientRect().top + 60); };
+  onTop = can;
   s.addEventListener('touchstart', e => { if (!can(e)) return; y0 = e.touches[0].clientY; h0 = h = s.offsetHeight; t0 = Date.now(); }, { passive: true });
   s.addEventListener('touchmove', e => { if (y0 === null) return; e.preventDefault(); h = Math.max(80, h0 + y0 - e.touches[0].clientY); s.style.maxHeight = 'none'; s.style.height = `${Math.min(h, s.offsetTop + s.offsetHeight - 70)}px`; }, { passive: false });
   const end = () => {
     if (y0 === null) return; y0 = null; if (Math.abs(h - h0) < 8) { s.style.height = s.style.maxHeight = ''; return; }
-    const room = s.offsetTop + s.offsetHeight - 70, go = h + (h - h0) / Math.max(120, Date.now() - t0) * 60; if (go < room * .24) { s.style.height = s.style.maxHeight = ''; return close(); }
+    const room = s.offsetTop + s.offsetHeight - 70, go = h + (h - h0) / Math.max(120, Date.now() - t0) * 60; if (h0 < room * .55 && h0 - h > 80 || go < room * .24) { s.style.height = s.style.maxHeight = ''; return close(); }
     const to = [.42, .66, 1].map(k => k * room).sort((a, b) => Math.abs(a - go) - Math.abs(b - go))[0]; s.style.height = 'auto'; const full = s.scrollHeight; s.style.height = `${Math.min(to, full)}px`; if (tab === 'help' && view === 'near' && to < room * .7) showNear();
   };
   s.addEventListener('touchend', end); s.addEventListener('touchcancel', end);
@@ -537,7 +539,7 @@ document.addEventListener('change', e => {
   if ('low' in d || 'light' in d) { if ('low' in d) mine.low = e.target.checked; else mine.light = e.target.checked; saveMine(); lowPower(); open('layers'); const v = map && [map.getCenter(), map.getZoom()]; showCity(city).then(() => { if (v && map) map.jumpTo({ center: v[0], zoom: v[1] }); if (watch !== null) startGps(); }); }
 });
 let pull = null; const sheetEl = $('#sheet'), shut = () => document.querySelector('#sheet:not([hidden]) header [data-do]')?.click(); // swipe down or Escape closes a sheet
-sheetEl.addEventListener('touchstart', e => { pull = sheetEl.scrollTop <= 0 && sheetEl.querySelector('header') && !e.target.closest('input,textarea,select') ? { y: e.touches[0].clientY, x: e.touches[0].clientX, d: 0 } : null; }, { passive: true });
+sheetEl.addEventListener('touchstart', e => { pull = !onTop(e) && sheetEl.scrollTop <= 0 && sheetEl.querySelector('header') && !e.target.closest('input,textarea,select') ? { y: e.touches[0].clientY, x: e.touches[0].clientX, d: 0 } : null; }, { passive: true });
 sheetEl.addEventListener('touchmove', e => { if (!pull) return; const d = e.touches[0].clientY - pull.y; if (Math.abs(e.touches[0].clientX - pull.x) > Math.abs(d) || d < 0) { pull.d = 0; sheetEl.style.transform = ''; return; } pull.d = d; sheetEl.style.transform = `translateY(${d}px)`; }, { passive: true });
 sheetEl.addEventListener('touchend', () => { if (!pull) return; const gone = pull.d > 90; pull = null; sheetEl.style.transform = ''; if (gone) shut(); });
 sheetEl.addEventListener('touchcancel', () => { pull = null; sheetEl.style.transform = ''; });
