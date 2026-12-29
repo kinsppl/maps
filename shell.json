@@ -1,25 +1,25 @@
 {
- "version": "f0943629ab",
+ "version": "b98d60f031",
  "files": [
   {
    "path": "index.html",
-   "sha256": "029a06fc5493205170282bfc2dbb943cf1095823d398ba4835f46829bc64ae79"
+   "sha256": "92a06b864e670c2a6440b45a2316c95c375e2aa732e2f354e167c6b161dfe3f7"
   },
   {
    "path": "styles.css",
-   "sha256": "8c10a59980f8f22118e294c744cdae980208b13a2491419ff318a12db0734014"
+   "sha256": "b9accd2c950fdc138e534f28e1541febb7dc91432ac077820f529932d03e3687"
   },
   {
    "path": "app.js",
-   "sha256": "90cc7510daaca8f289eabeecd6f923c511a1926e1b7cf95505c885768263cabe"
+   "sha256": "e20b7dca5881e1602da0e32eec3c2a6efa303e62920dab6daf593100aa9a49e5"
   },
   {
    "path": "store.js",
-   "sha256": "d917d8eb17a2b798237e8ad211e34ca30e47202e1104f8620eb7e00a136536d9"
+   "sha256": "630118a8909c37a292e22684e0394dea20735d67f6317f204232aa2d54940065"
   },
   {
    "path": "engine.js",
-   "sha256": "18f7410c3beffda776fd3cdceaba22e35f125c885e245d0d7f07a615269622df"
+   "sha256": "5bb9ff3f2d8744659230ab044bbf59d0bded598ba1748b517a17a86b8c0be27c"
   },
   {
    "path": "trail.js",
@@ -47,7 +47,7 @@
   },
   {
    "path": "cape/index.html",
-   "sha256": "736fe9f1d1a9f1392547ddd34c787091b0d21759d77a45f1dc69536a9184f7ac"
+   "sha256": "91714fd7f79f090cffc5a725f3c0a4a884436f158e070d0742439524af06b1ac"
   },
   {
    "path": "kins/buttons.css",
@@ -104,10 +104,6 @@
   {
    "path": "icons/bluejesus.png",
    "sha256": "d76e0be092a363bd530e6f142ba978ed53b4e90ef0b755d70234687c321396e4"
-  },
-  {
-   "path": "icons/cape-sketch.webp",
-   "sha256": "0565f5bed8b7c169f00519500f1c1199d617c8f4084fd049b46619b8b92ae8e5"
   },
   {
    "path": "icons/cape.webp",
