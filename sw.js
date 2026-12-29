@@ -1,5 +1,5 @@
 // Keeps the app itself on the phone. City maps are saved separately by store.js.
-const VERSION = 'b733a8c795';
+const VERSION = 'f7da1e5c49';
 const PRE = self.registration.scope.includes('/test/') ? 'trailtest-' : 'app-', CACHE = PRE + VERSION;
 self.addEventListener('install', e => e.waitUntil((async () => {
   const c = await caches.open(CACHE);

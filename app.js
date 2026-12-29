@@ -1,5 +1,6 @@
 import * as S from './store.js';
 import { ring } from './ring.js';
+import { V, LEGAL, read } from './legal.js';
 import * as T from './trail.js';
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -302,6 +303,7 @@ const sorted = () => [...mine.places].sort((a, b) => order.indexOf(a.type) - ord
 const sure = o => open('sure', o);
 const VIEWS = {
   cape: () => sheetHead('Revival Cape', 'A wearable shelter you can walk in') + `<figure class="sketch"><img src="icons/cape-sketch.webp" alt="A navy hooded cape, worn while walking and closed around the feet when lying down. Concept sketch." width="780" height="520"><figcaption>Concept sketch</figcaption></figure><p class="body">Wear it loose as a hooded cape. When you lie down, tuck in your feet and wrap up inside it.</p>${navigator.onLine ? `<a class="main btn ring wide tap" href="https://kinsppl.github.io/bluejesus/?from=map#join" target="_blank" rel="noopener"><span class="t">Become a guardian</span></a>` : `<button class="main btn ring wide tap" disabled><span class="t">Become a guardian</span></button><p class="soft" style="text-align:center;margin:8px 0 0">This opens our website, so it needs internet.</p>`}`,
+  legal() { return sheetHead(LEGAL[view].name) + read(view); },
   sure() { const o = view; return sheetHead(o.title, o.sub) + `<div class="two"><button class="second btn secondary tap" data-do="sureno"><span class="t">${o.calm ? 'Not yet' : 'Keep it'}</span></button><button class="btn ${o.calm ? 'primary' : 'negative'} tap" data-do="sureyes"><span class="t">${esc(o.yes || 'Delete')}</span></button></div>`; },
   trail: () => T.sheet(), pins: () => T.tip(),
   go() {
@@ -370,7 +372,7 @@ const VIEWS = {
     }).join('');
     return sheetHead(all ? 'Offline Ready' : 'Get ready for offline', all ? 'Everything is saved and checked' : 'Use Wi-Fi and keep the app open') +
       `<div class="panel"><div class="who"><span><b>The app</b><small class="${appOk.ok ? 'ok' : ''}">${appOk.ok ? 'Offline Ready' : { saving: 'Saving…', missing: 'Some files are missing. Open the app once with internet.', unsupported: 'This browser cannot save the app.' }[appOk.why]}</small></span>${appOk.ok ? `<i class="okay tag good">${icon('tick')}</i>` : ''}</div></div>` + packs +
-      `<button class="second btn secondary wide tap" data-do="import"><span class="t">Load a map or backup from Files</span></button><p class="soft" id="room"></p><p class="soft">${kept ? 'Your phone agreed to keep these files.' : 'Your phone may delete saved files if it runs very low on space.'} Open the app now and then to check it still says Offline Ready.</p>`;
+      `<button class="second btn secondary wide tap" data-do="import"><span class="t">Load a map or backup from Files</span></button><p class="soft" id="room"></p><p class="soft">${kept ? 'Your phone agreed to keep these files.' : 'Your phone may delete saved files if it runs very low on space.'} Open the app now and then to check it still says Offline Ready.</p><p class="soft links"><button class="link" data-legal="terms">${LEGAL.terms.name}</button><button class="link" data-legal="privacy">${LEGAL.privacy.name}</button></p>`;
   }
 };
 const hits = () => found.map((f, i) => row({ attr: `data-found="${i}"`, color: '#000d33', icon: 'pin', title: f.name, sub: f.sub, end: me ? far(metres(me.at, f.at)) : '' })).join('') || (q.trim().length > 1 ? '<p class="body">Nothing found on this map. Check the spelling, or switch city.</p>' : '<p class="soft">Try 5100 Yonge St, or a hospital name. House numbers are matched to the nearest street, so a few may be wrong.</p>');
@@ -456,6 +458,7 @@ const DO = {
   export: exportMine, import() { $('#file').click(); },
   async download(e) { const c = e.dataset.c; const had = S.packs[c].active; await S.download(c, refresh); kept = await S.keepStorage(); if (S.packs[c].state === 'ready') { delete updates[c]; if (c === city || !S.packs[city].active) { const t = tab; await showCity(c); if (t) open(t); } } refresh(); },
   recheck(e) { S.recheck(e.dataset.c, refresh); },
+  agree() { mine.agreed = { v: V, at: new Date().toISOString() }; saveMine(); $('#intro').hidden = true; $('#intro section').innerHTML = ''; },
   browser() { mine.browser = true; saveMine(); $('#install').hidden = true; }
 };
 // The Revival Cape: saved with the app, so it is on the map online and offline. Gone on a walk or a route, and in low power.
@@ -467,7 +470,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#citie
 document.addEventListener('pointerdown', e => { if (!e.target.closest('#brand')) cities(false); }, true);
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
-  if (b.id === 'logo') return cities($('#cities').hidden); if (b.dataset.city) cities(false);
+  if ('legal' in b.dataset) return $('#intro').hidden ? open('legal', b.dataset.legal) : intro(b.dataset.legal); if (b.id === 'logo') return cities($('#cities').hidden); if (b.dataset.city) cities(false);
   if (b.dataset.do) return DO[b.dataset.do](b);
   if (b.dataset.city) { if (placing) endPlacing(); close(); target = null; if (b.dataset.city !== city) showCity(b.dataset.city); return; }
   if (b.dataset.tab) { if (placing) endPlacing(); if (b.dataset.tab === 'go' && watch === null) startGps(); return tab === b.dataset.tab ? close() : open(b.dataset.tab); }
@@ -505,6 +508,17 @@ const lowPower = () => { document.body.classList.toggle('low', !plainMap()); doc
 $('#file').onchange = e => { if (e.target.files[0]) importMine(e.target.files[0]); e.target.value = ''; };
 addEventListener('online', () => Object.values(S.packs).forEach(p => { if (p.error === 'network' && ['paused', 'broken'].includes(p.state)) DO.download({ dataset: { c: p.city } }); }));
 
+/* ---------- first visit: private, and the yes to the Terms and Privacy Policy ---------- */
+// Same sheet as Kinsmusic: navy, the moving picture, one headline, the ring button, the linked line under it.
+// The picture is a moving WebP, not a video: iPhones stop videos from starting by themselves in Low Power Mode.
+const agreed = () => mine.agreed && mine.agreed.v === V;
+function intro(page) {
+  const s = $('#intro section'), link = k => `<button class="link" data-legal="${k}">${LEGAL[k].name}</button>`; $('#intro').hidden = false;
+  s.innerHTML = page ? `<header class="head"><h2>${LEGAL[page].name}</h2><button class="btn secondary round tap" data-legal="" aria-label="Back"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button></header>${read(page)}`
+    : `<div class="hi"><picture><source srcset="icons/bluejesus-mark.webp" media="(prefers-reduced-motion: reduce)"><img src="icons/bluejesus-intro.webp" alt="Bluejesus" width="198" height="165"></picture><h2>Your data stays on your phone</h2><p>Your places, contacts, photos and walks are saved only here. No account.</p><button class="btn ring wide tap" data-do="agree"><span class="t">Agree and continue</span></button><small>By selecting Agree and continue, you agree to our<br>${link('terms')} and ${link('privacy')}.</small></div>`;
+  s.scrollTop = 0; s.focus({ preventScroll: true }); ring();
+}
+
 /* ---------- first visit: put it on the home screen ---------- */
 function installGuide() {
   const step = (n, t, art) => `<li><div class="art">${art}</div><p><b>${n}</b>${t}</p></li>`;
@@ -522,7 +536,7 @@ function installGuide() {
   lowPower();
   for (const c of Object.keys(CITY)) try { await S.loadPack(c); } catch { S.packs[c] = { city: c, state: 'none', done: 0 }; }
   const alone = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
-  if (!alone && !mine.browser) installGuide();
+  if (!agreed()) intro(); if (!alone && !mine.browser) installGuide();
   await T.init({ low: () => mine.low, middle: () => map ? map.getCenter().toArray() : CITY[city].centre.slice(), tilt: () => me && inside('dallas', me.at) ? 2 : me && inside('toronto', me.at) || !me && city === 'toronto' ? -10 : 0, est(at, acc) { me = { at, acc, t: Date.now(), est: true }; drawMe(); if (map && !document.body.classList.contains('open') && !map.isMoving()) { const q = map.project(at), r = map.getContainer(); if (q.x < 60 || q.y < 220 || q.x > r.clientWidth - 70 || q.y > r.clientHeight - 190) move({ center: at }); if (map.getZoom() < 16.5 && T.counting()) move({ center: at, zoom: 18 }); } onTrip(); drawGuide(); T.gps(); }, sure, guide, guiding: () => !!(target && target.trail), unguide() { target = null; trip = null; drawGuide(); }, streets: at => has('roads.bin') && inside(city, at), walk: (from, to) => has('roads.bin') && inside(city, from) && inside(city, to) ? ask('route', { from, to, mode: 'walk' }) : Promise.resolve(null), map: () => map, me: () => me, metres, bearing, compass, far, esc, icon, toast, close, open, refresh, turned, startCompass, head: sheetHead, tab: () => tab, gpsError: () => gpsError, gpsOn: f => { if (f) { target = null; trip = null; drawGuide(); } if (watch === null || gpsError) startGps(); }, fit: fitTo });
   await showCity(CITY[mine.city] ? mine.city : 'toronto');
   if (mine.gps) startGps();

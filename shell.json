@@ -1,17 +1,17 @@
 {
- "version": "b733a8c795",
+ "version": "f7da1e5c49",
  "files": [
   {
    "path": "index.html",
-   "sha256": "5f8e9d2906a4b9f97b36df5f4a5be12374b456bc5c1ef066daadbcf3611cef50"
+   "sha256": "3afd14e1aa8b86d0c9cb1365e30fb33f41312ee5578f1b74b57d6c72db63965a"
   },
   {
    "path": "styles.css",
-   "sha256": "94408538b5e467553dda66ebdc2c5f9701a7731572e075d5d255b10d40cf5a75"
+   "sha256": "528d1eb33288ea50816acb8aecccbda096f5741378c90fe42ffe1cbee67318be"
   },
   {
    "path": "app.js",
-   "sha256": "4b4e8b8b3aa3ae43b15cf79b637665e1cc4da021ab99cc1af29ac9feddfab193"
+   "sha256": "f1645a2a4d9069025c4dbc1685f53e5a2dd781c2fadeb47016a55708b2581a6e"
   },
   {
    "path": "store.js",
@@ -32,6 +32,10 @@
   {
    "path": "ring.js",
    "sha256": "307c1ac50d3c544ad48a0ef61604c4dd2f57b204398a2b390e352fa8575a5a09"
+  },
+  {
+   "path": "legal.js",
+   "sha256": "df8b24152d277eec7ee864f9bbeda359d775a675b5ad453ba6e17a3884b3537e"
   },
   {
    "path": "manifest.webmanifest",
@@ -80,6 +84,14 @@
   {
    "path": "icons/bluejesus-dark.png",
    "sha256": "1d9a87179d20fcd2ba95a00b835e2ca3cd9b053111bfb871ddb17a744fc5fad8"
+  },
+  {
+   "path": "icons/bluejesus-intro.webp",
+   "sha256": "df5966fefa9a9129711de5f4e8a433a9391be76eaae2970e9ea68ac2c0d743a0"
+  },
+  {
+   "path": "icons/bluejesus-mark.webp",
+   "sha256": "3aedff9fa8d0daae456d09f3c69eb511364069ecf77a3d9aad1aa3df9cb5406c"
   },
   {
    "path": "icons/bluejesus.png",
