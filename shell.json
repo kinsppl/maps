@@ -1,5 +1,5 @@
 {
- "version": "f7da1e5c49",
+ "version": "695d8fad69",
  "files": [
   {
    "path": "index.html",
@@ -35,7 +35,7 @@
   },
   {
    "path": "legal.js",
-   "sha256": "df8b24152d277eec7ee864f9bbeda359d775a675b5ad453ba6e17a3884b3537e"
+   "sha256": "d701f47a9319b08fbbba7301670cf243794d1616ca7e23d9dcd6ba195387b129"
   },
   {
    "path": "manifest.webmanifest",

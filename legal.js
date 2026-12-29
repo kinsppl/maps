@@ -1,7 +1,7 @@
 // The Terms and the Privacy Policy, saved with the app so they can be read with no internet.
 // Change V to the new date when a change needs a new yes.
 export const V = '2026-12-28';
-const DATE = 'December 28, 2026', WHO = 'Jaywhynot Inc.', SITE = 'https://kinsppl.github.io/bluejesus/', REACH = `<a href="${SITE}" target="_blank" rel="noopener">our website</a>`;
+const DATE = 'December 28, 2026', WHO = 'Jaywhynot Inc.', MAIL = 'jaywhyk@gmail.com', REACH = `<a href="mailto:${MAIL}">${MAIL}</a>`;
 export const LEGAL = {
   privacy: { name: 'Privacy Policy', parts: [
     ['In short', ['What you save in this map stays on your phone. We do not receive it, and we never sell it.', 'There is no account.']],
