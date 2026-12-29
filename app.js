@@ -20,6 +20,8 @@ const P = {
   food: '<path d="M3 5h2l2.500 10h10L20 8H6"/><circle cx="9" cy="19" r="1.300"/><circle cx="16" cy="19" r="1.300"/>',
   water: '<path d="M12 4s6 6.500 6 10.500a6 6 0 0 1-12 0C6 10.500 12 4 12 4Z"/>',
   phone: '<path d="M6 4h3l1.500 4-2 1.500a11 11 0 0 0 6 6l1.500-2 4 1.500v3a2 2 0 0 1-2 2A15 15 0 0 1 4 6a2 2 0 0 1 2-2Z"/>',
+  reset: '<path d="M4 4v5.500h5.500"/><path d="M4.600 9.500A8.200 8.200 0 1 1 3.800 13.500"/>',
+  saved: '<path d="M6 10.500l4.200 4.200L18.500 6.400"/><path d="M5 19.500h14" stroke="currentColor" class="base"/>',
   save: '<path d="M12 4v11m0 0 4-4m-4 4-4-4M5 19h14"/>',
   near: '<path d="M20 4 4 11l7 2 2 7z"/>',
   guide: '<path d="M3 7.5V5a2 2 0 0 1 2-2h2.500M16.500 3H19a2 2 0 0 1 2 2v2.500M21 16.500V19a2 2 0 0 1-2 2h-2.500M7.500 21H5a2 2 0 0 1-2-2v-2.500M12 17V7.500M8 11.300l4-4 4 4"/>',
@@ -90,7 +92,7 @@ const far = m => { if (CITY[city].miles) { const f = m * 3.28084; return f < 100
 const mb = b => `${Math.round(b / 1e6)} MB`;
 const day = v => new Date(`${v.slice(0, 4)}-${v.slice(4, 6)}-${v.slice(6, 8)}T12:00:00`).toLocaleDateString('en-CA', { year: 'numeric', month: 'short', day: 'numeric' });
 const inside = (c, p) => { const b = CITY[c].bounds; return p[0] > b[0] && p[0] < b[2] && p[1] > b[1] && p[1] < b[3]; };
-let toastT; const toast = (t, ms = 4500) => { const e = $('#toast'); e.textContent = t; e.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => e.hidden = true, ms); };
+let toastT; const toast = (t, ms = 4500, undo = '') => { const e = $('#toast'); e.textContent = t; e.classList.toggle('act', !!undo); if (undo) e.insertAdjacentHTML('beforeend', `<button class="tap" data-t="${undo}">Undo</button>`); e.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => e.hidden = true, ms); };
 
 /* ---------- map ---------- */
 const protocol = new pmtiles.Protocol(); maplibregl.addProtocol('pmtiles', protocol.tile);
@@ -435,7 +437,8 @@ async function room() { const r = await S.space(), e = $('#room'); if (e && r) e
 function tabs() { const on = { place: 'places', form: 'places', spot: 'help', contactForm: 'contacts', topics: 'help', topic: 'help', sure: view && view.on }[tab] || tab; $('#tabs').innerHTML = `<div class="tabs">${TABS.map(([k, i, l]) => `<button data-tab="${k}" aria-pressed="${on === k}">${icon(i)}<span>${l}</span></button>`).join('')}</div>`; }
 function pill() {
   const s = S.packs[city].state, e = $('#pill'), ok = s === 'ready' && appOk.ok;
-  e.className = 'gl1 tap' + (ok ? ' ok' : ''); e.innerHTML = ok ? `${icon('tick')}<span class="t">Offline Ready</span>` : '<span class="t">' + { none: 'Not downloaded', loading: 'Downloading', checking: 'Checking', paused: 'Not finished', broken: 'Needs repair', ready: 'Saving app' }[s] + '</span>';
+  e.className = 'gl1 tap' + (ok ? ' ok' : ''); if (ok) e.setAttribute('aria-label', 'Offline Ready'); else e.removeAttribute('aria-label');
+  e.innerHTML = ok ? icon('saved') : (['none', 'paused', 'broken'].includes(s) ? icon('save') : '') + '<span class="t">' + { none: 'Not downloaded', loading: 'Downloading', checking: 'Checking', paused: 'Not finished', broken: 'Needs repair', ready: 'Saving app' }[s] + '</span>';
 }
 
 /* ---------- adding a place ---------- */
@@ -587,7 +590,7 @@ function installGuide() {
 
 /* ---------- start ---------- */
 (async () => {
-  $('#locate').innerHTML = icon('near'); $('#find').innerHTML = icon('find'); $('#lay').innerHTML = icon('layers'); $('#north').innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 3l4.500 9h-9z" fill="#c0262d" stroke="none"/><path d="M12 21l4.500-9h-9z" fill="#98a2b3" stroke="none"/></svg>'; tabs();
+  $('#locate').innerHTML = icon('near'); $('#find').innerHTML = icon('find'); $('#lay').innerHTML = icon('layers'); $('#clear').innerHTML = icon('reset'); $('#north').innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 3l4.500 9h-9z" fill="#c0262d" stroke="none"/><path d="M12 21l4.500-9h-9z" fill="#98a2b3" stroke="none"/></svg>'; tabs();
   try { mine = { ...mine, ...(await S.get('mine', 'data') || {}) }; } catch { toast('This browser blocks saved data. Turn off Private Browsing.'); }
   lowPower();
   for (const c of Object.keys(CITY)) try { await S.loadPack(c); } catch { S.packs[c] = { city: c, state: 'none', done: 0 }; }

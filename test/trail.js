@@ -168,7 +168,7 @@ function paint() {
 // One white button at a time: it is always the next thing to do.
 export function cta() {
   const dock = $('#tdock'), b = $('#arcam'); if (!dock || !b) return; const goal = X.goal(), back = S && S.state === 'back', on = S && S.state === 'out', next = !!goal || !!back;
-  dock.hidden = !!goal && goal.by === 'drive'; b.hidden = !!busy; $('#tdrop').hidden = !!back; $('#tchip').hidden = !S || !!busy || next;
+  dock.hidden = !!goal && goal.by === 'drive'; b.hidden = !!busy; $('#clear').hidden = !S || !!busy || next; $('#tdrop').hidden = !!back; $('#tchip').hidden = !S || !!busy || next;
   const home = next || !on || !!busy || !S.pins.length && D < 30 && away() < 30; $('#tback').hidden = home; dock.classList.toggle('duo', !home);
   const room = (Math.min(320, innerWidth - 96) - 158) / 8.5, name = goal && !goal.trail ? goal.name : '', say = back || goal && goal.trail ? 'Guide me to my start' : !goal ? 'Guide me' : name.length <= room ? `Guide me to ${name}` : 'Guide me there';
   const html = X.icon('guide') + `<span class="t">${X.esc(say)}</span>`; if (b.dataset.say !== say) { b.dataset.say = say; b.innerHTML = html; }
@@ -266,6 +266,24 @@ export function sheet() {
 }
 async function wipe() { W.on = false; W.todo = []; W.ref = null;  if (S) for (const { photo: p } of S.pins) if (p) { await run('photos', 'readwrite', o => o.delete(p)).catch(() => {}); delete urls[p]; } S = null; prog = near = null; cum = []; D = 0; await save(); draw(); blank(); }
 
+// One tap takes the trail off the map. Its photos are kept until the Undo is gone.
+let gone = null, goneT;
+async function forget() {
+  clearTimeout(goneT); gone = null; const g = await run('trail', 'readonly', o => o.get('gone')).catch(() => null); if (!g) return;
+  for (const { photo: p } of g.pins || []) if (p) { await run('photos', 'readwrite', o => o.delete(p)).catch(() => {}); delete urls[p]; }
+  await run('trail', 'readwrite', o => o.delete('gone')).catch(() => {});
+}
+async function clear() {
+  if (!S || busy || clear.on) return; clear.on = true;
+  try {
+    await forget(); const old = S, on = W.on; await run('trail', 'readwrite', o => o.put(old, 'gone')).catch(() => {});
+    S = null; W.on = false; W.todo = []; W.ref = null; prog = near = null; cum = []; D = 0; await save(); draw(); blank(); paint(); gone = { S: old, on }; X.toast('Trail deleted', 8000, 'unclear'); goneT = setTimeout(forget, 8500);
+  } finally { clear.on = false; }
+}
+async function unclear() {
+  if (!gone || S) return; clearTimeout(goneT); S = gone.S; W.on = gone.on; W.fresh = gone.on; gone = null; await run('trail', 'readwrite', o => o.delete('gone')).catch(() => {}); measure(); draw.key = ''; await save(); draw(); blank(); paint(); X.toast('Your trail is back');
+}
+
 // A trail from hours ago is over: keep it to look at, but stop following it
 function stale() { const l = S && S.pts[S.pts.length - 1]; if (!active() || !l || Date.now() - Math.max(l[2], W.fix ? W.fix.t : 0) < 3 * 3600000) return; if (S.rel) { S.rel = false; blank.on = true; blank(); } S.state = 'kept'; W.on = false; near = null; save(); paint(); X.toast('Your earlier trail is finished. Drop a pin to start a new one.'); }
 export const again = () => { if (W.on) W.fresh = true; };
@@ -281,7 +299,7 @@ function choices() {
 }
 
 const DO = {
-  drop, open() { X.open('trail'); }, camera() { openCamera('back'); }, addphoto() { S.shot = S.pins[S.pins.length - 1].id; S.want = ((heard() ?? cam ?? 0) + 180) % 360; openCamera('around'); },
+  clear, unclear, drop, open() { X.open('trail'); }, camera() { openCamera('back'); }, addphoto() { S.shot = S.pins[S.pins.length - 1].id; S.want = ((heard() ?? cam ?? 0) + 180) % 360; openCamera('around'); },
   async back() {
     if (!S || !S.pts.length || busy) return; X.startCompass(); X.gpsOn(true); X.close(); const m = X.me(), e = S.pts[S.pts.length - 1]; if (W.on) return DO.same(); if (m && S.state === 'out' && m.acc <= 60 && X.metres(m.at, e) > 30) { S.pts.push([m.at[0], m.at[1], m.t, X.metres(m.at, e) > 60 ? 1 : 0]); measure(); save(); draw(); fill(); } let ok = inCity(S.pts[0]);
     if (ok && m) { busy = 'Finding the way…'; paint(); let r = null; try { r = await X.walk(m.at, start()); } catch {} busy = null; ok = !!r && !r.fail && r.gap < 60 && X.metres(m.at, r.coords[0]) < 80; }
@@ -316,5 +334,5 @@ export async function init(ctx) {
   setInterval(() => { if (active() && !W.on && !busy && W.fix && Steps.seen && Date.now() - W.fix.t > (X.low() ? 45000 : 15000) && W.n >= 10) enter(W.fix.at); }, 1000);
   setInterval(() => { if (!view) return; if (Date.now() - idle > 180000) { closeCamera(); return X.toast('Camera off to save battery'); }
     if (video.videoWidth) { const c = scene.c ||= Object.assign(document.createElement('canvas'), { width: 16, height: 16 }), g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(video, 0, 0, 16, 16); const d = g.getImageData(0, 0, 16, 16).data; let s = 0; for (let i = 0; i < d.length; i += 4) s += d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11; dark = s / 256 < 28; aim(); } }, 1500);
-  try { S = await run('trail', 'readonly', o => o.get('now')) || null; } catch { S = null; } setTimeout(stale); tipSeen = await run('trail', 'readonly', o => o.get('tip')).catch(() => 0) === 2; Object.assign(W, await run('trail', 'readonly', o => o.get('walk')).catch(() => null) || {}); if (S) { measure(); if (S.state === 'back') prog = null; resume = S.state === 'back' && S.by === 'streets'; if (!S.pins) { S.pins = (S.photos || []).map(p => ({ id: p.id, at: p.at, s: p.s, t: p.t, acc: 10, photo: p.id })); delete S.photos; } if (S.state !== 'kept') X.gpsOn(); setTimeout(fill, 3000); } draw(); paint();
+  await forget(); try { S = await run('trail', 'readonly', o => o.get('now')) || null; } catch { S = null; } setTimeout(stale); tipSeen = await run('trail', 'readonly', o => o.get('tip')).catch(() => 0) === 2; Object.assign(W, await run('trail', 'readonly', o => o.get('walk')).catch(() => null) || {}); if (S) { measure(); if (S.state === 'back') prog = null; resume = S.state === 'back' && S.by === 'streets'; if (!S.pins) { S.pins = (S.photos || []).map(p => ({ id: p.id, at: p.at, s: p.s, t: p.t, acc: 10, photo: p.id })); delete S.photos; } if (S.state !== 'kept') X.gpsOn(); setTimeout(fill, 3000); } draw(); paint();
 }

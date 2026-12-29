@@ -145,3 +145,9 @@ body:has(#guide:not([hidden])):has(#tdock:not([hidden])):not(.open):not(.placing
 /* the Revival Cape website, inside the sheet */
 #sheet.site{z-index:6;bottom:0;height:calc(100% - var(--t) - 52px);max-height:none;padding:0;overflow:hidden;box-shadow:0 0 0 100vmax rgb(0 0 0/.45)}#sheet.site:not([hidden]){display:flex;flex-direction:column}#sheet.site header{flex:none;align-items:center;margin:0;padding:16px 12px 10px 20px;touch-action:none}#sheet.site h2{font-size:17px;line-height:24px}#capesite{flex:1;min-height:0;width:100%;border:0;background:#f2f2f7}
 @media (orientation:landscape) and (max-height:560px){#sheet.site{height:auto;padding-left:var(--l)}}
+/* saved on the phone: one icon. Words come back when something needs you */
+#pill.ok{width:44px;padding:0;justify-content:center}#pill.ok svg{width:23px;height:23px;stroke-width:2.300}#pill svg .base{color:var(--navy)}#pill:not(.ok) svg{color:inherit;stroke-width:2.200;width:18px;height:18px}
+/* a message you can take back */
+#toast.act{display:flex;align-items:center;gap:14px;padding:6px 6px 6px 20px}#toast.act[hidden]{display:none}#toast button{height:44px;padding:0 18px;border:0;border-radius:22px;background:rgb(127 134 152/.22);color:inherit;font:600 15px/1 var(--font)}
+@media (orientation:landscape) and (max-height:560px){#tools #clear{position:absolute;right:50px;top:50px}}
+#pill:has(svg) .t::before{display:none}
