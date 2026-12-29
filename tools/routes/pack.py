@@ -2,7 +2,7 @@
 Usage: python3 tools/routes/pack.py <work folder> <version>"""
 import json,sys,os,hashlib,shutil
 W,V=sys.argv[1],sys.argv[2]; R=os.path.join(os.path.dirname(os.path.abspath(__file__)),"..","..","maps")
-for c in("toronto","dallas"):
+for c in (sys.argv[3].split(",") if len(sys.argv)>3 else ("toronto","dallas")):
     j=json.load(open(f"{W}/{c}.json")); p=json.load(open(f"{W}/{c}.pois.json")); kinds=sorted({q[1] for q in p}); ki={k:i for i,k in enumerate(kinds)}
     seen=set(); pl=[]
     for k,d,n,x,y,pop in j["places"]:
@@ -13,5 +13,6 @@ for c in("toronto","dallas"):
     shutil.copy(f"{W}/{c}.roads.bin",f"{d}/roads.bin"); shutil.copy(f"{W}/{c}.addr.bin",f"{d}/addr.bin")
     m=json.load(open(f"{d}/manifest.json")); m["files"]=[f for f in m["files"] if f["name"] not in("roads.bin","addr.bin","search.json","flood.json")]
     for n in("roads.bin","addr.bin","search.json","flood.json"):
+        if not os.path.exists(f"{d}/{n}"): continue   # some cities have no flood map yet
         b=open(f"{d}/{n}","rb").read(); m["files"].append({"name":n,"size":len(b),"sha256":hashlib.sha256(b).hexdigest()})
     m["version"]=V; m["total"]=sum(f["size"] for f in m["files"]); json.dump(m,open(f"{d}/manifest.json","w")); print(c,round(m["total"]/1e6,1),"MB")

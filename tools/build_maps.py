@@ -1,5 +1,5 @@
-"""Cuts the Toronto and Dallas maps out of a Protomaps daily build.
-Usage: python3 tools/build_maps.py 20261228
+"""Cuts the city maps out of a Protomaps daily build.
+Usage: python3 tools/build_maps.py 20261228 [vancouver,chicago]
 Needs: pip install pmtiles mapbox-vector-tile
 Writes maps/<city>/NNN.bin (4 MB pieces), help.json and manifest.json."""
 import sys,os,math,gzip,json,hashlib,time,shutil,urllib.request
@@ -9,7 +9,10 @@ from pmtiles.writer import Writer
 import mapbox_vector_tile as M
 DAY=sys.argv[1]; U=f"https://build.protomaps.com/{DAY}.pmtiles"; PIECE=4*1024*1024
 CITY={"toronto":("Toronto",(-79.80,43.40,-78.90,44.10),(-79.383,43.653)),
-      "dallas":("Dallas",(-97.55,32.50,-96.38,33.25),(-96.797,32.777))}
+      "dallas":("Dallas",(-97.55,32.50,-96.38,33.25),(-96.797,32.777)),
+      "chicago":("Chicago",(-88.15,41.55,-87.45,42.20),(-87.629,41.878)),"newyork":("New York",(-74.30,40.48,-73.65,41.00),(-73.985,40.750)),
+      "losangeles":("Los Angeles",(-118.70,33.65,-117.75,34.35),(-118.250,34.050)),"vancouver":("Vancouver",(-123.30,49.00,-122.40,49.42),(-123.117,49.281))}
+if len(sys.argv)>2: CITY={k:CITY[k] for k in sys.argv[2].split(",")}
 KIND={"hospital":"hospital","pharmacy":"pharmacy","supermarket":"food","grocery":"food","drinking_water":"water"}
 def get(o,l):
     err=None
