@@ -7,12 +7,12 @@ const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 // lean: how many degrees the compass points away from true north there (east is plus), rounded
 const CITY = {
-  toronto: { name: 'Toronto', centre: [-79.383, 43.653], bounds: [-79.80, 43.40, -78.90, 44.10], miles: false, mb: 62, lean: -10 },
-  dallas: { name: 'Dallas', centre: [-96.797, 32.777], bounds: [-97.55, 32.50, -96.38, 33.25], miles: true, mb: 89, lean: 2 },
-  chicago: { name: 'Chicago', centre: [-87.629, 41.878], bounds: [-88.15, 41.55, -87.45, 42.20], miles: true, mb: 65, lean: -4 },
-  losangeles: { name: 'Los Angeles', centre: [-118.250, 34.050], bounds: [-118.70, 33.65, -117.75, 34.35], miles: true, mb: 74, lean: 11 },
-  newyork: { name: 'New York', centre: [-73.985, 40.750], bounds: [-74.30, 40.48, -73.65, 41.00], miles: true, mb: 73, lean: -13 },
-  vancouver: { name: 'Vancouver', centre: [-123.117, 49.281], bounds: [-123.30, 49.00, -122.40, 49.42], miles: false, mb: 43, lean: 15 }
+  toronto: { name: "Toronto", centre: [-79.383, 43.653], bounds: [-79.8, 43.4, -78.9, 44.1], miles: false, mb: 62, lean: -10 },
+  dallas: { name: "Dallas", centre: [-96.797, 32.777], bounds: [-97.55, 32.5, -96.38, 33.25], miles: true, mb: 89, lean: 2 },
+  chicago: { name: "Chicago", centre: [-87.629, 41.878], bounds: [-88.15, 41.55, -87.45, 42.2], miles: true, mb: 65, lean: -4 },
+  losangeles: { name: "Los Angeles", centre: [-118.25, 34.05], bounds: [-118.7, 33.65, -117.75, 34.35], miles: true, mb: 74, lean: 11 },
+  newyork: { name: "New York", centre: [-73.985, 40.75], bounds: [-74.3, 40.48, -73.65, 41.0], miles: true, mb: 73, lean: -13 },
+  vancouver: { name: "Vancouver", centre: [-123.117, 49.281], bounds: [-123.3, 49.0, -122.4, 49.42], miles: false, mb: 43, lean: 15 }
 };
 const P = {
   home: '<path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>',

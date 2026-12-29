@@ -1,8 +1,10 @@
 """Adds roads, addresses and place names to maps/<city>, after ext.py, poi.py, g and enc have run.
-Usage: python3 tools/routes/pack.py <work folder> <version>"""
+Usage: python3 tools/routes/pack.py <work folder> <version> [vancouver,chicago]"""
 import json,sys,os,hashlib,shutil
 W,V=sys.argv[1],sys.argv[2]; R=os.path.join(os.path.dirname(os.path.abspath(__file__)),"..","..","maps")
-for c in (sys.argv[3].split(",") if len(sys.argv)>3 else ("toronto","dallas")):
+sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),".."))
+from cities import table
+for c in table(sys.argv[3] if len(sys.argv)>3 else None):
     j=json.load(open(f"{W}/{c}.json")); p=json.load(open(f"{W}/{c}.pois.json")); kinds=sorted({q[1] for q in p}); ki={k:i for i,k in enumerate(kinds)}
     seen=set(); pl=[]
     for k,d,n,x,y,pop in j["places"]:
