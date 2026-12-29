@@ -9,7 +9,7 @@ Toronto and Dallas on your phone, with no internet needed after the first downlo
 ## Changing it
 
 - After any change to the app files, run `python3 tools/stamp.py`. It lists the files the phone must save.
-- To make newer maps, run `python3 tools/build_maps.py YYYYMMDD`.
+- To make newer maps, run `python3 tools/build_maps.py YYYYMMDD`, then the routes and flood steps below, then `python3 tools/slim_maps.py YYYYMMDD.1` to make them smaller.
 
 ## Routes and search
 
