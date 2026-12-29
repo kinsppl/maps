@@ -40,7 +40,7 @@ def main():
     for c in d["cities"]:
         if c["slug"]==s: raise SystemExit(f"{name} is already on the map")
         if overlaps(b,c["bounds"]): raise SystemExit(f"{name} overlaps {c['name']}, which is already on the map")
-    if C.site_mb()+90>LIMIT_MB: raise SystemExit(f"No room: the site is {C.site_mb()} MB and GitHub Pages allows 1 GB")
+    if max(C.site_mb(),d.get("repoMB",0))+90>LIMIT_MB: raise SystemExit(f"No room: the site is {C.site_mb()} MB and the repo about {d.get('repoMB',0)} MB, and GitHub suggests 1 GB")
     day=newest_day(); ver=day+".1"; py=sys.executable
     from pygeomag import GeoMag   # the compass lean, from the World Magnetic Model
     lean=round(GeoMag(coefficients_file="wmm/WMM_2025.COF").calculate(glat=lat,glon=lon,alt=0,time=datetime.date.today().year+.99).d)
@@ -57,6 +57,8 @@ def main():
         shutil.rmtree(w,ignore_errors=True)
         m=json.load(open(os.path.join(out,"manifest.json")))
         d=C.load(); next(c for c in d["cities"] if c["slug"]==s)["mb"]=math.ceil(m["total"]/1e6)
+        # GitHub keeps every old copy, so the repo grows by the whole new map. GitHub's own size number can be days behind.
+        d["repoMB"]=d.get("repoMB",0)+math.ceil(m["total"]/1e6)
         C.save(d); C.write_app(); run([py,os.path.join(HERE,"make_test.py")])
         d=C.load(); C.save(d)   # siteMB again, now with the test copy
         if d["siteMB"]>LIMIT_MB: raise SystemExit(f"{name} is too big: the site would be {d['siteMB']} MB")

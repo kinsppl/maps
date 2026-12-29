@@ -18,6 +18,7 @@ New cities come in by themselves. When 3 people from a US or Canadian city witho
 - To add one by hand: Actions > Add a city > Run workflow, or `python3 tools/add_city.py "Chicago" US 41.9 -87.6`.
 - `cities.json` is the list of cities. After changing it by hand, run `python3 tools/cities.py`, then `python3 tools/make_test.py`.
 - New cities have no flood zones. The workflow stops at 900 MB, so the site stays under 1 GB.
+- `repoMB` in `cities.json` is the repo's size with its history (650 MB on Dec 29, 2026). Each new city adds its size. If you push big files by hand, update it.
 
 ## Routes and search
 
