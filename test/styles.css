@@ -142,3 +142,6 @@ body:has(#guide:not([hidden])):has(#tdock:not([hidden])):not(.open):not(.placing
 @media (max-width:374px){#tdock.duo #arcam svg,#tdock.duo #tdrop svg{display:none}}
 @media (orientation:landscape) and (max-height:560px){body:has(#guide:not([hidden])) #tdock,body:has(#tbar:not([hidden])) #tdock{left:calc(var(--l) + 388px)}}
 @media (max-height:600px){body:has(#guide:not([hidden])) #tdrop{display:none}}
+/* the Revival Cape website, inside the sheet */
+#sheet.site{z-index:6;bottom:0;height:calc(100% - var(--t) - 52px);max-height:none;padding:0;overflow:hidden;box-shadow:0 0 0 100vmax rgb(0 0 0/.45)}#sheet.site:not([hidden]){display:flex;flex-direction:column}#sheet.site header{flex:none;align-items:center;margin:0;padding:16px 12px 10px 20px;touch-action:none}#sheet.site h2{font-size:17px;line-height:24px}#capesite{flex:1;min-height:0;width:100%;border:0;background:#f2f2f7}
+@media (orientation:landscape) and (max-height:560px){#sheet.site{height:auto;padding-left:var(--l)}}
