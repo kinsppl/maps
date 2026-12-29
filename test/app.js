@@ -1,4 +1,6 @@
 import * as S from './store.js';
+import { ring } from './ring.js';
+import { V, LEGAL, read } from './legal.js';
 import * as T from './trail.js';
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -92,7 +94,7 @@ let toastT; const toast = t => { const e = $('#toast'); e.textContent = t; e.hid
 const protocol = new pmtiles.Protocol(); maplibregl.addProtocol('pmtiles', protocol.tile);
 const FONT = ['Helvetica Neue', 'Arial', 'sans-serif'], BOLD = ['Helvetica Neue Bold', 'Arial', 'sans-serif'];
 const empty = { type: 'FeatureCollection', features: [] };
-const plainMap = () => !mine.low;
+const plainMap = () => mine.light && !mine.low; // dark is the normal look
 function style(m) {
   const saved = new S.SavedMap(m); protocol.add(new pmtiles.PMTiles(saved));
   const layers = basemaps.layers('base', plainMap() ? basemaps.namedFlavor('light') : { ...basemaps.namedFlavor('black'), highway: '#8a93a3', major: '#6b7482', minor_a: '#4b5361', minor_b: '#4b5361', minor_service: '#333a45', link: '#6b7482', other: '#333a45', water: '#0d2b45', buildings: '#15181d', roads_label_minor: '#dfe3ea', roads_label_minor_halo: '#000', roads_label_major: '#fff', roads_label_major_halo: '#000', subplace_label: '#c4c9d4', subplace_label_halo: '#000', city_label: '#fff', city_label_halo: '#000' }, { lang: 'en' }).filter(l => !/poi|shield/.test(l.id)).map(l => {
@@ -175,7 +177,7 @@ function drawMe() {
   const r = me.acc / 111320, k = Math.cos(rad(me.at[1])), ring = [];
   for (let i = 0; i <= 48; i++) ring.push([me.at[0] + r / k * Math.cos(i / 24 * Math.PI), me.at[1] + r * Math.sin(i / 24 * Math.PI)]);
   map.getSource('me').setData({ type: 'Feature', geometry: { type: 'Polygon', coordinates: [ring] }, properties: {} });
-  if (meDot) meDot.getElement().classList.toggle('est', !!me.est); if (!meDot) { const e = document.createElement('div'); e.className = 'me'; e.innerHTML = '<i></i>'; meDot = new maplibregl.Marker({ element: e, rotationAlignment: 'map' }).setLngLat(me.at).addTo(map); } else meDot.setLngLat(me.at);
+  if (meDot) meDot.getElement().classList.toggle('est', !!me.est); if (!meDot) { const e = document.createElement('div'); e.className = 'me'; e.setAttribute('role', 'img'); e.innerHTML = '<i></i>'; meDot = new maplibregl.Marker({ element: e, rotationAlignment: 'map' }).setLngLat(me.at).addTo(map); e.setAttribute('aria-label', 'You are here'); } else meDot.setLngLat(me.at);
 }
 
 /* ---------- turning the map ---------- */
@@ -283,7 +285,7 @@ function onTrip() {
   trip.step = 0; trip.steps.forEach((s, i) => { if (s.at <= bi && i < trip.steps.length - 1) trip.step = i; });
   if (bd > Math.max(target.by === 'walk' ? 50 : 90, me.acc * 1.5) && Date.now() - tripT > 12000) findTrip();
 }
-function fitTo(pts) { if (!map) return; const b = new maplibregl.LngLatBounds(pts[0], pts[0]); pts.forEach(p => b.extend(p)); const land = innerWidth > innerHeight && innerHeight < 560; turnWith = false; map.fitBounds(b, { padding: land ? { top: 70, bottom: 30, left: 420, right: 80 } : { top: 345, bottom: 50, left: 45, right: 75 }, maxZoom: T.counting() ? 18.5 : 16, bearing: map.getBearing(), animate: !mine.low }); }
+function fitTo(pts) { if (!map) return; const b = new maplibregl.LngLatBounds(pts[0], pts[0]); pts.forEach(p => b.extend(p)); const land = innerWidth > innerHeight && innerHeight < 560; turnWith = false; map.stop(); map.setPadding({ top: 0, bottom: 0, left: 0, right: 0 }); /* a sheet leaves its own padding behind */ map.fitBounds(b, { padding: land ? { top: 70, bottom: 30, left: 420, right: 80 } : { top: 345, bottom: 50, left: 45, right: 75 }, maxZoom: T.counting() ? 18.5 : 16, bearing: map.getBearing(), animate: !mine.low }); }
 function guide(name, at, trail) {
   if (document.querySelector('#tbar:not([hidden])')) document.querySelector('[data-t=stopback]').click();
   const d = me ? metres(me.at, at) : 0, ready = has('roads.bin'); target = trail ? { name, at, by: 'walk', trail } : { name, at, by: ready ? mine.by || (d > 4000 ? 'drive' : 'walk') : 'line' }; trip = null; close(); if (watch === null) startGps(); drawGuide();
@@ -300,6 +302,8 @@ const sorted = () => [...mine.places].sort((a, b) => order.indexOf(a.type) - ord
 // The last step before something is deleted for good: Keep it, or the filled red button.
 const sure = o => open('sure', o);
 const VIEWS = {
+  cape: () => sheetHead('Revival Cape', 'A wearable shelter you can walk in') + `<figure class="sketch"><img src="icons/cape-sketch.webp" alt="A navy hooded cape, worn while walking and closed around the feet when lying down. Concept sketch." width="780" height="520"><figcaption>Concept sketch</figcaption></figure><p class="body">Wear it loose as a hooded cape. When you lie down, tuck in your feet and wrap up inside it.</p>${navigator.onLine ? `<a class="main btn ring wide tap" href="https://kinsppl.github.io/bluejesus/?from=map#join" target="_blank" rel="noopener"><span class="t">Become a guardian</span></a>` : `<button class="main btn ring wide tap" disabled><span class="t">Become a guardian</span></button><p class="soft" style="text-align:center;margin:8px 0 0">This opens our website, so it needs internet.</p>`}`,
+  legal() { return sheetHead(LEGAL[view].name) + read(view); },
   sure() { const o = view; return sheetHead(o.title, o.sub) + `<div class="two"><button class="second btn secondary tap" data-do="sureno"><span class="t">${o.calm ? 'Not yet' : 'Keep it'}</span></button><button class="btn ${o.calm ? 'primary' : 'negative'} tap" data-do="sureyes"><span class="t">${esc(o.yes || 'Delete')}</span></button></div>`; },
   trail: () => T.sheet(), pins: () => T.tip(),
   go() {
@@ -342,7 +346,7 @@ const VIEWS = {
   layers() {
     const sw = (k, l, on, i, c) => `<label class="switch"><i style="background:${c}">${icon(i)}</i><span>${esc(l)}</span><input type="checkbox" role="switch" data-show="${esc(k)}" ${on ? 'checked' : ''}></label>`, g = groups();
     return sheetHead('Map') + `<button class="row tap" data-do="ruler"><i style="background:#c0262d">${icon('ruler')}</i><span><b>Measure distance</b></span></button>` +
-      `<label class="switch"><i style="background:#000d33">${icon('moon')}</i><span>Low power<small>Dark screen, fewer GPS checks</small></span><input type="checkbox" role="switch" data-low ${mine.low ? 'checked' : ''}></label><h3>Show on the map</h3>` +
+      `<label class="switch"><i style="background:#000d33">${icon('moon')}</i><span>Low power<small>Fewer GPS checks</small></span><input type="checkbox" role="switch" data-low ${mine.low ? 'checked' : ''}></label>` + (mine.low ? '' : `<label class="switch"><i style="background:#000d33">${icon('sun')}</i><span>Light map<small>Easier to read in bright sun</small></span><input type="checkbox" role="switch" data-light ${mine.light ? 'checked' : ''}></label>`) + `<h3>Show on the map</h3>` +
       sw('mine', 'My places', mine.show.mine, 'pin', '#000d33') + (mine.show.mine ? g.map(x => sw('g:' + x, x, !mine.off.includes(x), 'pin', '#000d33')).join('') : '') + Object.entries(HELP).map(([k, h]) => sw(k, h.label, mine.show[k], h.icon, h.color)).join('') +
       (has('flood.json') ? sw('flood', 'Flood zones', mine.show.flood, 'wave', '#0b6bcb') + (mine.show.flood ? `<p class="note">${FLOOD[city]} Saved in December 2026, not live. Water can also flood places outside the blue.</p>` : '') : '') + (g.length ? '' : '<p class="soft">Give your places a group, like School, to switch them on and off together.</p>');
   },
@@ -368,7 +372,7 @@ const VIEWS = {
     }).join('');
     return sheetHead(all ? 'Offline Ready' : 'Get ready for offline', all ? 'Everything is saved and checked' : 'Use Wi-Fi and keep the app open') +
       `<div class="panel"><div class="who"><span><b>The app</b><small class="${appOk.ok ? 'ok' : ''}">${appOk.ok ? 'Offline Ready' : { saving: 'Saving…', missing: 'Some files are missing. Open the app once with internet.', unsupported: 'This browser cannot save the app.' }[appOk.why]}</small></span>${appOk.ok ? `<i class="okay tag good">${icon('tick')}</i>` : ''}</div></div>` + packs +
-      `<button class="second btn secondary wide tap" data-do="import"><span class="t">Load a map or backup from Files</span></button><p class="soft" id="room"></p><p class="soft">${kept ? 'Your phone agreed to keep these files.' : 'Your phone may delete saved files if it runs very low on space.'} Open the app now and then to check it still says Offline Ready.</p>`;
+      `<button class="second btn secondary wide tap" data-do="import"><span class="t">Load a map or backup from Files</span></button><p class="soft" id="room"></p><p class="soft">${kept ? 'Your phone agreed to keep these files.' : 'Your phone may delete saved files if it runs very low on space.'} Open the app now and then to check it still says Offline Ready.</p><p class="soft links"><button class="link" data-legal="terms">${LEGAL.terms.name}</button><button class="link" data-legal="privacy">${LEGAL.privacy.name}</button></p>`;
   }
 };
 const hits = () => found.map((f, i) => row({ attr: `data-found="${i}"`, color: '#000d33', icon: 'pin', title: f.name, sub: f.sub, end: me ? far(metres(me.at, f.at)) : '' })).join('') || (q.trim().length > 1 ? '<p class="body">Nothing found on this map. Check the spelling, or switch city.</p>' : '<p class="soft">Try 5100 Yonge St, or a hospital name. House numbers are matched to the nearest street, so a few may be wrong.</p>');
@@ -426,6 +430,7 @@ async function importMine(file) {
 /* ---------- taps ---------- */
 const byId = (l, id) => mine[l].find(x => x.id === id);
 const DO = {
+  cape() { open('cape'); cape(); ring(); },
   close, stop() { target = null; trip = null; drawGuide(); },
   steps() { open('steps'); }, topics() { open('topics'); }, ruler() { close(); target = null; drawGuide(); ruler = []; drawRuler(); }, undo() { ruler.pop(); drawRuler(); }, clear() { ruler = []; drawRuler(); }, endruler() { close(); },
   north() { turnWith = false; move({ bearing: 0 }); turned(); },
@@ -453,14 +458,19 @@ const DO = {
   export: exportMine, import() { $('#file').click(); },
   async download(e) { const c = e.dataset.c; const had = S.packs[c].active; await S.download(c, refresh); kept = await S.keepStorage(); if (S.packs[c].state === 'ready') { delete updates[c]; if (c === city || !S.packs[city].active) { const t = tab; await showCity(c); if (t) open(t); } } refresh(); },
   recheck(e) { S.recheck(e.dataset.c, refresh); },
+  agree() { mine.agreed = { v: V, at: new Date().toISOString() }; saveMine(); $('#intro').hidden = true; $('#intro section').innerHTML = ''; },
   browser() { mine.browser = true; saveMine(); $('#install').hidden = true; }
 };
-const cities = on => { $('#cities').hidden = !on; $('#logo').setAttribute('aria-expanded', on); };
+// The Revival Cape: saved with the app, so it is on the map online and offline. Gone on a walk or a route, and in low power.
+const calm = () => !mine.low && !target && !placing && !T.walking() && tab !== 'cape' && Object.values(S.packs).some(p => p.state === 'ready');
+const cape = () => { const e = $('#cape'), no = !calm(); if (e.hidden !== no) e.hidden = no; if (!no) ring(); };
+setInterval(cape, 500); for (const n of ['offline', 'online']) addEventListener(n, () => { if (tab === 'cape') { refresh(); ring(); } });
+const cities = on => { if (on) $('#toast').hidden = true; $('#cities').hidden = !on; $('#logo').setAttribute('aria-expanded', on); };
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#cities').hidden) { cities(false); $('#logo').focus(); } });
 document.addEventListener('pointerdown', e => { if (!e.target.closest('#brand')) cities(false); }, true);
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
-  if (b.id === 'logo') return cities($('#cities').hidden); if (b.dataset.city) cities(false);
+  if ('legal' in b.dataset) return $('#intro').hidden ? open('legal', b.dataset.legal) : intro(b.dataset.legal); if (b.id === 'logo') return cities($('#cities').hidden); if (b.dataset.city) cities(false);
   if (b.dataset.do) return DO[b.dataset.do](b);
   if (b.dataset.city) { if (placing) endPlacing(); close(); target = null; if (b.dataset.city !== city) showCity(b.dataset.city); return; }
   if (b.dataset.tab) { if (placing) endPlacing(); if (b.dataset.tab === 'go' && watch === null) startGps(); return tab === b.dataset.tab ? close() : open(b.dataset.tab); }
@@ -485,7 +495,7 @@ document.addEventListener('keydown', e => { if (e.target.id === 'q' && e.key ===
 document.addEventListener('change', e => {
   const d = e.target.dataset;
   if (d.show) { if (d.show.startsWith('g:')) { const g = d.show.slice(2); mine.off = mine.off.filter(x => x !== g); if (!e.target.checked) mine.off.push(g); } else mine.show[d.show] = e.target.checked; saveMine(); drawPins(); drawHelp(); drawFlood(); if (d.show === 'mine' || d.show === 'flood') { const y = $('#sheet').scrollTop; open('layers'); $('#sheet').scrollTop = y; } }
-  if ('low' in d) { mine.low = e.target.checked; saveMine(); lowPower(); const v = map && [map.getCenter(), map.getZoom()]; showCity(city).then(() => { if (v && map) map.jumpTo({ center: v[0], zoom: v[1] }); if (watch !== null) startGps(); }); }
+  if ('low' in d || 'light' in d) { if ('low' in d) mine.low = e.target.checked; else mine.light = e.target.checked; saveMine(); lowPower(); open('layers'); const v = map && [map.getCenter(), map.getZoom()]; showCity(city).then(() => { if (v && map) map.jumpTo({ center: v[0], zoom: v[1] }); if (watch !== null) startGps(); }); }
 });
 let pull = null; const sheetEl = $('#sheet'), shut = () => document.querySelector('#sheet:not([hidden]) header [data-do]')?.click(); // swipe down or Escape closes a sheet
 sheetEl.addEventListener('touchstart', e => { pull = sheetEl.scrollTop <= 0 && sheetEl.querySelector('header') && !e.target.closest('input,textarea,select') ? { y: e.touches[0].clientY, x: e.touches[0].clientX, d: 0 } : null; }, { passive: true });
@@ -493,9 +503,21 @@ sheetEl.addEventListener('touchmove', e => { if (!pull) return; const d = e.touc
 sheetEl.addEventListener('touchend', () => { if (!pull) return; const gone = pull.d > 90; pull = null; sheetEl.style.transform = ''; if (gone) shut(); });
 sheetEl.addEventListener('touchcancel', () => { pull = null; sheetEl.style.transform = ''; });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') shut(); });
-const lowPower = () => { document.body.classList.toggle('low', mine.low); $('meta[name=theme-color]').content = mine.low ? '#000000' : '#f2f2f7'; };
+// 'low' on the page is the dark look, 'saver' is low power: no blur and no movement
+const lowPower = () => { document.body.classList.toggle('low', !plainMap()); document.body.classList.toggle('saver', !!mine.low); $('meta[name=theme-color]').content = plainMap() ? '#f2f2f7' : '#000000'; };
 $('#file').onchange = e => { if (e.target.files[0]) importMine(e.target.files[0]); e.target.value = ''; };
 addEventListener('online', () => Object.values(S.packs).forEach(p => { if (p.error === 'network' && ['paused', 'broken'].includes(p.state)) DO.download({ dataset: { c: p.city } }); }));
+
+/* ---------- first visit: private, and the yes to the Terms and Privacy Policy ---------- */
+// Same sheet as Kinsmusic: navy, the moving picture, one headline, the ring button, the linked line under it.
+// The picture is a moving WebP, not a video: iPhones stop videos from starting by themselves in Low Power Mode.
+const agreed = () => mine.agreed && mine.agreed.v === V;
+function intro(page) {
+  const s = $('#intro section'), link = k => `<button class="link" data-legal="${k}">${LEGAL[k].name}</button>`; $('#intro').hidden = false;
+  s.innerHTML = page ? `<header class="head"><h2>${LEGAL[page].name}</h2><button class="btn secondary round tap" data-legal="" aria-label="Back"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button></header>${read(page)}`
+    : `<div class="hi"><picture><source srcset="icons/bluejesus-mark.webp" media="(prefers-reduced-motion: reduce)"><img src="icons/bluejesus-intro.webp" alt="Bluejesus" width="198" height="165"></picture><h2>Your data stays on your phone</h2><p>Your places, contacts, photos and walks are saved only here. No account.</p><button class="btn ring wide tap" data-do="agree"><span class="t">Agree and continue</span></button><small>By selecting Agree and continue, you agree to our<br>${link('terms')} and ${link('privacy')}.</small></div>`;
+  s.scrollTop = 0; s.focus({ preventScroll: true }); ring();
+}
 
 /* ---------- first visit: put it on the home screen ---------- */
 function installGuide() {
@@ -514,7 +536,7 @@ function installGuide() {
   lowPower();
   for (const c of Object.keys(CITY)) try { await S.loadPack(c); } catch { S.packs[c] = { city: c, state: 'none', done: 0 }; }
   const alone = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
-  if (!alone && !mine.browser) installGuide();
+  if (!agreed()) intro(); if (!alone && !mine.browser) installGuide();
   await T.init({ low: () => mine.low, middle: () => map ? map.getCenter().toArray() : CITY[city].centre.slice(), tilt: () => me && inside('dallas', me.at) ? 2 : me && inside('toronto', me.at) || !me && city === 'toronto' ? -10 : 0, est(at, acc) { me = { at, acc, t: Date.now(), est: true }; drawMe(); if (map && !document.body.classList.contains('open') && !map.isMoving()) { const q = map.project(at), r = map.getContainer(); if (q.x < 60 || q.y < 220 || q.x > r.clientWidth - 70 || q.y > r.clientHeight - 190) move({ center: at }); if (map.getZoom() < 16.5 && T.counting()) move({ center: at, zoom: 18 }); } onTrip(); drawGuide(); T.gps(); }, sure, guide, guiding: () => !!(target && target.trail), unguide() { target = null; trip = null; drawGuide(); }, streets: at => has('roads.bin') && inside(city, at), walk: (from, to) => has('roads.bin') && inside(city, from) && inside(city, to) ? ask('route', { from, to, mode: 'walk' }) : Promise.resolve(null), map: () => map, me: () => me, metres, bearing, compass, far, esc, icon, toast, close, open, refresh, turned, startCompass, head: sheetHead, tab: () => tab, gpsError: () => gpsError, gpsOn: f => { if (f) { target = null; trip = null; drawGuide(); } if (watch === null || gpsError) startGps(); }, fit: fitTo });
   await showCity(CITY[mine.city] ? mine.city : 'toronto');
   if (mine.gps) startGps();
