@@ -134,3 +134,6 @@ body.low .btn.ring{color:#000d33}
 /* one line of choices that slides, so the list starts higher */
 .choices.line{flex-wrap:nowrap;overflow-x:auto;margin:0 -16px 8px;padding:4px 16px;scrollbar-width:none;overscroll-behavior-x:contain}.choices.line::-webkit-scrollbar{display:none}.choices.line .btn{flex:none}
 #guide .modes button{padding:0 4px;min-width:0}@media (max-width:374px){#guide .modes button svg{display:none}}
+/* choosing where to go, on the camera */
+#arpick{position:absolute;left:0;right:0;bottom:0;display:flex;flex-wrap:wrap;justify-content:center;align-content:flex-start;gap:8px;max-height:66%;overflow:auto;padding:16px calc(var(--r) + 14px) 16px calc(var(--l) + 14px)}#arpick[hidden]{display:none}#arpick button{display:flex;align-items:center;gap:8px;max-width:100%;height:46px;padding:0 16px 0 13px;border-radius:var(--round);color:#fff;font:600 15px/1 var(--font)}#arpick svg{flex:none;width:20px;height:20px}#arpick .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:22px;text-box:normal}#arpick .gl2{background-color:rgb(8 14 32/.55)}#arpick small{font:500 13px/20px var(--font);opacity:.85;margin-left:3px}
+@media (orientation:landscape) and (max-height:560px){#tools #north{position:absolute;right:50px;top:0}}

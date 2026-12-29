@@ -245,7 +245,11 @@ const pad = () => { const s = $('#sheet'); if (s.hidden) return { top: 0, bottom
 const mins = t => t < 3600 ? `${Math.max(1, Math.round(t / 60))} min` : `${Math.floor(t / 3600)} h ${Math.round(t % 3600 / 60)} min`;
 const spinArrow = () => { const e = $('#guide .dir.go'); if (e && me && target) e.style.transform = `rotate(${bearing(me.at, target.at) - (map ? map.getBearing() : 0)}deg)`; };
 let endPin = null;
-const CAM = `<button data-do="ar" aria-label="Show the arrow on my camera">${icon('camera')}<span class="t">Camera</span></button>`;
+// Where the camera arrow can take you: your places first, then the nearest hospital and pharmacy
+function spots() {
+  const from = me && !me.rough && inside(city, me.at) ? me.at : null, d = at => from ? metres(from, at) : 0, near = k => from && help.filter(h => h[0] === k).sort((a, b) => d([a[2], a[3]]) - d([b[2], b[3]]))[0];
+  return [...sorted().filter(p => inside(city, [p.lon, p.lat])).map(p => ({ name: p.name, at: [p.lon, p.lat], icon: TYPE[p.type].icon })).slice(0, 6), ...['hospital', 'pharmacy'].map(near).filter(Boolean).map(h => ({ name: h[1] || HELP[h[0]].one, short: `Nearest ${HELP[h[0]].one.toLowerCase()}`, at: [h[2], h[3]], icon: HELP[h[0]].icon }))].map(s => ({ ...s, far: from ? far(d(s.at)) : '' }));
+}
 // For the camera arrow: which way to walk now, and what comes next
 function ahead() {
   if (!me || !target) return null; const d = metres(me.at, target.at);
@@ -262,7 +266,7 @@ function drawGuide() {
   const showLine = d => src && src.setData(d), showRoad = d => road && road.setData(d);
   if (!target) { g.hidden = true; showLine(empty); showRoad(empty); return T.sync(); }
   g.hidden = false; const by = target.by;
-  const pick = target.trail ? T.pick('streets').replace('</div>', CAM + '</div>') : `<div class="modes tabs" role="group" aria-label="How to get there">${[['line', 'near', 'Direct'], ['walk', 'walk', 'Walk'], ['drive', 'car', 'Drive']].map(([k, i, l]) => `<button data-by="${k}" aria-pressed="${by === k}">${icon(i)}<span class="t">${l}</span></button>`).join('')}${by === 'drive' ? '' : CAM}</div>`;
+  const pick = target.trail ? T.pick('streets') : `<div class="modes tabs" role="group" aria-label="How to get there">${[['line', 'near', 'Direct'], ['walk', 'walk', 'Walk'], ['drive', 'car', 'Drive']].map(([k, i, l]) => `<button data-by="${k}" aria-pressed="${by === k}">${icon(i)}<span class="t">${l}</span></button>`).join('')}</div>`;
   const card = (dir, big, small, end = '') => { g.innerHTML = `<div class="top">${dir}<div class="gt"><b>${esc(target.name)}</b>${big ? `<span class="big">${big}</span>` : ''}<span>${small}</span></div><button class="btn secondary round tap" data-do="stop" aria-label="Stop">${icon('x')}</button></div>${end}${target.trail && trip && trip.dist - trip.on < 25 ? '' : pick}`; };
   const old = me && Date.now() - me.t > 90000 ? ` Your location is ${Math.round((Date.now() - me.t) / 60000)} min old.` : '';
   if (!me) { card(`<div class="dir wait">${icon('near')}</div>`, '', esc(gpsError || 'Finding where you are…')); showLine(empty); showRoad(empty); return; }
@@ -468,7 +472,8 @@ async function importMine(file) {
 /* ---------- taps ---------- */
 const byId = (l, id) => mine[l].find(x => x.id === id);
 const DO = {
-  ar() { if (target) T.route(); },
+  // The camera arrow, from the round button on the map. No route yet: choose where to go in the camera.
+  ar() { if (placing) endPlacing(); if (target) { if (target.by === 'drive') { target.by = 'walk'; trip = null; target.fail = ''; findTrip(true); drawGuide(); } return T.route(); } T.camera(); },
   fresh() { sure({ title: 'Start fresh?', sub: 'This deletes your trail, its pins and photos, and finds you again. Your places and contacts stay.', yes: 'Start fresh', back: close, async run() {
     await T.reset(); target = null; trip = null; me = null; gpsError = null; if (meDot) meDot.remove(); meDot = null; if (map && map.getSource('me')) map.getSource('me').setData(empty); turnWith = false; follow = true; close(); drawGuide(); if (map) move({ bearing: 0 }); turned(); toast('Finding where you are…'); startGps(); } }); },
   cape() { open('cape'); cape(); ring(); },
@@ -572,13 +577,13 @@ function installGuide() {
 
 /* ---------- start ---------- */
 (async () => {
-  $('#locate').innerHTML = icon('near'); $('#find').innerHTML = icon('find'); $('#lay').innerHTML = icon('layers'); $('#north').innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 3l4.500 9h-9z" fill="#c0262d" stroke="none"/><path d="M12 21l4.500-9h-9z" fill="#98a2b3" stroke="none"/></svg>'; tabs();
+  $('#locate').innerHTML = icon('near'); $('#find').innerHTML = icon('find'); $('#lay').innerHTML = icon('layers'); $('#arcam').innerHTML = icon('camera'); $('#north').innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 3l4.500 9h-9z" fill="#c0262d" stroke="none"/><path d="M12 21l4.500-9h-9z" fill="#98a2b3" stroke="none"/></svg>'; tabs();
   try { mine = { ...mine, ...(await S.get('mine', 'data') || {}) }; } catch { toast('This browser blocks saved data. Turn off Private Browsing.'); }
   lowPower();
   for (const c of Object.keys(CITY)) try { await S.loadPack(c); } catch { S.packs[c] = { city: c, state: 'none', done: 0 }; }
   const alone = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
   if (!agreed()) intro(); if (!alone && !mine.browser) installGuide();
-  await T.init({ ahead, low: () => mine.low, middle: () => map ? map.getCenter().toArray() : CITY[city].centre.slice(), tilt: () => me && inside('dallas', me.at) ? 2 : me && inside('toronto', me.at) || !me && city === 'toronto' ? -10 : 0, est(at, acc) { me = { at, acc, t: Date.now(), est: true }; drawMe(); if (map && !document.body.classList.contains('open') && !map.isMoving()) { const q = map.project(at), r = map.getContainer(); if (q.x < 60 || q.y < 220 || q.x > r.clientWidth - 70 || q.y > r.clientHeight - 190) move({ center: at }); if (map.getZoom() < 16.5 && T.counting()) move({ center: at, zoom: 18 }); } onTrip(); drawGuide(); T.gps(); }, sure, guide, guiding: () => !!(target && target.trail), unguide() { target = null; trip = null; drawGuide(); }, streets: at => has('roads.bin') && inside(city, at), walk: (from, to) => has('roads.bin') && inside(city, from) && inside(city, to) ? ask('route', { from, to, mode: 'walk' }) : Promise.resolve(null), map: () => map, me: () => me, metres, bearing, compass, far, esc, icon, toast, close, open, refresh, turned, startCompass, head: sheetHead, tab: () => tab, gpsError: () => gpsError, gpsOn: f => { if (f) { target = null; trip = null; drawGuide(); } if (watch === null || gpsError) startGps(); }, fit: fitTo });
+  await T.init({ ahead, spots, goto(s) { guide(s.name, s.at); if (target && target.by === 'drive') { target.by = 'walk'; trip = null; findTrip(true); drawGuide(); } }, search() { open('search'); const i = $('#q'); if (i) i.focus(); }, low: () => mine.low, middle: () => map ? map.getCenter().toArray() : CITY[city].centre.slice(), tilt: () => me && inside('dallas', me.at) ? 2 : me && inside('toronto', me.at) || !me && city === 'toronto' ? -10 : 0, est(at, acc) { me = { at, acc, t: Date.now(), est: true }; drawMe(); if (map && !document.body.classList.contains('open') && !map.isMoving()) { const q = map.project(at), r = map.getContainer(); if (q.x < 60 || q.y < 220 || q.x > r.clientWidth - 70 || q.y > r.clientHeight - 190) move({ center: at }); if (map.getZoom() < 16.5 && T.counting()) move({ center: at, zoom: 18 }); } onTrip(); drawGuide(); T.gps(); }, sure, guide, guiding: () => !!(target && target.trail), unguide() { target = null; trip = null; drawGuide(); }, streets: at => has('roads.bin') && inside(city, at), walk: (from, to) => has('roads.bin') && inside(city, from) && inside(city, to) ? ask('route', { from, to, mode: 'walk' }) : Promise.resolve(null), map: () => map, me: () => me, metres, bearing, compass, far, esc, icon, toast, close, open, refresh, turned, startCompass, head: sheetHead, tab: () => tab, gpsError: () => gpsError, gpsOn: f => { if (f) { target = null; trip = null; drawGuide(); } if (watch === null || gpsError) startGps(); }, fit: fitTo });
   await showCity(CITY[mine.city] ? mine.city : 'toronto');
   if (mine.gps) startGps();
   kept = await S.keepStorage();
