@@ -554,7 +554,7 @@ box.addEventListener('focus',()=>robot().catch(()=>{}),{once:true});form.addEven
 if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){note.textContent='Check your email address.';box.focus();return}
 btn.disabled=true;note.textContent='Saving…';
 try{const from=new URLSearchParams(location.search).get('from')==='map'?'map':'site',r=(await robot(),await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,from,token:await token()})}));
-if(!r.ok)throw 0;form.classList.add('done');note.textContent='Saved. We will email you about the cape.'}
+if(!r.ok)throw 0;form.classList.add('done');note.textContent='Thank you. We will email you back.'}
 catch{btn.disabled=false;note.textContent='Not saved. Check your internet and try again.'}});
 }
 </script>
