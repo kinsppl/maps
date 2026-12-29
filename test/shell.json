@@ -1,17 +1,17 @@
 {
- "version": "1bb52a9247",
+ "version": "b733a8c795",
  "files": [
   {
    "path": "index.html",
-   "sha256": "cfa79696e09fcde176954c2addf174bf5d063edebc3d35ae550cac62cb7e0f13"
+   "sha256": "349654b8f27ccc299aca6e0dce03e9438cedfbf35870f8b365bfcae5dca1783b"
   },
   {
    "path": "styles.css",
-   "sha256": "a3376abbf25ba5b949cd59f5cb9da5044365c77cf38f8117edb2c2a4ead69d88"
+   "sha256": "94408538b5e467553dda66ebdc2c5f9701a7731572e075d5d255b10d40cf5a75"
   },
   {
    "path": "app.js",
-   "sha256": "b90aa424e47a185c4057840dd8d17f851a8d37df78ef12c03b937c40b84b7e67"
+   "sha256": "4b4e8b8b3aa3ae43b15cf79b637665e1cc4da021ab99cc1af29ac9feddfab193"
   },
   {
    "path": "store.js",
@@ -19,7 +19,7 @@
   },
   {
    "path": "engine.js",
-   "sha256": "e5d4fe21b583c98ed2a7b361127113b9a033ed05eb7b7e7a71c236adf436ef90"
+   "sha256": "18f7410c3beffda776fd3cdceaba22e35f125c885e245d0d7f07a615269622df"
   },
   {
    "path": "trail.js",
@@ -35,7 +35,7 @@
   },
   {
    "path": "manifest.webmanifest",
-   "sha256": "fe16fb28c3eb43934d329b4e0ead950ab0195170f93daccfc7bfd6a12049be26"
+   "sha256": "c52ea6d3d66582274692ae5bb0cc816638de426c005e74b19a93ce0d62a27bda"
   },
   {
    "path": "kins/buttons.css",

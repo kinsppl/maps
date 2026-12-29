@@ -93,7 +93,7 @@ let toastT; const toast = t => { const e = $('#toast'); e.textContent = t; e.hid
 const protocol = new pmtiles.Protocol(); maplibregl.addProtocol('pmtiles', protocol.tile);
 const FONT = ['Helvetica Neue', 'Arial', 'sans-serif'], BOLD = ['Helvetica Neue Bold', 'Arial', 'sans-serif'];
 const empty = { type: 'FeatureCollection', features: [] };
-const plainMap = () => !mine.low;
+const plainMap = () => mine.light && !mine.low; // dark is the normal look
 function style(m) {
   const saved = new S.SavedMap(m); protocol.add(new pmtiles.PMTiles(saved));
   const layers = basemaps.layers('base', plainMap() ? basemaps.namedFlavor('light') : { ...basemaps.namedFlavor('black'), highway: '#8a93a3', major: '#6b7482', minor_a: '#4b5361', minor_b: '#4b5361', minor_service: '#333a45', link: '#6b7482', other: '#333a45', water: '#0d2b45', buildings: '#15181d', roads_label_minor: '#dfe3ea', roads_label_minor_halo: '#000', roads_label_major: '#fff', roads_label_major_halo: '#000', subplace_label: '#c4c9d4', subplace_label_halo: '#000', city_label: '#fff', city_label_halo: '#000' }, { lang: 'en' }).filter(l => !/poi|shield/.test(l.id)).map(l => {
@@ -176,7 +176,7 @@ function drawMe() {
   const r = me.acc / 111320, k = Math.cos(rad(me.at[1])), ring = [];
   for (let i = 0; i <= 48; i++) ring.push([me.at[0] + r / k * Math.cos(i / 24 * Math.PI), me.at[1] + r * Math.sin(i / 24 * Math.PI)]);
   map.getSource('me').setData({ type: 'Feature', geometry: { type: 'Polygon', coordinates: [ring] }, properties: {} });
-  if (meDot) meDot.getElement().classList.toggle('est', !!me.est); if (!meDot) { const e = document.createElement('div'); e.className = 'me'; e.innerHTML = '<i></i>'; meDot = new maplibregl.Marker({ element: e, rotationAlignment: 'map' }).setLngLat(me.at).addTo(map); } else meDot.setLngLat(me.at);
+  if (meDot) meDot.getElement().classList.toggle('est', !!me.est); if (!meDot) { const e = document.createElement('div'); e.className = 'me'; e.setAttribute('role', 'img'); e.innerHTML = '<i></i>'; meDot = new maplibregl.Marker({ element: e, rotationAlignment: 'map' }).setLngLat(me.at).addTo(map); e.setAttribute('aria-label', 'You are here'); } else meDot.setLngLat(me.at);
 }
 
 /* ---------- turning the map ---------- */
@@ -284,7 +284,7 @@ function onTrip() {
   trip.step = 0; trip.steps.forEach((s, i) => { if (s.at <= bi && i < trip.steps.length - 1) trip.step = i; });
   if (bd > Math.max(target.by === 'walk' ? 50 : 90, me.acc * 1.5) && Date.now() - tripT > 12000) findTrip();
 }
-function fitTo(pts) { if (!map) return; const b = new maplibregl.LngLatBounds(pts[0], pts[0]); pts.forEach(p => b.extend(p)); const land = innerWidth > innerHeight && innerHeight < 560; turnWith = false; map.fitBounds(b, { padding: land ? { top: 70, bottom: 30, left: 420, right: 80 } : { top: 345, bottom: 50, left: 45, right: 75 }, maxZoom: T.counting() ? 18.5 : 16, bearing: map.getBearing(), animate: !mine.low }); }
+function fitTo(pts) { if (!map) return; const b = new maplibregl.LngLatBounds(pts[0], pts[0]); pts.forEach(p => b.extend(p)); const land = innerWidth > innerHeight && innerHeight < 560; turnWith = false; map.stop(); map.setPadding({ top: 0, bottom: 0, left: 0, right: 0 }); /* a sheet leaves its own padding behind */ map.fitBounds(b, { padding: land ? { top: 70, bottom: 30, left: 420, right: 80 } : { top: 345, bottom: 50, left: 45, right: 75 }, maxZoom: T.counting() ? 18.5 : 16, bearing: map.getBearing(), animate: !mine.low }); }
 function guide(name, at, trail) {
   if (document.querySelector('#tbar:not([hidden])')) document.querySelector('[data-t=stopback]').click();
   const d = me ? metres(me.at, at) : 0, ready = has('roads.bin'); target = trail ? { name, at, by: 'walk', trail } : { name, at, by: ready ? mine.by || (d > 4000 ? 'drive' : 'walk') : 'line' }; trip = null; close(); if (watch === null) startGps(); drawGuide();
@@ -344,7 +344,7 @@ const VIEWS = {
   layers() {
     const sw = (k, l, on, i, c) => `<label class="switch"><i style="background:${c}">${icon(i)}</i><span>${esc(l)}</span><input type="checkbox" role="switch" data-show="${esc(k)}" ${on ? 'checked' : ''}></label>`, g = groups();
     return sheetHead('Map') + `<button class="row tap" data-do="ruler"><i style="background:#c0262d">${icon('ruler')}</i><span><b>Measure distance</b></span></button>` +
-      `<label class="switch"><i style="background:#000d33">${icon('moon')}</i><span>Low power<small>Dark screen, fewer GPS checks</small></span><input type="checkbox" role="switch" data-low ${mine.low ? 'checked' : ''}></label><h3>Show on the map</h3>` +
+      `<label class="switch"><i style="background:#000d33">${icon('moon')}</i><span>Low power<small>Fewer GPS checks</small></span><input type="checkbox" role="switch" data-low ${mine.low ? 'checked' : ''}></label>` + (mine.low ? '' : `<label class="switch"><i style="background:#000d33">${icon('sun')}</i><span>Light map<small>Easier to read in bright sun</small></span><input type="checkbox" role="switch" data-light ${mine.light ? 'checked' : ''}></label>`) + `<h3>Show on the map</h3>` +
       sw('mine', 'My places', mine.show.mine, 'pin', '#000d33') + (mine.show.mine ? g.map(x => sw('g:' + x, x, !mine.off.includes(x), 'pin', '#000d33')).join('') : '') + Object.entries(HELP).map(([k, h]) => sw(k, h.label, mine.show[k], h.icon, h.color)).join('') +
       (has('flood.json') ? sw('flood', 'Flood zones', mine.show.flood, 'wave', '#0b6bcb') + (mine.show.flood ? `<p class="note">${FLOOD[city]} Saved in December 2026, not live. Water can also flood places outside the blue.</p>` : '') : '') + (g.length ? '' : '<p class="soft">Give your places a group, like School, to switch them on and off together.</p>');
   },
@@ -462,7 +462,7 @@ const DO = {
 const calm = () => !mine.low && !target && !placing && !T.walking() && tab !== 'cape' && Object.values(S.packs).some(p => p.state === 'ready');
 const cape = () => { const e = $('#cape'), no = !calm(); if (e.hidden !== no) e.hidden = no; if (!no) ring(); };
 setInterval(cape, 500); for (const n of ['offline', 'online']) addEventListener(n, () => { if (tab === 'cape') { refresh(); ring(); } });
-const cities = on => { $('#cities').hidden = !on; $('#logo').setAttribute('aria-expanded', on); };
+const cities = on => { if (on) $('#toast').hidden = true; $('#cities').hidden = !on; $('#logo').setAttribute('aria-expanded', on); };
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#cities').hidden) { cities(false); $('#logo').focus(); } });
 document.addEventListener('pointerdown', e => { if (!e.target.closest('#brand')) cities(false); }, true);
 document.addEventListener('click', e => {
@@ -492,7 +492,7 @@ document.addEventListener('keydown', e => { if (e.target.id === 'q' && e.key ===
 document.addEventListener('change', e => {
   const d = e.target.dataset;
   if (d.show) { if (d.show.startsWith('g:')) { const g = d.show.slice(2); mine.off = mine.off.filter(x => x !== g); if (!e.target.checked) mine.off.push(g); } else mine.show[d.show] = e.target.checked; saveMine(); drawPins(); drawHelp(); drawFlood(); if (d.show === 'mine' || d.show === 'flood') { const y = $('#sheet').scrollTop; open('layers'); $('#sheet').scrollTop = y; } }
-  if ('low' in d) { mine.low = e.target.checked; saveMine(); lowPower(); const v = map && [map.getCenter(), map.getZoom()]; showCity(city).then(() => { if (v && map) map.jumpTo({ center: v[0], zoom: v[1] }); if (watch !== null) startGps(); }); }
+  if ('low' in d || 'light' in d) { if ('low' in d) mine.low = e.target.checked; else mine.light = e.target.checked; saveMine(); lowPower(); open('layers'); const v = map && [map.getCenter(), map.getZoom()]; showCity(city).then(() => { if (v && map) map.jumpTo({ center: v[0], zoom: v[1] }); if (watch !== null) startGps(); }); }
 });
 let pull = null; const sheetEl = $('#sheet'), shut = () => document.querySelector('#sheet:not([hidden]) header [data-do]')?.click(); // swipe down or Escape closes a sheet
 sheetEl.addEventListener('touchstart', e => { pull = sheetEl.scrollTop <= 0 && sheetEl.querySelector('header') && !e.target.closest('input,textarea,select') ? { y: e.touches[0].clientY, x: e.touches[0].clientX, d: 0 } : null; }, { passive: true });
@@ -500,7 +500,8 @@ sheetEl.addEventListener('touchmove', e => { if (!pull) return; const d = e.touc
 sheetEl.addEventListener('touchend', () => { if (!pull) return; const gone = pull.d > 90; pull = null; sheetEl.style.transform = ''; if (gone) shut(); });
 sheetEl.addEventListener('touchcancel', () => { pull = null; sheetEl.style.transform = ''; });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') shut(); });
-const lowPower = () => { document.body.classList.toggle('low', mine.low); $('meta[name=theme-color]').content = mine.low ? '#000000' : '#f2f2f7'; };
+// 'low' on the page is the dark look, 'saver' is low power: no blur and no movement
+const lowPower = () => { document.body.classList.toggle('low', !plainMap()); document.body.classList.toggle('saver', !!mine.low); $('meta[name=theme-color]').content = plainMap() ? '#f2f2f7' : '#000000'; };
 $('#file').onchange = e => { if (e.target.files[0]) importMine(e.target.files[0]); e.target.value = ''; };
 addEventListener('online', () => Object.values(S.packs).forEach(p => { if (p.error === 'network' && ['paused', 'broken'].includes(p.state)) DO.download({ dataset: { c: p.city } }); }));
 

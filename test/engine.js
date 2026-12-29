@@ -130,6 +130,8 @@ async function search({ m, q, near }) {
   const words = plain(q.split(',')[0]).split(' ').filter(Boolean); if (!words.length || words.join('').length < 2) return [];
   const no = /^\d+$/.test(words[0]) && words.length > 1 ? +words[0] : 0, opt = (no ? words.slice(1) : words).map((w, i, all) => SHORT[w] && (i || all.length > 1) ? [w, SHORT[w]] : [w]);
   const hit = key => opt.every(o => o.some(w => key.includes(' ' + w))), whole = opt.map(o => o[o.length - 1]).join(' ');
+  // The word for a kind of place, like hospital: list the real ones first, nearest first
+  const one = whole.replace(/ies$/, 'y').replace(/s$/, ''), kind = one.length > 3 ? N.kinds.findIndex(k => plain(k).startsWith(one) && /^(hospital|pharmacy|clinic|police|fire_station|library|community_centre|supermarket|drinking_water|shelter|toilets)$/.test(k)) : -1;
   const rate = key => key === ' ' + whole ? 0 : key.startsWith(' ' + whole) ? 1 : 2, out = [];
   for (const s of N.streets) {
     if (!hit(s.key)) continue; let b = null;
@@ -138,6 +140,7 @@ async function search({ m, q, near }) {
     for (let i = 0; i < s.at.length; i += 2) { const d = away(s.at[i] * 16, s.at[i + 1] * 16); if (!b || d < b.d) b = { name: s.name, x: s.at[i] * 16, y: s.at[i + 1] * 16, d, r: rate(s.key) + (no ? 2 : 0), t: 'Street' }; } if (b) out.push(b);
   }
   if (!no) {
+    if (kind >= 0) for (const p of N.pois) if (p[1] === kind) out.push({ name: p[0], x: p[2], y: p[3], d: away(p[2], p[3]), r: -9, t: sayKind(N.kinds[kind]) });
     N.poiKey.forEach((k, i) => { if (hit(k)) { const p = N.pois[i]; out.push({ name: p[0], x: p[2], y: p[3], d: away(p[2], p[3]), r: rate(k) + (/bus_stop|entrance|rental|parking|bicycle|heliport|helipad|memorial|platform|information|administrative/.test(N.kinds[p[1]]) ? 1.5 : /hospital|clinic|police|fire_station/.test(N.kinds[p[1]]) ? -.5 : 0), t: sayKind(N.kinds[p[1]]) }); } });
     N.placeKey.forEach((k, i) => { if (hit(k)) { const p = N.places[i]; out.push({ name: p[0], x: p[2], y: p[3], d: away(p[2], p[3]), r: rate(k) - .5, t: 'Area' }); } });
   }
