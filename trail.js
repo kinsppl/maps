@@ -85,7 +85,7 @@ function at(s) { s = Math.max(0, Math.min(D, s)); let i = cum.findIndex(c => c >
 const heard = () => S && S.pts.length > 1 ? (() => { const e = S.pts[S.pts.length - 1]; let i = S.pts.length - 2; while (i > 0 && D - cum[i] < 20) i--; return D - cum[i] > 12 ? X.bearing(S.pts[i], e) : null; })() : null;
 
 export function gps() {
-  const me = X.me(); if (step === 'route') paint(); if (!S || !me) return;
+  const me = X.me(); if (step === 'route') paint(); else if (step === 'pick') scene(); if (!S || !me) return;
   if (S.state === 'out' && me.est) { const l = S.pts[S.pts.length - 1]; if (!l || X.metres(l, me.at) >= 5) { S.pts.push([me.at[0], me.at[1], me.t, 4]); measure(); save(); draw(); } }
   else if (S.state === 'out' && me.acc <= 40) {
     const l = S.pts[S.pts.length - 1], d = l ? X.metres(l, me.at) : Infinity;
@@ -156,14 +156,23 @@ function paint() {
   if (S && S.state === 'kept') W.on = false;
   if (S && S.state === 'back' && S.by === 'streets' && !resume && !X.guiding()) finish();
   const dock = $('#tdock'), bar = $('#tbar'); if (!dock) return; const on = S && S.state === 'out', back = S && S.state === 'back', street = back && S.by === 'streets';
-  dock.hidden = !!back; $('#tdrop').innerHTML = busy ? `<i class="spin"></i><span class="t">${busy}</span>` : X.icon('pin') + '<span class="t">Drop a pin</span>'; $('#tdrop').disabled = !!busy;
-  $('#tback').hidden = !on || !!busy || !S.pins.length && D < 30 && away() < 30; $('#tdrop').className = 'btn tap ' + ($('#tback').hidden ? 'primary' : 'secondary'); const chip = $('#tchip'); chip.hidden = !S || !!busy; if (S) chip.innerHTML = `<span class="t">${on && W.on ? `No GPS, ${W.n} steps` : on ? (S.pins.length ? `${count()}, ${X.far(D)}` : D < 30 ? 'Start saved' : `Start saved, ${X.far(D)}`) : 'Your last trail'}</span>${DOWN}`;
+  $('#tdrop').innerHTML = busy ? `<i class="spin"></i><span class="t">${busy}</span>` : X.icon('pin') + '<span class="t">Drop a pin</span>'; $('#tdrop').disabled = !!busy;
+  $('#tback').hidden = !on || !!busy || !S.pins.length && D < 30 && away() < 30; const chip = $('#tchip'); chip.hidden = !S || !!busy; if (S) chip.innerHTML = `<span class="t">${on && W.on ? `No GPS, ${W.n} steps` : on ? (S.pins.length ? `${count()}, ${X.far(D)}` : D < 30 ? 'Start saved' : `Start saved, ${X.far(D)}`) : 'Your last trail'}</span>${DOWN}`;
   if (back && !street) {
     const l = lead(), w = W.on && l && !l.done && !l.lost ? cam == null ? `Go ${X.compass(l.b)}` : word(wrap(l.b - north())) : '', dir = l && !l.done ? `<div class="dir" id="tdir">${X.icon('arrow')}</div>` : `<div class="dir wait">${X.icon(l ? 'tick' : 'near')}</div>`, ph = l && l.pin && l.pin.photo;
     const html = `<div class="top">${dir}<div class="gt"><b>${!l ? 'Take me back' : l.done ? l.maybe ? 'You should be close' : 'You made it' : l.lost ? 'Off your trail' : w && l.to < 6 ? 'Look around' : w || `Next: ${l.next}`}</b><span class="big">${!l ? 'Finding you…' : l.done ? l.maybe ? 'Look for your start' : 'This is your start' : l.lost ? X.far(l.off) : w ? l.to < 6 ? `Look for ${l.next}` : `About ${Math.max(1, Math.round(l.to / W.stride))} steps` : X.far(l.to)}</span><span>${!l ? X.esc(X.gpsError() || 'Go outside if you can') : l.done ? l.maybe ? `No GPS, so it can be ${X.far(plusMinus())} off` : 'Your trail is still saved' : l.lost ? 'Follow the arrow to your trail' : w ? l.to < 6 ? 'You should be close to it' : `To ${l.next}. No GPS` : l.raw ? 'Straight line. Use the streets on the map' : l.pin ? `${X.far(l.left)} to your start` : S.pins.length ? 'This is the last part' : 'Follow your dark line on the map'}</span></div>${ph ? `<button class="tphoto big small" data-t="photo" data-id="${l.pin.id}" data-bg="${l.pin.photo}" aria-label="See your photo"></button>` : ''}<button class="btn secondary round tap" data-t="stopback" aria-label="Stop">${X.icon('x')}</button></div>${w || l && l.maybe ? `<button class="second btn secondary wide tap" data-t="here" data-id="${l.pin ? l.pin.id : ''}"><span class="t">I am at ${l.done ? 'my start' : l.next.replace('your', 'my')}</span></button>` : ''}${l && l.done || !W.on && !S.pins.some(p => p.photo) ? '' : `<button class="second btn secondary wide tap" data-t="camera"><span class="t">Show the arrow on my camera</span></button>`}${l && !l.done && inCity(S.pts[0]) ? pick('same') : ''}`;
     if (html !== lastText) { bar.innerHTML = html; lastText = html; paintPics(); } bar.hidden = false;
   } else { bar.hidden = true; lastText = ''; }
-  aim(); if (view) scene(); if (X.tab() === 'trail') X.refresh();
+  cta(); aim(); if (view) scene(); if (X.tab() === 'trail') X.refresh();
+}
+// One white button at a time: it is always the next thing to do.
+export function cta() {
+  const dock = $('#tdock'), b = $('#arcam'); if (!dock || !b) return; const goal = X.goal(), back = S && S.state === 'back', on = S && S.state === 'out', next = !!goal || !!back;
+  dock.hidden = !!goal && goal.by === 'drive'; b.hidden = !!busy; $('#tdrop').hidden = !!back; $('#tchip').hidden = !S || !!busy || next;
+  const home = next || !on || !!busy || !S.pins.length && D < 30 && away() < 30; $('#tback').hidden = home; dock.classList.toggle('duo', !home);
+  const room = (Math.min(320, innerWidth - 96) - 158) / 8.5, name = goal && !goal.trail ? goal.name : '', say = back || goal && goal.trail ? 'Guide me to my start' : !goal ? 'Guide me' : name.length <= room ? `Guide me to ${name}` : 'Guide me there';
+  const html = X.icon('guide') + `<span class="t">${X.esc(say)}</span>`; if (b.dataset.say !== say) { b.dataset.say = say; b.innerHTML = html; }
+  b.className = 'btn tap ' + (next ? 'primary' : 'secondary'); $('#tdrop').className = 'btn tap ' + (home && !next ? 'primary' : 'secondary') + ($('#tdrop').classList.contains('ask') ? ' ask' : '');
 }
 const paintPics = () => document.querySelectorAll('[data-bg]').forEach(e => pic(e.dataset.bg).then(u => { if (u) e.style.backgroundImage = `url(${u})`; }));
 
@@ -229,6 +238,7 @@ function halt() { if (stream) stream.getTracks().forEach(t => t.stop()); stream 
 function closeCamera() { if (!view) return; view = null; step = ''; halt(); $('#ar').hidden = true; $('#ar').className = ''; document.body.classList.remove('ar'); const m = X.map(); if (m) { m.resize(); m.jumpTo({ bearing: 0, zoom: Math.min(m.getZoom(), 16) }); X.turned(); } paint(); }
 const bump = () => { idle = Date.now(); };
 function scene() {
+  choices(); if (step === 'pick') { say('Where to?', X.me() ? 'Choose a place' : X.gpsError() || 'Finding you…'); $('#shoot').hidden = $('#arthumb').hidden = $('#arrow').hidden = $('#aside').hidden = $('#ghost').hidden = true; return; }
   const b = $('#shoot'), t = $('#arthumb'), l = step === 'route' ? X.ahead() : step === 'back' ? lead() : null;
   b.hidden = step !== 'around'; b.querySelector('span').textContent = 'Take photo'; if (step === 'around' && cam == null) say('Turn around', 'Point the camera where you came from');
   if (l && l.done) { if (step === 'route') say('You are there', l.text); else say('You made it', 'This is your start'); t.hidden = true; $('#arrow').hidden = $('#aside').hidden = true; return; }
@@ -260,7 +270,15 @@ async function wipe() { W.on = false; W.todo = []; W.ref = null;  if (S) for (co
 function stale() { const l = S && S.pts[S.pts.length - 1]; if (!active() || !l || Date.now() - Math.max(l[2], W.fix ? W.fix.t : 0) < 3 * 3600000) return; if (S.rel) { S.rel = false; blank.on = true; blank(); } S.state = 'kept'; W.on = false; near = null; save(); paint(); X.toast('Your earlier trail is finished. Drop a pin to start a new one.'); }
 export const again = () => { if (W.on) W.fresh = true; };
 export async function reset() { closeCamera(); await wipe(); W.fix = null; W.n = 0; reached.clear(); paint(); }
-export const route = () => openCamera('route');
+export const route = () => openCamera(S && S.state === 'back' && S.by !== 'streets' ? 'back' : 'route');
+// The round camera button with no route: on the way back it shows the arrow at once, otherwise you choose
+export const camera = () => openCamera(S && S.state === 'back' ? S.by === 'streets' ? 'route' : 'back' : 'pick');
+let spots = [];
+function choices() {
+  const e = $('#arpick'); e.hidden = step !== 'pick'; if (e.hidden) { e.innerHTML = choices.was = ''; return; }
+  spots = X.spots(); const chip = (t, i, name, far = '') => `<button class="gl2 tap" data-t="${t}" data-i="${i}">${X.icon(t === 'togo' ? spots[i].icon : t === 'tostart' ? 'pin' : 'find')}<span class="t">${X.esc(name)}${far ? ` <small>${far}</small>` : ''}</span></button>`;
+  const html = (S && S.pts.length ? chip('tostart', 0, 'My start', X.me() ? X.far(away()) : '') : '') + spots.map((s, i) => chip('togo', i, s.short || s.name, s.far)).join('') + chip('tofind', 0, 'Another place'); if (html !== choices.was) e.innerHTML = choices.was = html;
+}
 
 const DO = {
   drop, open() { X.open('trail'); }, camera() { openCamera('back'); }, addphoto() { S.shot = S.pins[S.pins.length - 1].id; S.want = ((heard() ?? cam ?? 0) + 180) % 360; openCamera('around'); },
@@ -277,14 +295,17 @@ const DO = {
   stop() { S.state = 'kept'; save(); paint(); X.open('trail'); }, stopback() { finish(); paint(); if (S.state === 'kept') X.open('trail'); },
   pin(e) { const i = S.pins.findIndex(p => p.id === e.dataset.id), p = S.pins[i]; if (!p) return; if (W.on && S.state === 'back') return X.sure({ title: `Are you at pin ${i + 1}?`, sub: 'The app will count from here.', yes: `I am at pin ${i + 1}`, calm: true, back: () => X.close(), run: () => DO.here(e) }); if (p.photo) return DO.photo(e); const m = X.map(); if (m) m.easeTo({ center: p.at, zoom: Math.max(m.getZoom(), 16) }); X.toast(`Pin ${i + 1}, right to about ${X.far(p.acc || 10)}`); },
   delete() { X.sure({ title: 'Delete this trail?', sub: 'Its pins and photos will be gone too.', back: () => X.open('trail'), run: () => wipe().then(() => { paint(); X.close(); X.toast('Trail deleted'); }) }); },
+  togo(e) { const s = spots[+e.dataset.i]; if (!s) return; step = 'route'; say.h = ''; X.goto(s); scene(); aim(); },
+  async tostart() { step = 'route'; say.h = ''; scene(); await DO.back(); if (!view) return; step = S && S.by === 'streets' ? 'route' : 'back'; scene(); aim(); },
+  tofind() { closeCamera(); X.search(); },
   shoot, exit: closeCamera, ghost() { ghost = !ghost; bump(); scene(); },
   light() { bump(); const tr = stream && stream.getVideoTracks()[0]; if (!tr) return; DO.lit = !DO.lit; tr.applyConstraints({ advanced: [{ torch: DO.lit }] }).then(() => $('#light').classList.toggle('on', DO.lit)).catch(() => { $('#light').hidden = true; }); },
   async photo(e) { const i = S.pins.findIndex(p => p.id === e.dataset.id), u = i < 0 ? null : await pic(S.pins[i].photo); if (!u) return; $('#big').innerHTML = `<img src="${u}" alt="Photo ${i + 1}"><button class="btn secondary round tap" data-t="hide" aria-label="Close">${X.icon('x')}</button><p>Pin ${i + 1}, ${X.far(S.pins[i].s)} from your start</p>`; $('#big').hidden = false; }, hide() { $('#big').hidden = true; }
 };
 export async function init(ctx) {
   X = ctx; const add = (t, id, html = '', c = '') => { let e = document.getElementById(id); if (!e) { e = document.createElement(t); e.id = id; document.body.append(e); } e.innerHTML = html; if (c) e.className = c; return e; };
-  add('div', 'tdock', '<button id="tchip" class="btn secondary small tap" data-t="open" hidden></button><button id="tback" class="btn primary tap" data-t="back" hidden><span class="t">Take me back</span></button><button id="tdrop" class="btn primary tap" data-t="drop"></button>'); add('div', 'tbar').hidden = true; add('div', 'big').hidden = true;
-  add('div', 'ar', `<video playsinline muted autoplay></video><div id="nocam"><b>No camera</b><span id="camwhy"></span></div><img id="ghost" alt="" hidden><div id="arrow" hidden><svg viewBox="0 0 200 260"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><g stroke="#fff" stroke-width="34"><path d="M40 90 100 32l60 58M40 160l60-58 60 58M40 230l60-58 60 58"/></g><g stroke="#000d33" stroke-width="21"><path d="M40 90 100 32l60 58M40 160l60-58 60 58M40 230l60-58 60 58"/></g></g></svg></div><div id="aside" hidden>${X.icon('arrow')}</div><div id="arsay" role="status"></div><button id="arx" class="round gl2 tap" data-t="exit" aria-label="Close camera">${X.icon('x')}</button><button id="light" class="round gl2 tap" data-t="light" hidden aria-label="Light">${X.icon('bolt')}</button><button id="arthumb" data-t="ghost" hidden aria-label="Lay your photo over the camera"><img alt=""><span></span></button><button id="shoot" data-t="shoot"><i>${X.icon('camera')}</i><span></span></button>`).hidden = true;
+  add('div', 'tdock', '<button id="tchip" class="btn secondary small tap" data-t="open" hidden></button><button id="tback" class="btn primary tap" data-t="back" hidden><span class="t">Take me back</span></button><button id="arcam" class="btn secondary tap" data-do="ar"></button><button id="tdrop" class="btn primary tap" data-t="drop"></button>'); add('div', 'tbar').hidden = true; add('div', 'big').hidden = true;
+  add('div', 'ar', `<video playsinline muted autoplay></video><div id="nocam"><b>No camera</b><span id="camwhy"></span></div><img id="ghost" alt="" hidden><div id="arrow" hidden><svg viewBox="0 0 200 260"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><g stroke="#fff" stroke-width="34"><path d="M40 90 100 32l60 58M40 160l60-58 60 58M40 230l60-58 60 58"/></g><g stroke="#000d33" stroke-width="21"><path d="M40 90 100 32l60 58M40 160l60-58 60 58M40 230l60-58 60 58"/></g></g></svg></div><div id="aside" hidden>${X.icon('arrow')}</div><div id="arsay" role="status"></div><button id="arx" class="round gl2 tap" data-t="exit" aria-label="Close camera">${X.icon('x')}</button><button id="light" class="round gl2 tap" data-t="light" hidden aria-label="Light">${X.icon('bolt')}</button><button id="arthumb" data-t="ghost" hidden aria-label="Lay your photo over the camera"><img alt=""><span></span></button><div id="arpick" hidden></div><button id="shoot" data-t="shoot"><i>${X.icon('camera')}</i><span></span></button>`).hidden = true;
   video = $('#ar video'); video.muted = true; video.setAttribute('playsinline', '');
   document.addEventListener('click', e => { const t = e.target.closest('[data-t]'); if (t) { e.stopPropagation(); DO[t.dataset.t](t); } });
   document.addEventListener('visibilitychange', () => {

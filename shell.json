@@ -1,5 +1,5 @@
 {
- "version": "424ad9faa8",
+ "version": "30e785ed4d",
  "files": [
   {
    "path": "index.html",
@@ -7,11 +7,11 @@
   },
   {
    "path": "styles.css",
-   "sha256": "e4f17c290ecadc187d06d962c5906f745a9d64090a6b85dfded1f0ac2414312c"
+   "sha256": "fe8750df276ae89def289d51a17ae1d8561aeb1ad571646d93a9f995acb01943"
   },
   {
    "path": "app.js",
-   "sha256": "efe644b86db9227b9f6960a2bf6967d456c81545db831ac066f42adfe400099b"
+   "sha256": "d16c5df83ee92584eec7ba90dcd51ca02a20711462252537d965b5d6b33e85b8"
   },
   {
    "path": "store.js",
@@ -23,7 +23,7 @@
   },
   {
    "path": "trail.js",
-   "sha256": "c6e24f1529aa3c1bf485d53d024341778ff34d40fcfdb55c02c89ce86ce84acb"
+   "sha256": "02c2a8d46252d4c54cb8f8addab34bf3ad36eb9ad8b0973d249cf767f0c4c2c5"
   },
   {
    "path": "steps.js",

@@ -72,7 +72,7 @@ h1,h2,h3,p{margin:0}
 /* message */
 #toast{position:fixed;z-index:9;left:50%;bottom:calc(var(--tabs) + var(--b) + 78px);transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);padding:12px 20px;border-radius:24px;background:var(--navy);color:var(--white);font:500 15px/20px var(--font);box-shadow:0 8px 24px rgb(0 0 0/.28)}
 body.open #toast,body.placing #toast,body:has(#tdock:not([hidden])):not(:has(#guide:not([hidden]))) #toast{bottom:auto;top:calc(var(--t) + 66px)}
-body.open #tools,body.placing #tools,body.open #guide,body.placing #guide,body.open #tbar,body.ar #tbar,body.open #tdock,body.placing #tdock,body.ar #tdock,body:has(#guide:not([hidden])) #tdock{display:none}
+body.open #tools,body.placing #tools,body.open #guide,body.placing #guide,body.open #tbar,body.ar #tbar,body.open #tdock,body.placing #tdock,body.ar #tdock{display:none}
 
 /* first visit */
 #install{position:fixed;z-index:20;inset:0;background:var(--page);overflow:auto;padding:calc(var(--t) + 32px) 20px calc(var(--b) + 20px)}#install>div{max-width:420px;margin:auto;text-align:center}#install img{border-radius:17px}#install h1{font:600 22px/28px var(--font);margin-top:14px}#install ol{list-style:none;padding:0;margin:18px 0 6px}#install li{display:flex;align-items:center;gap:14px;text-align:left;margin-bottom:8px;padding:12px;border-radius:24px;background:var(--white);box-shadow:0 1px 4px rgb(0 0 0/.04)}#install li p{flex:1}#install li b{display:block;font:600 13px/19px var(--font);color:var(--quiet)}.art{flex:none;width:112px}.art svg{stroke:none}
@@ -134,3 +134,11 @@ body.low .btn.ring{color:#000d33}
 /* one line of choices that slides, so the list starts higher */
 .choices.line{flex-wrap:nowrap;overflow-x:auto;margin:0 -16px 8px;padding:4px 16px;scrollbar-width:none;overscroll-behavior-x:contain}.choices.line::-webkit-scrollbar{display:none}.choices.line .btn{flex:none}
 #guide .modes button{padding:0 4px;min-width:0}@media (max-width:374px){#guide .modes button svg{display:none}}
+/* choosing where to go, on the camera */
+#arpick{position:absolute;left:0;right:0;bottom:0;display:flex;flex-wrap:wrap;justify-content:center;align-content:flex-start;gap:8px;max-height:66%;overflow:auto;padding:16px calc(var(--r) + 14px) 16px calc(var(--l) + 14px)}#arpick[hidden]{display:none}#arpick button{display:flex;align-items:center;gap:8px;max-width:100%;height:46px;padding:0 16px 0 13px;border-radius:var(--round);color:#fff;font:600 15px/1 var(--font)}#arpick svg{flex:none;width:20px;height:20px}#arpick .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:22px;text-box:normal}#arpick .gl2{background-color:rgb(8 14 32/.55)}#arpick small{font:500 13px/20px var(--font);opacity:.85;margin-left:3px}
+@media (orientation:landscape) and (max-height:560px){#tools #north{position:absolute;right:50px;top:0}}
+#arcam{width:100%;box-shadow:var(--lift)}#tdock.duo{grid-template-columns:1fr 1fr}#tdock.duo #tchip,#tdock.duo #tback{grid-column:1/-1}#tdock.duo #arcam,#tdock.duo #tdrop{padding:0 8px}
+body:has(#guide:not([hidden])):has(#tdock:not([hidden])):not(.open):not(.placing):not(.ar) #toast{top:auto;bottom:calc(var(--tabs) + var(--b) + 134px)}
+@media (max-width:374px){#tdock.duo #arcam svg,#tdock.duo #tdrop svg{display:none}}
+@media (orientation:landscape) and (max-height:560px){body:has(#guide:not([hidden])) #tdock,body:has(#tbar:not([hidden])) #tdock{left:calc(var(--l) + 388px)}}
+@media (max-height:600px){body:has(#guide:not([hidden])) #tdrop{display:none}}
