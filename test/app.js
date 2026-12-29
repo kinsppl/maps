@@ -22,6 +22,7 @@ const P = {
   phone: '<path d="M6 4h3l1.500 4-2 1.500a11 11 0 0 0 6 6l1.500-2 4 1.500v3a2 2 0 0 1-2 2A15 15 0 0 1 4 6a2 2 0 0 1 2-2Z"/>',
   reset: '<path d="M4 4v5.500h5.500"/><path d="M4.600 9.500A8.200 8.200 0 1 1 3.800 13.500"/>',
   saved: '<path d="M6 10.500l4.200 4.200L18.500 6.400"/><path d="M5 19.500h14" stroke="currentColor" class="base"/>',
+  rest: '<circle cx="12" cy="12" r="9.500" opacity=".35"/><path d="M12 2.500a9.500 9.500 0 1 1-9.500 9.500"/><path d="M12 7.500v8.500m-3.500-3.500 3.500 3.500 3.500-3.500"/>',
   save: '<path d="M12 4v11m0 0 4-4m-4 4-4-4M5 19h14"/>',
   near: '<path d="M20 4 4 11l7 2 2 7z"/>',
   guide: '<path d="M3 7.5V5a2 2 0 0 1 2-2h2.500M16.500 3H19a2 2 0 0 1 2 2v2.500M21 16.500V19a2 2 0 0 1-2 2h-2.500M7.500 21H5a2 2 0 0 1-2-2v-2.500M12 17V7.500M8 11.300l4-4 4 4"/>',
@@ -140,7 +141,7 @@ async function showCity(c, keepView) {
   map.addControl(new maplibregl.AttributionControl({ compact: true }), 'top-left');
   map.addControl(new maplibregl.ScaleControl({ unit: CITY[c].miles ? 'imperial' : 'metric' }), 'top-left');
   map.on('dragstart', () => { follow = false; turnWith = false; turned(); });
-  map.on('error', e => { if (/missing map piece/.test(e.error && e.error.message)) { S.loadPack(c).then(pill); } });
+  map.on('error', e => { if (/missing map piece/.test(e.error && e.error.message)) { S.loadPack(c).then(pill).then(heal); } });
   map.on('click', e => {
     if (placing) return;
     if (ruler) { ruler.push(e.lngLat.toArray()); return drawRuler(); }
@@ -389,8 +390,9 @@ const VIEWS = {
       const s = S.packs[c], m = s.active || s.pending, total = (s.pending || s.active || {}).total || CITY[c].mb * 1e6, pct = Math.min(100, Math.round(s.done / total * 100));
       const why = { network: 'No internet. Your progress is saved.', full: `Not enough space. Free up about ${mb(Math.max(total - s.done, 0) * 1.1)} on your phone.`, damaged: 'Some files arrived damaged. Try again to replace them.', storage: 'Your phone refused to save the map. Try again.' }[s.error] || '';
       const line = { none: `${mb(total)} on your phone`, paused: `Stopped at ${pct}%`, loading: `Downloading ${pct}%`, checking: 'Checking every file…', ready: `Offline Ready · ${mb(m ? m.total : 0)} · map from ${m ? day(m.version) : ''}`, broken: 'Some files are missing' }[s.state];
-      const btn = { none: `Download ${CITY[c].name}`, paused: 'Continue', broken: 'Repair', loading: '', checking: '', ready: updates[c] ? 'Update map' : '' }[s.state];
-      return `<div class="panel" data-pack="${c}"><div class="who"><span><b>${CITY[c].name}</b><small class="${s.state === 'ready' ? 'ok' : ['broken', 'paused'].includes(s.state) ? 'bad' : ''}">${line}</small></span>${s.state === 'ready' ? `<i class="okay tag good">${icon('tick')}</i>` : ''}</div>${['loading', 'paused'].includes(s.state) ? `<div class="bar"><div style="width:${pct}%"></div></div>` : ''}${why ? `<p class="soft bad">${why}</p>` : ''}${btn ? `<button class="main btn ${s.state === 'broken' ? 'warning' : 'primary'} wide tap" data-do="download" data-c="${c}"><span class="t">${btn}</span></button>` : ''}${s.state === 'ready' ? `<button class="second btn secondary wide tap" data-do="recheck" data-c="${c}"><span class="t">Check the files again</span></button><button class="second btn secondary wide tap" data-do="file" data-c="${c}"><span class="t">${filed[c] === undefined ? 'Save this map to Files' : typeof filed[c] === 'number' ? `Preparing the file ${filed[c]}%` : 'File ready. Tap to save it'}</span></button>` : ''}</div>`;
+      const tell = { none: 'Download it once. Then it works with no internet.', paused: 'What you already have is saved.', broken: small(s) ? 'The app downloads them by itself when you have internet.' : `About ${mb(total - s.done)} is missing. Use Wi-Fi if you can.` }[s.state] || '';
+      const btn = { none: `Download ${CITY[c].name}`, paused: 'Download the rest', broken: 'Download the rest', loading: '', checking: '', ready: updates[c] ? 'Update map' : '' }[s.state];
+      return `<div class="panel" data-pack="${c}"><div class="who"><span><b>${CITY[c].name}</b><small class="${s.state === 'ready' ? 'ok' : ['broken', 'paused'].includes(s.state) ? 'bad' : ''}">${line}</small></span>${s.state === 'ready' ? `<i class="okay tag good">${icon('tick')}</i>` : ''}</div>${['loading', 'paused'].includes(s.state) ? `<div class="bar"><div style="width:${pct}%"></div></div>` : ''}${why ? `<p class="soft bad">${why}</p>` : tell ? `<p class="soft">${tell}</p>` : ''}${btn ? `<button class="main btn primary wide tap" data-do="download" data-c="${c}"><span class="t">${btn}</span></button>` : ''}${s.state === 'ready' ? `<button class="second btn secondary wide tap" data-do="recheck" data-c="${c}"><span class="t">Check the files again</span></button><button class="second btn secondary wide tap" data-do="file" data-c="${c}"><span class="t">${filed[c] === undefined ? 'Save this map to Files' : typeof filed[c] === 'number' ? `Preparing the file ${filed[c]}%` : 'File ready. Tap to save it'}</span></button>` : ''}</div>`;
     }).join('');
     return sheetHead(all ? 'Offline Ready' : 'Get ready for offline', all ? 'Everything is saved and checked' : 'Use Wi-Fi and keep the app open') +
       `<div class="panel"><div class="who"><span><b>The app</b><small class="${appOk.ok ? 'ok' : ''}">${appOk.ok ? 'Offline Ready' : { saving: 'Saving…', missing: 'Some files are missing. Open the app once with internet.', unsupported: 'This browser cannot save the app.' }[appOk.why]}</small></span>${appOk.ok ? `<i class="okay tag good">${icon('tick')}</i>` : ''}</div></div>` + packs +
@@ -438,7 +440,7 @@ function tabs() { const on = { place: 'places', form: 'places', spot: 'help', co
 function pill() {
   const s = S.packs[city].state, e = $('#pill'), ok = s === 'ready' && appOk.ok;
   e.className = 'gl1 tap' + (ok ? ' ok' : ''); if (ok) e.setAttribute('aria-label', 'Offline Ready'); else e.removeAttribute('aria-label');
-  e.innerHTML = ok ? icon('saved') : (['none', 'paused', 'broken'].includes(s) ? icon('save') : '') + '<span class="t">' + { none: 'Not downloaded', loading: 'Downloading', checking: 'Checking', paused: 'Not finished', broken: 'Needs repair', ready: 'Saving app' }[s] + '</span>';
+  e.innerHTML = ok ? icon('saved') : '<span class="t">' + { none: 'Not downloaded', loading: 'Downloading', checking: 'Checking', paused: 'Not finished', broken: 'Not finished', ready: 'Saving app' }[s] + '</span>' + (s === 'none' ? icon('save') : ['paused', 'broken'].includes(s) ? icon('rest') : '');
 }
 
 /* ---------- adding a place ---------- */
@@ -508,10 +510,21 @@ const DO = {
   removec(e) { const p = byId('contacts', e.dataset.id); sure({ on: 'contacts', title: 'Delete this contact?', sub: `${p.name} will be removed from this app.`, back: () => open('contactForm', { ...p }), run() { mine.contacts = mine.contacts.filter(x => x.id !== p.id); saveMine(); open('contacts'); toast('Contact deleted'); } }); },
   export: exportMine, import() { $('#file').click(); },
   async download(e) { const c = e.dataset.c; const had = S.packs[c].active; await S.download(c, refresh); kept = await S.keepStorage(); if (S.packs[c].state === 'ready') { delete updates[c]; if (c === city || !S.packs[city].active) { const t = tab; await showCity(c); if (t) open(t); } } refresh(); },
-  recheck(e) { S.recheck(e.dataset.c, refresh); },
+  recheck(e) { S.recheck(e.dataset.c, refresh).then(heal); },
   agree() { mine.agreed = { v: V, at: new Date().toISOString() }; saveMine(); $('#intro').hidden = true; $('#intro section').innerHTML = ''; },
   browser() { mine.browser = true; saveMine(); $('#install').hidden = true; }
 };
+// A saved map that lost a few files gets them back by itself. A big part, or a newer map, waits for a tap so it never uses a lot of mobile data unasked.
+const small = s => !!s.active && s.active.total - s.done <= 20e6, healed = {};
+async function heal() {
+  if (!navigator.onLine) return;
+  for (const c of Object.keys(CITY)) {
+    const s = S.packs[c]; if (!s || s.state !== 'broken' || !small(s) || Date.now() - (healed[c] || 0) < 60000) continue; healed[c] = Date.now();
+    const m = await S.remoteManifest(c).catch(() => null); if (!m || m.version !== s.active.version) continue;
+    const v = c === city && map && [map.getCenter(), map.getZoom(), map.getBearing()]; await DO.download({ dataset: { c } }); if (v && c === city && map) map.jumpTo({ center: v[0], zoom: v[1], bearing: v[2] });
+  }
+}
+addEventListener('online', () => setTimeout(heal, 1500));
 // The Revival Cape: saved with the app, so it is on the map online and offline. Gone on a walk or a route, and in low power.
 // The Revival Cape sheet is the real website. With no internet it is the copy saved with the app.
 const CAPE = 'https://kinsppl.github.io/bluejesus/?from=map';
@@ -602,7 +615,7 @@ function installGuide() {
   kept = await S.keepStorage();
   if ('serviceWorker' in navigator) { try { await navigator.serviceWorker.register('sw.js'); } catch {} }
   for (let i = 0; i < 40 && !(appOk = await S.checkApp()).ok; i++) await new Promise(r => setTimeout(r, i < 10 ? 500 : 3000));
-  refresh();
+  refresh(); heal();
   if (navigator.onLine) for (const c of Object.keys(CITY)) { const a = S.packs[c].active; if (a) S.remoteManifest(c).then(m => { if (m.version > a.version) { updates[c] = 1; refresh(); } }).catch(() => {}); }
 })();
 setInterval(() => { if (target) drawGuide(); }, 30000);

@@ -150,4 +150,4 @@ body:has(#guide:not([hidden])):has(#tdock:not([hidden])):not(.open):not(.placing
 /* a message you can take back */
 #toast.act{display:flex;align-items:center;gap:14px;padding:6px 6px 6px 20px}#toast.act[hidden]{display:none}#toast button{height:44px;padding:0 18px;border:0;border-radius:22px;background:rgb(127 134 152/.22);color:inherit;font:600 15px/1 var(--font)}
 @media (orientation:landscape) and (max-height:560px){#tools #clear{position:absolute;right:50px;top:50px}}
-#pill:has(svg) .t::before{display:none}
+@media (max-width:374px){#pill:not(.ok){padding:0 8px;gap:3px}#pill:not(.ok) svg{width:15px;height:15px}}
