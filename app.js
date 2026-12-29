@@ -6,8 +6,8 @@ import * as T from './trail.js';
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const CITY = {
-  toronto: { name: 'Toronto', centre: [-79.383, 43.653], bounds: [-79.80, 43.40, -78.90, 44.10], miles: false, mb: 111 },
-  dallas: { name: 'Dallas', centre: [-96.797, 32.777], bounds: [-97.55, 32.50, -96.38, 33.25], miles: true, mb: 183 }
+  toronto: { name: 'Toronto', centre: [-79.383, 43.653], bounds: [-79.80, 43.40, -78.90, 44.10], miles: false, mb: 62 },
+  dallas: { name: 'Dallas', centre: [-96.797, 32.777], bounds: [-97.55, 32.50, -96.38, 33.25], miles: true, mb: 89 }
 };
 const P = {
   home: '<path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>',
@@ -142,7 +142,7 @@ async function showCity(c, keepView) {
   map.on('rotate', turned); map.on('rotatestart', e => { if (e.originalEvent) turnWith = false; }); turned();
   map.addControl(new maplibregl.AttributionControl({ compact: true }), 'top-left');
   map.addControl(new maplibregl.ScaleControl({ unit: CITY[c].miles ? 'imperial' : 'metric' }), 'top-left');
-  map.on('dragstart', () => { follow = false; turnWith = false; turned(); });
+  map.on('dragstart', () => { auto = follow = false; turnWith = false; turned(); });
   map.on('error', e => { if (/missing map piece/.test(e.error && e.error.message)) { S.loadPack(c).then(pill).then(heal); } });
   map.on('click', e => {
     if (placing) return;
@@ -151,7 +151,7 @@ async function showCity(c, keepView) {
     if (f) open('spot', help[f.properties.i]);
   });
   map.on('load', () => { drawHelp(); drawMe(); drawGuide(); drawFlood(); T.draw(); });
-  drawPins(); pill();
+  drawPins(); pill(); if (follow && me && inside(c, me.at)) goMe();
 }
 function drawPins() {
   pins.forEach(p => p.remove()); pins = [];
@@ -215,6 +215,8 @@ function drawRuler() {
 }
 
 /* ---------- where I am ---------- */
+// The map opens where the person is. It stops following once the place is good, or as soon as they do something else.
+let auto = false; const here = () => { auto = Date.now(); follow = true; startGps(); };
 function startGps() {
   if (!navigator.geolocation) { gpsError = 'This phone does not share its location.'; return refresh(); }
   if (watch !== null) { if (startGps.timer) clearInterval(watch); else navigator.geolocation.clearWatch(watch); } startGps.timer = !!mine.low;
@@ -223,11 +225,11 @@ function startGps() {
     if (!T.fix({ at: [p.coords.longitude, p.coords.latitude], acc: p.coords.accuracy, t: p.timestamp })) return;
     const first = !me, now = steady(me, { at: [p.coords.longitude, p.coords.latitude], acc: p.coords.accuracy, t: p.timestamp, speed: p.coords.speed }, metres); if (!now) return; me = now; gpsError = null;
     if (!mine.gps) { mine.gps = true; saveMine(); }
-    drawMe(); if (follow) goMe(first); onTrip(); drawGuide(); T.gps(); if (['go', 'help', 'steps'].includes(tab)) refresh();
+    drawMe(); if (follow) goMe(first && !auto); if (auto && map && (me.acc <= 60 || Date.now() - auto > 12000)) { auto = false; if (me.rough) goMe(); follow = false; } onTrip(); drawGuide(); T.gps(); if (['go', 'help', 'steps'].includes(tab)) refresh();
   }, lost = e => {
     gpsError = e.code === 1 ? 'Location is off for this app. Turn it on in Settings, Privacy & Security, Location Services, Safari Websites.' : 'No GPS signal yet. Move near a window or go outside.';
     if (e.code === 1) { mine.gps = false; saveMine(); }
-    if (follow || tab === 'go') { toast(gpsError); refresh(); } drawGuide();
+    if (follow && !auto || tab === 'go') { toast(gpsError); refresh(); } if (e.code === 1) auto = follow = false; drawGuide();
   };
   if (mine.low) { const once = () => navigator.geolocation.getCurrentPosition(got, lost, { enableHighAccuracy: true, maximumAge: 5000, timeout: 25000 }); once(); watch = setInterval(() => { if (!document.hidden) once(); }, 30000); }
   else watch = navigator.geolocation.watchPosition(got, lost, { enableHighAccuracy: true, maximumAge: 0, timeout: 30000 });
@@ -237,12 +239,13 @@ async function goMe(announce) {
   if (!inside(city, me.at)) {
     const other = Object.keys(CITY).find(c => inside(c, me.at));
     follow = false;
-    if (!other) return toast('You are outside both saved maps.');
-    if (!S.mapOf(other) && !navigator.onLine) return toast(`You are in ${CITY[other].name}. Download that map first.`);
-    await showCity(other); if (!map) return;
+    if (!other) return auto ? undefined : toast('You are outside both saved maps.');
+    if (!S.mapOf(other) && !navigator.onLine) return auto ? undefined : toast(`You are in ${CITY[other].name}. Download that map first.`);
+    await showCity(other); if (tab === 'get') refresh();
   }
+  if (!map) return;
   move({ center: me.at, zoom: Math.max(map.getZoom(), 15), padding: pad() });
-  if (me.rough) toast(`Your phone shares only a wide area, about ${far(me.acc)}. Turn on Precise Location: Settings, Privacy & Security, Location Services, Safari Websites.`, 12000);
+  if (me.rough && !auto) toast(`Your phone shares only a wide area, about ${far(me.acc)}. Turn on Precise Location: Settings, Privacy & Security, Location Services, Safari Websites.`, 12000);
   else if (announce) toast(me.acc > 60 ? `Only accurate to about ${far(me.acc)} right now. Go outside or near a window.` : `Accurate to about ${far(me.acc)}. Tap again to turn the map with you.`);
 }
 const pad = () => { const s = $('#sheet'); if (s.hidden) return { top: 0, bottom: 0, left: 0, right: 0 }; const land = innerWidth > innerHeight && innerHeight < 560; return { top: 0, right: 0, left: land ? s.offsetWidth : 0, bottom: land ? 0 : s.offsetHeight }; };
@@ -319,7 +322,24 @@ function guide(name, at, trail) {
 const alone = !!navigator.standalone || matchMedia('(display-mode: standalone)').matches, UA = navigator.userAgent, IPAD = /iPad/.test(UA) || /Macintosh/.test(UA) && navigator.maxTouchPoints > 1, IOS = IPAD || /iPhone|iPod/.test(UA);
 const PHONE = IPAD ? 'iPad' : 'iPhone', BROWSER = /CriOS/.test(UA) ? 'Chrome' : /FxiOS/.test(UA) ? 'Firefox' : /EdgiOS/.test(UA) ? 'Edge' : 'Safari';
 const ART = { share: '<svg viewBox="0 0 120 64"><rect width="120" height="64" rx="14" fill="#eaecf0"/><rect x="44" y="12" width="32" height="40" rx="9" fill="#fff"/><g fill="none" stroke="#1570ef" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round"><path d="M60 35V20m0 0-4.500 4.500M60 20l4.500 4.500"/><path d="M55 29h-2v13h14V29h-2"/></g></svg>', add: '<svg viewBox="0 0 120 64"><rect width="120" height="64" rx="14" fill="#eaecf0"/><rect x="8" y="19" width="104" height="26" rx="8" fill="#fff"/><text x="15" y="35.500" font-size="8" font-family="-apple-system,Helvetica,Arial" fill="#000d33">Add to Home Screen</text><g fill="none" stroke="#000d33" stroke-width="1.500" stroke-linecap="round"><rect x="98" y="27" width="10" height="10" rx="2.500"/><path d="M103 29.500v5M100.500 32h5"/></g></svg>', tap: '<svg viewBox="0 0 120 64"><rect width="120" height="64" rx="14" fill="#eaecf0"/><g fill="#d0d5dd"><rect x="14" y="19" width="26" height="26" rx="7"/><rect x="80" y="19" width="26" height="26" rx="7"/></g><image href="icons/icon-180.png" x="45" y="16" width="30" height="30"/><rect x="45" y="16" width="30" height="30" rx="7" fill="none"/></svg>' };
-let keepC = 'toronto'; // the city whose Download button was tapped
+// Plays while the map downloads: one small phone, three steps, about ten seconds
+function lesson() {
+  if (mine.low || matchMedia('(prefers-reduced-motion: reduce)').matches) return '<p class="soft">Next, put it on your Home Screen:</p><ol class="home">' + [['share', 'Tap Share. On newer iPhones, tap ••• first.'], ['add', 'Tap Add to Home Screen, then Add.'], ['tap', 'Open it like an app. It works with no internet.']].map(([k, t], i) => `<li><div class="art">${ART[k]}</div><p><b>${i + 1}</b>${t}</p></li>`).join('') + '</ol>';
+  const row = (y, t, c = '') => `<rect class="${c}" x="74" y="${y}" width="210" height="39" rx="12" fill="#fff"/><text x="88" y="${y + 24.5}" font-size="14" fill="${c ? '#000d33' : '#8a93a8'}" font-weight="${c ? 600 : 500}">${t}</text>`, finger = n => `<g class="fg f${n}"><circle class="tp" r="16" fill="none" stroke="#ff2f9e" stroke-width="3"/><circle r="13" fill="#fff" stroke="#000d33" stroke-width="2"/></g>`;
+  const say = [['Next: tap Share', 'On newer iPhones, tap ••• first.'], ['Tap Add to Home Screen', 'You may need to scroll down.'], ['Open it like an app', 'It works with no internet.']];
+  return `<div class="lesson"><svg viewBox="0 0 358 200" aria-hidden="true"><defs><clipPath id="lp"><rect x="63" y="-40" width="232" height="223" rx="25"/></clipPath><clipPath id="li"><rect x="132" y="107" width="42" height="42" rx="10"/></clipPath></defs><rect width="358" height="200" fill="#e6e9f1"/>
+    <g class="sc"><rect x="61" y="-40" width="236" height="225" rx="27" fill="#fff" stroke="#0c1020" stroke-width="4"/><g fill="#dfe3ec"><rect x="79" y="15" width="165" height="9" rx="4.500"/><rect x="79" y="38" width="125" height="9" rx="4.500"/><rect x="79" y="61" width="150" height="9" rx="4.500"/></g><rect x="72" y="116" width="214" height="45" rx="22.500" fill="#f1f3f8" stroke="#cfd5e2"/><text x="88" y="143" font-size="12" fill="#667085">maps.bluejesus.design</text><g fill="none" stroke="#1570ef" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round"><path d="M263 143v-15m0 0-5 5m5-5 5 5"/><path d="M258 137h-4v14h18v-14h-4"/></g>${finger(1)}</g>
+    <g class="sc s2"><rect x="61" y="-40" width="236" height="225" rx="27" fill="#fff" stroke="#0c1020" stroke-width="4"/><g clip-path="url(#lp)"><g class="up"><rect x="63" y="20" width="232" height="180" rx="20" fill="#f1f3f8"/>${row(33, 'Copy')}${row(79, 'Add to Favorites')}${row(125, 'Add to Home Screen', 'hit')}<g fill="none" stroke="#000d33" stroke-width="2" stroke-linecap="round"><rect x="253" y="135.500" width="18" height="18" rx="4.500"/><path d="M262 140.500v8m-4-4h8"/></g></g></g>${finger(2)}</g>
+    <g class="sc s3"><rect x="61" y="15" width="236" height="230" rx="27" fill="#23304f" stroke="#0c1020" stroke-width="4"/><g fill="#3b4a70">${[0, 1].map(r => [0, 1, 2, 3].map(c => r && c === 1 ? '' : `<rect x="${81 + c * 51}" y="${36 + r * 71}" width="42" height="42" rx="10"/>`).join('')).join('')}</g><g class="pop"><image href="icons/icon-180.png" x="132" y="107" width="42" height="42" clip-path="url(#li)"/></g><text class="nm" x="153" y="162" font-size="9.500" fill="#fff" text-anchor="middle">Offline Map</text></g></svg>
+    <div class="say">${say.map(([b, p], i) => `<p class="sc s${i + 1}"><b>${b}</b>${p}</p>`).join('')}</div><div class="dots" aria-hidden="true"><i></i><i class="s2"></i><i class="s3"></i></div></div>`;
+}
+// Asked at most twice: once after the map is saved and used, and once more the next time the app opens
+let used = 0, asked = false; const use = () => { if (Object.values(S.packs).some(p => p.state === 'ready')) used ||= Date.now(); };
+setInterval(() => {
+  if (!IOS || alone || asked || (mine.keep || 0) > 1) return; if (T.walking()) use();
+  if (!used || Date.now() - used < 4000 || tab || target || placing || ruler || !map || T.walking() || document.hidden || document.body.classList.contains('ar') || !$('#intro').hidden || !$('#toast').hidden) return;
+  asked = true; mine.keep = (mine.keep || 0) + 1; saveMine(); open('keep');
+}, 1000);
 const sheetHead = (t, sub) => `<header class="head"><div><h2>${esc(t)}</h2>${sub ? `<p>${esc(sub)}</p>` : ''}</div><button class="btn secondary round tap" data-do="close" aria-label="Close">${icon('x')}</button></header>`;
 const row = (o) => `<button class="row tap" ${o.attr}><i style="background:${o.color}">${icon(o.icon)}</i><span><b>${esc(o.title)}</b>${o.sub ? `<small>${esc(o.sub)}</small>` : ''}</span>${o.end ? `<em>${esc(o.end)}</em>` : ''}</button>`;
 const order = Object.keys(TYPE);
@@ -390,19 +410,25 @@ const VIEWS = {
     const p = view; return sheetHead(p.id ? 'Edit contact' : 'Add a contact') + `<form data-form="contact"><label class="lab">Name<input name="name" required maxlength="60" value="${esc(p.name)}" autocomplete="off"></label><label class="lab">Phone<input name="phone" required type="tel" maxlength="30" value="${esc(p.phone)}" autocomplete="off"></label><label class="lab">Note<input name="note" maxlength="200" value="${esc(p.note)}" autocomplete="off"></label>
       <label class="check"><input type="checkbox" name="away" ${p.away ? 'checked' : ''}><span>Lives out of town</span></label><button class="main btn primary wide tap"><span class="t">Save</span></button></form>${p.id ? `<button class="text btn secondary danger wide tap" data-do="removec" data-id="${esc(p.id)}"><span class="t">Delete this contact</span></button>` : ''}`;
   },
-  // Asked once, only when someone taps Download in the browser of an iPhone or iPad
+  get() {
+    const on = busyCity();
+    if (on) { const [pct, text] = amount(on); return sheetHead(`Downloading ${CITY[on].name}`) + `<div id="prog" data-c="${on}" aria-live="off"><div class="bar" role="progressbar" aria-label="Download" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><div style="width:${pct}%"></div></div><p><b>${pct}%</b><span>${text}</span></p></div>` + (IOS && !alone ? lesson() : '<p class="soft mid">You can close this and look around.</p>'); }
+    const list = [city, ...Object.keys(CITY).filter(c => c !== city)], bad = list.map(c => whyNot(S.packs[c], sizeOf(c))).find(Boolean);
+    return sheetHead('Download your map', 'Then it works with no internet') + (bad ? `<p class="soft bad">${bad}</p>` : '') + list.map((c, i) => `<button class="btn ${i ? 'second secondary' : 'main ring'} wide tap" data-do="download" data-c="${c}"><span class="t">${S.packs[c].state === 'none' ? `Download ${CITY[c].name} · ${mb(sizeOf(c))}` : `Download the rest of ${CITY[c].name}`}</span></button>`).join('') + '<p class="soft mid">Use Wi-Fi if you can.</p>';
+  },
+  // Later, in the browser of an iPhone or iPad, when the map is saved and has been used
   keep() {
-    return `<header class="head keep"><div><img src="icons/icon-180.png" alt="" width="64" height="64"><h2>Keep this map on your ${PHONE}</h2><p>${BROWSER} can delete it if you don't open it for 7 days. Your Home Screen keeps it.</p></div><button class="btn secondary round tap" data-do="close" aria-label="Close">${icon('x')}</button></header><button class="main btn primary wide tap" data-do="keephome"><span class="t">Add to Home Screen</span></button><button class="second btn secondary wide tap" data-do="here"><span class="t">Download in ${BROWSER}</span></button>`;
+    return `<header class="head keep"><div><img src="icons/icon-180.png" alt="" width="64" height="64"><h2>Keep this map on your ${PHONE}</h2><p>${BROWSER} can delete it if you don't open it for 7 days. Your Home Screen keeps it. It downloads once more there.</p></div></header><button class="main btn primary wide tap" data-do="keephome"><span class="t">Add to Home Screen</span></button><button class="second btn secondary wide tap" data-do="close"><span class="t">Not now</span></button>`;
   },
   home() {
     const step = (n, t, art) => `<li><div class="art">${art}</div><p><b>${n}</b>${t}</p></li>`, any = mine.places.length || mine.contacts.length;
-    return sheetHead('Add to Home Screen') + `<ol class="home">${step(1, 'Tap Share. On newer iPhones, tap ••• first.', ART.share)}${step(2, 'Tap Add to Home Screen, then Add.', ART.add)}${step(3, 'Open Offline Map from your Home Screen and download your cities there.', ART.tap)}</ol>${any ? `<p class="note">Your places and contacts stay in ${BROWSER}. Save a copy in My places first, then load it in the Home Screen app.</p>` : ''}${S.packs[keepC].state === 'none' ? `<button class="second btn secondary wide tap" data-do="here"><span class="t">Download in ${BROWSER}</span></button>` : ''}`;
+    return sheetHead('Add to Home Screen') + `<ol class="home">${step(1, 'Tap Share. On newer iPhones, tap ••• first.', ART.share)}${step(2, 'Tap Add to Home Screen, then Add.', ART.add)}${step(3, 'Open Offline Map from your Home Screen and download your cities there.', ART.tap)}</ol>${any ? `<p class="note">Your places and contacts stay in ${BROWSER}. Save a copy in My places first, then load it in the Home Screen app.</p>` : ''}`;
   },
   offline() {
     const all = appOk.ok && Object.values(S.packs).every(p => p.state === 'ready');
     const packs = Object.keys(CITY).map(c => {
       const s = S.packs[c], m = s.active || s.pending, total = (s.pending || s.active || {}).total || CITY[c].mb * 1e6, pct = Math.min(100, Math.round(s.done / total * 100));
-      const why = { network: 'No internet. Your progress is saved.', full: `Not enough space. Free up about ${mb(Math.max(total - s.done, 0) * 1.1)} on your phone.`, damaged: 'Some files arrived damaged. Try again to replace them.', storage: 'Your phone refused to save the map. Try again.' }[s.error] || '';
+      const why = whyNot(s, total);
       const line = { none: `${mb(total)} on your phone`, paused: `Stopped at ${pct}%`, loading: `Downloading ${pct}%`, checking: 'Checking every file…', ready: `Offline Ready · ${mb(m ? m.total : 0)} · map from ${m ? day(m.version) : ''}`, broken: 'Some files are missing' }[s.state];
       const tell = { none: 'Download it once. Then it works with no internet.', paused: 'What you already have is saved.', broken: small(s) ? 'The app downloads them by itself when you have internet.' : `About ${mb(total - s.done)} is missing. Use Wi-Fi if you can.` }[s.state] || '';
       const btn = { none: `Download ${CITY[c].name}`, paused: 'Download the rest', broken: 'Download the rest', loading: '', checking: '', ready: updates[c] ? 'Update map' : '' }[s.state];
@@ -440,6 +466,7 @@ let onTop = () => false;
 const hits = () => found.map((f, i) => row({ attr: `data-found="${i}"`, color: '#000d33', icon: 'pin', title: f.name, sub: f.sub, end: me ? far(metres(me.at, f.at)) : '' })).join('') || (q.trim().length > 1 ? '<p class="body">Nothing found on this map. Check the spelling, or switch city.</p>' : '<p class="soft">Try 5100 Yonge St, or a hospital name. House numbers are matched to the nearest street, so a few may be wrong.</p>');
 const tel = p => encodeURIComponent(String(p).replace(/[^\d+*#,]/g, ''));
 function open(name, v) {
+  if (auto && name !== 'get') auto = follow = false; if (['go', 'help', 'spot', 'place', 'found', 'search'].includes(name)) use();
   if (foundPin && name !== 'found') { foundPin.remove(); foundPin = null; }
   if (ruler) { ruler = null; drawRuler(); }
   tab = name; view = v ?? null; const s = $('#sheet'); s.hidden = false; s.classList.toggle('tall', name === 'search'); s.classList.toggle('site', name === 'cape'); s.classList.toggle('low', name === 'help' && v === 'near'); s.style.height = s.style.maxHeight = ''; s.innerHTML = VIEWS[name](); s.scrollTop = 0; tabs(); drawHelp();
@@ -448,7 +475,18 @@ function open(name, v) {
   if (name === 'place' && map && inside(city, [v.lon, v.lat])) move({ center: [v.lon, v.lat], zoom: Math.max(map.getZoom(), 15), padding: pad() });
 }
 function close() { if (foundPin) { foundPin.remove(); foundPin = null; } if (ruler) { ruler = null; drawRuler(); } if (tab === 'cape') $('#sheet').innerHTML = ''; tab = view = null; $('#sheet').hidden = true; document.body.classList.remove('open'); tabs(); drawHelp(); }
-function refresh() { if (tab && !['cape', 'form', 'contactForm', 'search', 'ruler', 'layers'].includes(tab)) { const s = $('#sheet'), y = s.scrollTop; s.innerHTML = VIEWS[tab](); s.scrollTop = y; if (tab === 'offline') room(); } pill(); }
+// While it downloads only the numbers change, so the lesson keeps playing
+function progress() {
+  const e = $('#prog'), c = busyCity(); if (tab !== 'get' || !e || c !== e.dataset.c) return false;
+  const [pct, text] = amount(c); e.querySelector('.bar div').style.width = pct + '%'; e.querySelector('.bar').setAttribute('aria-valuenow', pct); e.querySelector('b').textContent = pct + '%'; e.querySelector('span').textContent = text; pill(); return true;
+}
+const busyCity = () => Object.keys(CITY).find(c => ['loading', 'checking'].includes(S.packs[c].state));
+const sizeOf = c => { const s = S.packs[c]; return (s.pending || s.active || s.live || {}).total || CITY[c].mb * 1e6; };
+const amount = c => { const s = S.packs[c], t = sizeOf(c); return [Math.min(100, Math.floor(s.done / t * 100)), s.state === 'checking' ? 'Checking every file…' : `${Math.round(s.done / 1e6)} of ${mb(t)}`]; };
+const whyNot = (s, t) => ({ network: 'No internet. Your progress is saved.', full: `Not enough space. Free up about ${mb(Math.max(t - s.done, 0) * 1.1)} on your phone.`, damaged: 'Some files arrived damaged. Try again to replace them.', storage: 'Your phone refused to save the map. Try again.' }[s.error] || '');
+// Nothing downloaded yet: this is the most important step, so the sheet opens by itself
+function offer() { if (navigator.onLine && !tab && !placing && !target && !T.walking() && Object.values(S.packs).every(p => ['none', 'paused'].includes(p.state))) open('get'); }
+function refresh() { if (progress() || tab === 'get' && !busyCity() && Object.values(S.packs).some(p => p.state === 'ready')) return pill(); if (tab && !['cape', 'form', 'contactForm', 'search', 'ruler', 'layers'].includes(tab)) { const s = $('#sheet'), y = s.scrollTop; s.innerHTML = VIEWS[tab](); s.scrollTop = y; if (tab === 'offline') room(); } if (tab === 'get') ring(); pill(); }
 // What is on the phone, not how much the phone could hold. Free space is shown only when it is nearly gone.
 async function room() { const r = await S.space(), e = $('#room'); if (!e) return; const on = 3.1e6 + Object.values(S.packs).reduce((n, p) => n + (p.done || 0), 0); e.textContent = `This app uses about ${mb(on)} of your phone.${r && r.free < 5e8 ? ` Only ${mb(Math.max(0, r.free))} is left for it.` : ''}`; }
 function tabs() { const on = { place: 'places', form: 'places', spot: 'help', contactForm: 'contacts', topics: 'help', topic: 'help', sure: view && view.on }[tab] || tab; $('#tabs').innerHTML = `<div class="tabs">${TABS.map(([k, i, l]) => `<button data-tab="${k}" aria-pressed="${on === k}">${icon(i)}<span>${l}</span></button>`).join('')}</div>`; }
@@ -525,18 +563,18 @@ const DO = {
   removec(e) { const p = byId('contacts', e.dataset.id); sure({ on: 'contacts', title: 'Delete this contact?', sub: `${p.name} will be removed from this app.`, back: () => open('contactForm', { ...p }), run() { mine.contacts = mine.contacts.filter(x => x.id !== p.id); saveMine(); open('contacts'); toast('Contact deleted'); } }); },
   export: exportMine, import() { $('#file').click(); },
   async download(e) {
-    const c = e.dataset.c; if (IOS && !alone && !mine.browser && S.packs[c].state === 'none') return open('keep', keepC = c);
-    await S.download(c, refresh); kept = await S.keepStorage();
+    const c = e.dataset.c;
+    const run = S.download(c, refresh); if (tab === 'get') open('get'); await run; kept = await S.keepStorage();
     if (S.packs[c].state === 'ready') {
       delete updates[c];
-      if (c === city || !S.mapOf(city)) { const t = tab, w = view, v = c === city && map && [map.getCenter(), map.getZoom(), map.getBearing()]; await showCity(c); if (v && map) map.jumpTo({ center: v[0], zoom: v[1], bearing: v[2] }); if (t) open(t, w); }
+      if (c === city || !S.mapOf(city)) { const t = tab, w = view, v = c === city && map && [map.getCenter(), map.getZoom(), map.getBearing()]; await showCity(c); if (v && map) map.jumpTo({ center: v[0], zoom: v[1], bearing: v[2] }); if (t === 'get') close(); else if (t) open(t, w); }
+      if (!tab) toast(`${CITY[c].name} is saved. It now works with no internet.`);
     }
     refresh();
   },
   recheck(e) { S.recheck(e.dataset.c, refresh).then(heal); },
-  agree() { mine.agreed = { v: V, at: new Date().toISOString() }; saveMine(); $('#intro').hidden = true; $('#intro section').innerHTML = ''; },
-  keephome() { mine.browser = true; saveMine(); open('home'); },
-  here() { mine.browser = true; saveMine(); open('offline'); DO.download({ dataset: { c: keepC } }); }
+  agree() { mine.agreed = { v: V, at: new Date().toISOString() }; saveMine(); $('#intro').hidden = true; $('#intro section').innerHTML = ''; here(); offer(); },
+  keephome() { mine.keep = 2; saveMine(); open('home'); }
 };
 // A saved map that lost a few files gets them back by itself. A big part, or a newer map, waits for a tap so it never uses a lot of mobile data unasked.
 const small = s => !!s.active && s.active.total - s.done <= 20e6, healed = {};
@@ -577,7 +615,7 @@ document.addEventListener('click', e => {
   if (b.id === 'north') return DO.north(); if (b.id === 'find') { open('search'); const i = $('#q'); return i && i.focus(); } if (b.id === 'lay') return tab === 'layers' ? close() : open('layers');
   if (b.dataset.kind) { kind = b.dataset.kind; open('help', 'near'); return showNear(); }
   if (b.dataset.spot) return open('spot', help[+b.dataset.spot]);
-  if (b.id === 'locate') { if (follow && me && !me.est && !gpsError) return followTurn(); follow = true; if (me && !me.est && watch !== null && !gpsError) goMe(true); else { T.again(); toast('Finding where you are…'); startGps(); } }
+  if (b.id === 'locate') { use(); auto = false; if (follow && me && !me.est && !gpsError) return followTurn(); follow = true; if (me && !me.est && watch !== null && !gpsError) goMe(true); else { T.again(); toast('Finding where you are…'); startGps(); } }
 });
 document.addEventListener('submit', e => {
   e.preventDefault(); const f = Object.fromEntries(new FormData(e.target)), t = e.target.dataset.form;
@@ -625,7 +663,7 @@ function intro(page) {
   if (!agreed()) intro();
   await T.init({ goal: () => target, ahead, spots, goto(s) { guide(s.name, s.at); if (target && target.by === 'drive') { target.by = 'walk'; trip = null; findTrip(true); drawGuide(); } }, search() { open('search'); const i = $('#q'); if (i) i.focus(); }, low: () => mine.low, middle: () => map ? map.getCenter().toArray() : CITY[city].centre.slice(), tilt: () => me && inside('dallas', me.at) ? 2 : me && inside('toronto', me.at) || !me && city === 'toronto' ? -10 : 0, est(at, acc) { me = { at, acc, t: Date.now(), est: true }; drawMe(); if (map && !document.body.classList.contains('open') && !map.isMoving()) { const q = map.project(at), r = map.getContainer(); if (q.x < 60 || q.y < 220 || q.x > r.clientWidth - 70 || q.y > r.clientHeight - 190) move({ center: at }); if (map.getZoom() < 16.5 && T.counting()) move({ center: at, zoom: 18 }); } onTrip(); drawGuide(); T.gps(); }, sure, guide, guiding: () => !!(target && target.trail), unguide() { target = null; trip = null; drawGuide(); }, streets: at => has('roads.bin') && inside(city, at), walk: (from, to) => has('roads.bin') && inside(city, from) && inside(city, to) ? ask('route', { from, to, mode: 'walk' }) : Promise.resolve(null), map: () => map, me: () => me, metres, bearing, compass, far, esc, icon, toast, close, open, refresh, turned, startCompass, head: sheetHead, tab: () => tab, gpsError: () => gpsError, gpsOn: f => { if (f) { target = null; trip = null; drawGuide(); } if (watch === null || gpsError) startGps(); }, fit: fitTo });
   await showCity(CITY[mine.city] ? mine.city : 'toronto');
-  if (mine.gps) startGps();
+  if (agreed()) { if (mine.gps) here(); offer(); }
   kept = await S.keepStorage();
   if ('serviceWorker' in navigator) { try { await navigator.serviceWorker.register('sw.js'); } catch {} }
   for (let i = 0; i < 40 && !(appOk = await S.checkApp()).ok; i++) await new Promise(r => setTimeout(r, i < 10 ? 500 : 3000));

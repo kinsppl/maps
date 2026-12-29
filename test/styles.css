@@ -76,7 +76,7 @@ body.open #tools,body.placing #tools,body.open #guide,body.placing #guide,body.o
 
 /* first visit */
 #sheet .home{list-style:none;padding:0;margin:6px 0}#sheet .home li{display:flex;align-items:center;gap:14px;margin-bottom:8px;padding:12px;border-radius:24px;background:var(--white)}#sheet .home li p{flex:1;margin:0}#sheet .home li b{display:block;font:600 13px/19px var(--font);color:var(--quiet)}
-#sheet .keep{position:relative;justify-content:center;text-align:center;padding:4px 0 12px}#sheet .keep img{display:block;margin:0 auto 14px;border-radius:15px}#sheet .keep p{max-width:300px;margin:6px auto 0;text-wrap:balance}#sheet .keep .round{position:absolute;top:0;right:0}
+#sheet .keep{position:relative;justify-content:center;text-align:center;padding:4px 0 12px}#sheet .keep img{display:block;margin:0 auto 14px;border-radius:15px}#sheet .keep p{max-width:300px;margin:6px auto 0;text-wrap:balance}#sheet .mid{text-align:center}#sheet .btn.ring{color:#000d33}
 #sheet.site header{gap:12px}#sheet.site header div{flex:1}#sheet.site #capeout{display:grid;place-items:center}#sheet.site #capeout[hidden]{display:none}
 .art{flex:none;width:112px}.art svg{stroke:none}
 
@@ -154,3 +154,18 @@ body:has(#guide:not([hidden])):has(#tdock:not([hidden])):not(.open):not(.placing
 #toast.act{display:flex;align-items:center;gap:14px;padding:6px 6px 6px 20px}#toast.act[hidden]{display:none}#toast button{height:44px;padding:0 18px;border:0;border-radius:22px;background:rgb(127 134 152/.22);color:inherit;font:600 15px/1 var(--font)}
 @media (orientation:landscape) and (max-height:560px){#tools #clear{position:absolute;right:50px;top:50px}}
 @media (max-width:374px){#pill:not(.ok){padding:0 8px;gap:3px}#pill:not(.ok) svg{width:15px;height:15px}}
+
+/* download sheet: progress and the small lesson that plays meanwhile */
+#prog .bar{margin-top:8px}#prog p{display:flex;justify-content:space-between;margin:8px 0 12px;font:400 14px/20px var(--font);color:var(--quiet)}#prog b{color:var(--navy);font-weight:600}
+.lesson{--d:10.5s}.lesson svg{display:block;width:100%;max-width:440px;height:auto;margin:0 auto;border-radius:18px;font-family:var(--font);stroke:none}
+.lesson .sc{animation:lsc var(--d) infinite both}.lesson .s2,.lesson .s2 *{animation-delay:calc(var(--d)/3)}.lesson .s3,.lesson .s3 *{animation-delay:calc(var(--d)*2/3)}
+@keyframes lsc{0%{opacity:0}2%,31.500%{opacity:1}33.300%,100%{opacity:0}}
+.lesson .f1{animation:lf1 var(--d) infinite both}.lesson .f2{animation:lf2 var(--d) infinite both}.lesson .tp{animation:lt1 var(--d) infinite both}.lesson .up{animation:lup var(--d) infinite both}.lesson .hit{animation:lht var(--d) infinite both}.lesson .pop{transform-box:fill-box;transform-origin:center;animation:lpp var(--d) infinite both}.lesson .nm{animation:lnm var(--d) infinite both}
+@keyframes lf1{0%,2%{transform:translate(180px,80px)}14%,100%{transform:translate(266px,154px)}}
+@keyframes lf2{0%,9%{transform:translate(170px,196px)}20%,100%{transform:translate(264px,152px)}}
+.lesson .f2 .tp{animation-name:lt2}@keyframes lt2{0%,21%{opacity:0;transform:scale(.8)}21.500%{opacity:1;transform:scale(.8)}31%,100%{opacity:0;transform:scale(2.400)}}
+@keyframes lt1{0%,15.500%{opacity:0;transform:scale(.8)}16%{opacity:1;transform:scale(.8)}27%,100%{opacity:0;transform:scale(2.400)}}
+@keyframes lup{0%{transform:translateY(170px)}10%,100%{transform:none}}@keyframes lht{0%,21%{fill:#fff}22%,100%{fill:#cfe0ff}}
+@keyframes lpp{0%,3%{transform:scale(0)}9%{transform:scale(1.150)}13%,100%{transform:none}}@keyframes lnm{0%,12%{opacity:0}16%,100%{opacity:1}}
+.say{display:grid;margin-top:14px;text-align:center}.say p{grid-area:1/1;margin:0;font:400 14px/20px var(--font);color:var(--quiet)}.say b{display:block;font:600 18px/24px var(--font);color:var(--navy)}
+.dots{display:flex;justify-content:center;gap:8px;margin:12px 0 6px}.dots i{width:7px;height:7px;border-radius:4px;background:var(--navy);opacity:.3;animation:ldt var(--d) infinite both}@keyframes ldt{0%{opacity:.3;width:7px}2%,31.500%{opacity:1;width:19px}33.300%,100%{opacity:.3;width:7px}}

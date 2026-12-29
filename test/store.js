@@ -60,9 +60,11 @@ export async function goLive(c) {
   if (mapOf(c) || !navigator.onLine) return; const m = await remoteManifest(c).catch(() => null);
   if (m) packs[c].live = { ...m, live: true };
 }
+// Lists, routes and flood zones are stored compressed. Older downloads were not, so look at the first two bytes.
+const plain = async b => { const u = new Uint8Array(b, 0, 2); return u[0] === 31 && u[1] === 139 ? new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : b; };
 export async function file(m, n) {
-  const b = await get('pieces', base(m) + n); if (b) return b; if (!m.live) throw new Error('missing');
-  const r = await fetch(`${MAPS}${m.city}/${n}?v=${m.version}`); if (!r.ok) throw new Error('network'); return r.arrayBuffer();
+  const b = await get('pieces', base(m) + n); if (b) return plain(b); if (!m.live) throw new Error('missing');
+  const r = await fetch(`${MAPS}${m.city}/${n}?v=${m.version}`); if (!r.ok) throw new Error('network'); return plain(await r.arrayBuffer());
 }
 async function part(m, i, from, n) { // some bytes of one piece
   const r = await fetch(`${MAPS}${m.city}/${String(i).padStart(3, '0')}.bin?v=${m.version}`, { headers: { Range: `bytes=${from}-${from + n - 1}` } });
