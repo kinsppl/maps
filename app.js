@@ -320,7 +320,7 @@ const sorted = () => [...mine.places].sort((a, b) => order.indexOf(a.type) - ord
 // The last step before something is deleted for good: Keep it, or the filled red button.
 const sure = o => open('sure', o);
 const VIEWS = {
-  cape: () => sheetHead('Revival Cape', 'A wearable shelter you can walk in') + `<figure class="sketch"><img src="icons/cape-sketch.webp" alt="A navy hooded cape, worn while walking and closed around the feet when lying down. Concept sketch." width="780" height="520"><figcaption>Concept sketch</figcaption></figure><p class="body">Wear it loose as a hooded cape. When you lie down, tuck in your feet and wrap up inside it.</p>${navigator.onLine ? `<a class="main btn ring wide tap" href="https://kinsppl.github.io/bluejesus/?from=map#join" target="_blank" rel="noopener"><span class="t">Become a guardian</span></a>` : `<button class="main btn ring wide tap" disabled><span class="t">Become a guardian</span></button><p class="soft" style="text-align:center;margin:8px 0 0">This opens our website, so it needs internet.</p>`}`,
+  cape: () => sheetHead('Revival Cape') + '<iframe id="capesite" title="Revival Cape website" allow="fullscreen"></iframe>',
   legal() { return sheetHead(LEGAL[view].name) + read(view); },
   sure() { const o = view; return sheetHead(o.title, o.sub) + `<div class="two"><button class="second btn secondary tap" data-do="sureno"><span class="t">${o.calm ? 'Not yet' : 'Keep it'}</span></button><button class="btn ${o.calm ? 'primary' : 'negative'} tap" data-do="sureyes"><span class="t">${esc(o.yes || 'Delete')}</span></button></div>`; },
   trail: () => T.sheet(), pins: () => T.tip(),
@@ -414,7 +414,7 @@ let onTop = () => false;
   s.addEventListener('touchmove', e => { if (y0 === null) return; e.preventDefault(); h = Math.max(80, h0 + y0 - e.touches[0].clientY); s.style.maxHeight = 'none'; s.style.height = `${Math.min(h, s.offsetTop + s.offsetHeight - 70)}px`; }, { passive: false });
   const end = () => {
     if (y0 === null) return; y0 = null; if (Math.abs(h - h0) < 8) { s.style.height = s.style.maxHeight = ''; return; }
-    const room = s.offsetTop + s.offsetHeight - 70, go = h + (h - h0) / Math.max(120, Date.now() - t0) * 60; if (h0 < room * .55 && h0 - h > 80 || go < room * .24) { s.style.height = s.style.maxHeight = ''; return close(); }
+    if (tab === 'cape') { s.style.height = s.style.maxHeight = ''; return h0 - h > 80 ? close() : undefined; } const room = s.offsetTop + s.offsetHeight - 70, go = h + (h - h0) / Math.max(120, Date.now() - t0) * 60; if (h0 < room * .55 && h0 - h > 80 || go < room * .24) { s.style.height = s.style.maxHeight = ''; return close(); }
     const to = [.42, .66, 1].map(k => k * room).sort((a, b) => Math.abs(a - go) - Math.abs(b - go))[0]; s.style.height = 'auto'; const full = s.scrollHeight; s.style.height = `${Math.min(to, full)}px`; if (tab === 'help' && view === 'near' && to < room * .7) showNear();
   };
   s.addEventListener('touchend', end); s.addEventListener('touchcancel', end);
@@ -424,13 +424,13 @@ const tel = p => encodeURIComponent(String(p).replace(/[^\d+*#,]/g, ''));
 function open(name, v) {
   if (foundPin && name !== 'found') { foundPin.remove(); foundPin = null; }
   if (ruler) { ruler = null; drawRuler(); }
-  tab = name; view = v ?? null; const s = $('#sheet'); s.hidden = false; s.classList.toggle('tall', name === 'search'); s.classList.toggle('low', name === 'help' && v === 'near'); s.style.height = s.style.maxHeight = ''; s.innerHTML = VIEWS[name](); s.scrollTop = 0; tabs(); drawHelp();
+  tab = name; view = v ?? null; const s = $('#sheet'); s.hidden = false; s.classList.toggle('tall', name === 'search'); s.classList.toggle('site', name === 'cape'); s.classList.toggle('low', name === 'help' && v === 'near'); s.style.height = s.style.maxHeight = ''; s.innerHTML = VIEWS[name](); s.scrollTop = 0; tabs(); drawHelp();
   document.body.classList.add('open'); if (name === 'offline') room();
   if (name === 'spot' && map) move({ center: [v[2], v[3]], zoom: Math.max(map.getZoom(), 15), padding: pad() });
   if (name === 'place' && map && inside(city, [v.lon, v.lat])) move({ center: [v.lon, v.lat], zoom: Math.max(map.getZoom(), 15), padding: pad() });
 }
-function close() { if (foundPin) { foundPin.remove(); foundPin = null; } if (ruler) { ruler = null; drawRuler(); } tab = view = null; $('#sheet').hidden = true; document.body.classList.remove('open'); tabs(); drawHelp(); }
-function refresh() { if (tab && !['form', 'contactForm', 'search', 'ruler', 'layers'].includes(tab)) { const s = $('#sheet'), y = s.scrollTop; s.innerHTML = VIEWS[tab](); s.scrollTop = y; if (tab === 'offline') room(); } pill(); }
+function close() { if (foundPin) { foundPin.remove(); foundPin = null; } if (ruler) { ruler = null; drawRuler(); } if (tab === 'cape') $('#sheet').innerHTML = ''; tab = view = null; $('#sheet').hidden = true; document.body.classList.remove('open'); tabs(); drawHelp(); }
+function refresh() { if (tab && !['cape', 'form', 'contactForm', 'search', 'ruler', 'layers'].includes(tab)) { const s = $('#sheet'), y = s.scrollTop; s.innerHTML = VIEWS[tab](); s.scrollTop = y; if (tab === 'offline') room(); } pill(); }
 async function room() { const r = await S.space(), e = $('#room'); if (e && r) e.textContent = `Space this app can use: about ${r.free > 1e9 ? (r.free / 1e9).toFixed(0) + ' GB' : mb(r.free)}`; }
 function tabs() { const on = { place: 'places', form: 'places', spot: 'help', contactForm: 'contacts', topics: 'help', topic: 'help', sure: view && view.on }[tab] || tab; $('#tabs').innerHTML = `<div class="tabs">${TABS.map(([k, i, l]) => `<button data-tab="${k}" aria-pressed="${on === k}">${icon(i)}<span>${l}</span></button>`).join('')}</div>`; }
 function pill() {
@@ -478,7 +478,7 @@ const DO = {
   ar() { if (placing) endPlacing(); if (target) { if (target.by === 'drive') { target.by = 'walk'; trip = null; target.fail = ''; findTrip(true); drawGuide(); } return T.route(); } T.camera(); },
   fresh() { sure({ title: 'Start fresh?', sub: 'This deletes your trail, its pins and photos, and finds you again. Your places and contacts stay.', yes: 'Start fresh', back: close, async run() {
     await T.reset(); target = null; trip = null; me = null; gpsError = null; if (meDot) meDot.remove(); meDot = null; if (map && map.getSource('me')) map.getSource('me').setData(empty); turnWith = false; follow = true; close(); drawGuide(); if (map) move({ bearing: 0 }); turned(); toast('Finding where you are…'); startGps(); } }); },
-  cape() { open('cape'); cape(); ring(); },
+  cape() { open('cape'); cape(); capeSite(); },
   close, stop() { target = null; trip = null; drawGuide(); },
   steps() { open('steps'); }, topics() { open('topics'); }, ruler() { close(); target = null; drawGuide(); ruler = []; drawRuler(); }, undo() { ruler.pop(); drawRuler(); }, clear() { ruler = []; drawRuler(); }, endruler() { close(); },
   north() { turnWith = false; move({ bearing: 0 }); turned(); },
@@ -510,9 +510,17 @@ const DO = {
   browser() { mine.browser = true; saveMine(); $('#install').hidden = true; }
 };
 // The Revival Cape: saved with the app, so it is on the map online and offline. Gone on a walk or a route, and in low power.
+// The Revival Cape sheet is the real website. With no internet it is the copy saved with the app.
+const CAPE = 'https://kinsppl.github.io/bluejesus/?from=map';
+async function capeSite() {
+  const f = $('#capesite'); if (!f || f.dataset.live) return;
+  const live = navigator.onLine && await fetch(CAPE, { method: 'HEAD', mode: 'no-cors', signal: AbortSignal.timeout(4000) }).then(() => true, () => false);
+  if (!f.isConnected || !live && f.src) return; if (live) f.dataset.live = 1; let place = ''; try { if (f.src) place = f.contentWindow.location.hash; } catch { /* another site */ } f.src = live ? CAPE + place : 'cape/index.html?from=map';
+}
+setInterval(() => { if (tab === 'cape') capeSite(); }, 5000); // the internet can come back without the phone saying so
 const calm = () => !mine.low && !target && !placing && !T.walking() && tab !== 'cape' && Object.values(S.packs).some(p => p.state === 'ready');
 const cape = () => { const e = $('#cape'), no = !calm(); if (e.hidden !== no) e.hidden = no; if (!no) ring(); };
-setInterval(cape, 500); for (const n of ['offline', 'online']) addEventListener(n, () => { if (tab === 'cape') { refresh(); ring(); } });
+setInterval(cape, 500); addEventListener('online', capeSite);
 const cities = on => { if (on) $('#toast').hidden = true; $('#cities').hidden = !on; $('#logo').setAttribute('aria-expanded', on); };
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#cities').hidden) { cities(false); $('#logo').focus(); } });
 document.addEventListener('pointerdown', e => { if (!e.target.closest('#brand')) cities(false); }, true);
