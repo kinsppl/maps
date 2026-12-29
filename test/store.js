@@ -44,7 +44,7 @@ export async function checkApp() {
 export const packs = {};
 export async function loadPack(city) {
   const p = await get('packs', city) || {};
-  const s = { city, active: p.active, pending: p.pending, verifiedAt: p.verifiedAt, state: 'none', done: 0 };
+  const s = { city, live: packs[city] && packs[city].live, active: p.active, pending: p.pending, verifiedAt: p.verifiedAt, state: 'none', done: 0 };
   const m = p.active || p.pending;
   if (m) {
     const have = new Set(await keysOf(base(m)));
@@ -53,6 +53,21 @@ export async function loadPack(city) {
     s.state = p.active ? (got.length === m.files.length && p.verifiedAt ? 'ready' : 'broken') : 'paused';
   }
   return packs[city] = s;
+}
+// Until a city is downloaded, its map is read over the internet, piece by piece. A downloaded map never uses this.
+export const mapOf = c => packs[c].active || packs[c].live || null;
+export async function goLive(c) {
+  if (mapOf(c) || !navigator.onLine) return; const m = await remoteManifest(c).catch(() => null);
+  if (m) packs[c].live = { ...m, live: true };
+}
+export async function file(m, n) {
+  const b = await get('pieces', base(m) + n); if (b) return b; if (!m.live) throw new Error('missing');
+  const r = await fetch(`${MAPS}${m.city}/${n}?v=${m.version}`); if (!r.ok) throw new Error('network'); return r.arrayBuffer();
+}
+async function part(m, i, from, n) { // some bytes of one piece
+  const r = await fetch(`${MAPS}${m.city}/${String(i).padStart(3, '0')}.bin?v=${m.version}`, { headers: { Range: `bytes=${from}-${from + n - 1}` } });
+  if (!r.ok) throw new Error('network'); const b = new Uint8Array(await r.arrayBuffer()), u = r.status === 206 ? b : b.subarray(from, from + n);
+  if (u.length !== n) throw new Error('network'); return u;
 }
 const save = s => put('packs', s.city, { active: s.active, pending: s.pending, verifiedAt: s.verifiedAt });
 
@@ -165,13 +180,15 @@ export class SavedMap {
   async getBytes(offset, length) {
     const end = Math.min(offset + length, this.m.mapSize), out = new Uint8Array(end - offset), P = this.m.piece;
     for (let at = offset; at < end;) {
-      const i = Math.floor(at / P), b = await chunk(this.m, i), from = at - i * P, n = Math.min(b.byteLength - from, end - at);
+      const i = Math.floor(at / P), from = at - i * P;
+      if (this.m.live) { const n = Math.min(P - from, end - at); out.set(await part(this.m, i, from, n), at - offset); at += n; continue; }
+      const b = await chunk(this.m, i), n = Math.min(b.byteLength - from, end - at);
       out.set(new Uint8Array(b, from, n), at - offset); at += n;
     }
     return { data: out.buffer };
   }
 }
-export const helpPlaces = async m => JSON.parse(new TextDecoder().decode(await get('pieces', base(m) + 'help.json')));
+export const helpPlaces = async m => JSON.parse(new TextDecoder().decode(await file(m, 'help.json')));
 
 /* ---------- one file per city, for the Files app ---------- */
 const MARK = 'OFFLINE-MAP-1\n';
@@ -197,4 +214,4 @@ export async function unpackFile(file, allowed, tick) {
   if (old && old.version !== m.version) await dropVersion(old);
   await loadPack(m.city); return m.city;
 }
-export const floodZones = async m => JSON.parse(new TextDecoder().decode(await get('pieces', base(m) + 'flood.json')));
+export const floodZones = async m => JSON.parse(new TextDecoder().decode(await file(m, 'flood.json')));

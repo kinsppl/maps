@@ -38,7 +38,7 @@ h1,h2,h3,p{margin:0}
 #sheet.low{max-height:40%}#sheet.tall{top:calc(var(--t) + 64px);max-height:none}
 #sheet header{align-items:flex-start;gap:12px;margin-top:10px}#sheet h2{overflow-wrap:anywhere}#sheet h3{margin:20px 0 10px}#sheet>h2{margin-top:14px}
 .head p,.soft{font:400 14px/20px var(--font);color:var(--quiet)}.soft{margin-top:10px}.soft.bad,small.bad{color:var(--red)!important}small.ok{color:var(--good)!important}.body{color:var(--quiet);margin:4px 0 14px}
-#sheet .btn.wide,#install .btn.wide,#tbar .btn.wide{margin-top:10px}.two{margin-top:10px}.two .btn{padding:0 10px}#sheet .panel>.btn.wide{margin-top:12px}
+#sheet .btn.wide,#tbar .btn.wide{margin-top:10px}.two{margin-top:10px}.two .btn{padding:0 10px}#sheet .panel>.btn.wide{margin-top:12px}
 .note{background:var(--tint);border-radius:18px;padding:12px 16px;font:400 14px/20px var(--font);margin-bottom:10px}
 .panel{margin-bottom:8px}.panel+.panel{margin-top:8px}.who{display:flex;justify-content:space-between;align-items:center;gap:10px}.who>span{min-width:0}.who b{display:block;font:600 16px/22px var(--font)}.who small{display:block;font:400 14px/20px var(--font);color:var(--quiet);overflow-wrap:anywhere}.num{font:600 18px/24px var(--font)}
 .okay.tag{width:30px;height:30px;padding:0;justify-content:center;flex:none}.okay svg{width:18px;stroke-width:3}
@@ -75,7 +75,10 @@ body.open #toast,body.placing #toast,body:has(#tdock:not([hidden])):not(:has(#gu
 body.open #tools,body.placing #tools,body.open #guide,body.placing #guide,body.open #tbar,body.ar #tbar,body.open #tdock,body.placing #tdock,body.ar #tdock{display:none}
 
 /* first visit */
-#install{position:fixed;z-index:20;inset:0;background:var(--page);overflow:auto;padding:calc(var(--t) + 32px) 20px calc(var(--b) + 20px)}#install>div{max-width:420px;margin:auto;text-align:center}#install img{border-radius:17px}#install h1{font:600 22px/28px var(--font);margin-top:14px}#install ol{list-style:none;padding:0;margin:18px 0 6px}#install li{display:flex;align-items:center;gap:14px;text-align:left;margin-bottom:8px;padding:12px;border-radius:24px;background:var(--white);box-shadow:0 1px 4px rgb(0 0 0/.04)}#install li p{flex:1}#install li b{display:block;font:600 13px/19px var(--font);color:var(--quiet)}.art{flex:none;width:112px}.art svg{stroke:none}
+#sheet .home{list-style:none;padding:0;margin:6px 0}#sheet .home li{display:flex;align-items:center;gap:14px;margin-bottom:8px;padding:12px;border-radius:24px;background:var(--white)}#sheet .home li p{flex:1;margin:0}#sheet .home li b{display:block;font:600 13px/19px var(--font);color:var(--quiet)}
+#sheet .keep{position:relative;justify-content:center;text-align:center;padding:4px 0 12px}#sheet .keep img{display:block;margin:0 auto 14px;border-radius:15px}#sheet .keep p{max-width:300px;margin:6px auto 0;text-wrap:balance}#sheet .keep .round{position:absolute;top:0;right:0}
+#sheet.site header{gap:12px}#sheet.site header div{flex:1}#sheet.site #capeout{display:grid;place-items:center}#sheet.site #capeout[hidden]{display:none}
+.art{flex:none;width:112px}.art svg{stroke:none}
 
 /* camera: Photo Glass on the picture */
 body.ar #top,body.ar #tools,body.ar #tabs,body.ar #guide,body.ar #sheet,body.ar .maplibregl-ctrl-top-left{display:none}body.ar #map{top:58%;bottom:0}

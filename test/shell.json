@@ -1,25 +1,25 @@
 {
- "version": "631a015e00",
+ "version": "b98d60f031",
  "files": [
   {
    "path": "index.html",
-   "sha256": "6a9e01d1f5e2e7c99fa153a317303b832308d2317a143f1ee6811dc1560bb826"
+   "sha256": "6c61e4c5dabc64c87763f84326f7994d393bf6c22cb2733adfec4c4c19e3db33"
   },
   {
    "path": "styles.css",
-   "sha256": "8c10a59980f8f22118e294c744cdae980208b13a2491419ff318a12db0734014"
+   "sha256": "b9accd2c950fdc138e534f28e1541febb7dc91432ac077820f529932d03e3687"
   },
   {
    "path": "app.js",
-   "sha256": "ee7e285e5fbeba322903b1548fb9dcb08dcbae36639767c175c829e05dd4894f"
+   "sha256": "e20b7dca5881e1602da0e32eec3c2a6efa303e62920dab6daf593100aa9a49e5"
   },
   {
    "path": "store.js",
-   "sha256": "d917d8eb17a2b798237e8ad211e34ca30e47202e1104f8620eb7e00a136536d9"
+   "sha256": "630118a8909c37a292e22684e0394dea20735d67f6317f204232aa2d54940065"
   },
   {
    "path": "engine.js",
-   "sha256": "18f7410c3beffda776fd3cdceaba22e35f125c885e245d0d7f07a615269622df"
+   "sha256": "5bb9ff3f2d8744659230ab044bbf59d0bded598ba1748b517a17a86b8c0be27c"
   },
   {
    "path": "trail.js",
@@ -47,7 +47,7 @@
   },
   {
    "path": "cape/index.html",
-   "sha256": "736fe9f1d1a9f1392547ddd34c787091b0d21759d77a45f1dc69536a9184f7ac"
+   "sha256": "91714fd7f79f090cffc5a725f3c0a4a884436f158e070d0742439524af06b1ac"
   },
   {
    "path": "kins/buttons.css",

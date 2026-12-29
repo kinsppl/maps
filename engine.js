@@ -1,5 +1,5 @@
-// Finds routes and addresses on the phone, away from the screen's own work. No network is used.
-import { get } from './store.js';
+// Finds routes and addresses on the phone, away from the screen's own work. No network is used once the city is downloaded.
+import { file } from './store.js';
 const RAD = Math.PI / 180, WORLD = 32768 * 4096;
 const lon = x => x / WORLD * 360 - 180, lat = y => Math.atan(Math.sinh(Math.PI * (1 - 2 * y / WORLD))) / RAD;
 const gx = v => (v + 180) / 360 * WORLD, gy = v => (1 - Math.asinh(Math.tan(v * RAD)) / Math.PI) / 2 * WORLD;
@@ -8,7 +8,7 @@ const KMH = [95, 50, 75, 45, 48, 40, 42, 38, 38, 34, 34, 28, 12, 13]; // typical
 const WALK = CLASS.map((_, k) => k === 21 ? .7 : 1.35);
 const LIKE = CLASS.map((_, k) => k <= 3 ? 1.6 : k <= 5 ? 1.25 : k <= 7 ? 1.12 : k === 20 || k === 22 ? 1.2 : k === 24 ? 3 : 1); // walking prefers quiet streets
 let R = null, S = null;
-const need = async (m, n) => { const b = await get('pieces', `${m.city}/${m.version}/${n}`); if (!b) throw new Error('missing'); return new Uint8Array(b); };
+const need = async (m, n) => new Uint8Array(await file(m, n));
 const reader = u => { let p = 0; const v = () => { let r = 0, s = 0, b; do { b = u[p++]; r |= (b & 127) << s; s += 7; } while (b > 127); return r >>> 0; }; return { v, z() { const n = v(); return n >>> 1 ^ -(n & 1); }, b: () => u[p++] }; };
 
 async function names(m) {
