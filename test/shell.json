@@ -1,9 +1,9 @@
 {
- "version": "e0610f1b53",
+ "version": "1a893d1bcc",
  "files": [
   {
    "path": "index.html",
-   "sha256": "5312c6033e94054d2eb04fd2841ebfe17987a468bbdbdd62bc177ef24453d38f"
+   "sha256": "421cc4a0e503ad149d2083bd5a0f703015e234de8b2cf326f4e301999e5c521a"
   },
   {
    "path": "styles.css",
