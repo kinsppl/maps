@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'self' blob: data: https://kinsppl.github.io/bluejesus/; frame-src 'self' https://kinsppl.github.io">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'self' blob: data: https://bluejesus.design/ https://data.kinsppl.workers.dev/; frame-src 'self' https://bluejesus.design">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Offline Map">
@@ -32,10 +32,10 @@
       <button id="support" data-do="support"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7.500-4.600-7.500-10.200A4.300 4.300 0 0 1 12 7a4.300 4.300 0 0 1 7.500 2.800C19.500 15.400 12 20 12 20z"/></svg>Support us</button>
     </div>
   </div>
+  <button id="love" class="gl1 tap" data-do="support" hidden><svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7.500-4.600-7.500-10.200A4.300 4.300 0 0 1 12 7a4.300 4.300 0 0 1 7.500 2.800C19.500 15.400 12 20 12 20z"/></svg><span>Support us</span><i aria-hidden="true"></i></button>
   <button id="pill" class="gl1 tap" data-tab="offline"></button>
 </header>
 <button id="cape" class="gl1 tap" data-do="cape" aria-label="Revival Cape" hidden><img src="icons/cape.webp" alt="" width="60" height="60"><i class="ringline"></i></button>
-<button id="love" class="btn secondary tap" data-do="support" aria-label="Donate" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7.500-4.600-7.500-10.200A4.300 4.300 0 0 1 12 7a4.300 4.300 0 0 1 7.500 2.800C19.500 15.400 12 20 12 20z"/></svg></button>
 <div id="guide" hidden></div>
 <div id="cross" hidden><svg viewBox="0 0 40 52" width="40" height="52"><path d="M20 51C20 51 38 31 38 19A18 18 0 1 0 2 19C2 31 20 51 20 51Z" fill="#000d33"/><circle cx="20" cy="19" r="7" fill="#fff"/></svg></div>
 <div id="tools"><button id="clear" class="btn secondary tap" data-t="clear" hidden aria-label="Delete this trail"></button><button id="north" class="btn secondary tap" hidden aria-label="Turn north up"></button><button id="find" class="btn secondary tap" aria-label="Search"></button><button id="lay" class="btn secondary tap" aria-label="Map options"></button><button id="locate" class="btn secondary tap" aria-label="Show where I am"></button></div>

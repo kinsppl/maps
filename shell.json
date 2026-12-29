@@ -1,17 +1,17 @@
 {
- "version": "9105c97094",
+ "version": "cd6851a917",
  "files": [
   {
    "path": "index.html",
-   "sha256": "3eab8d3228d920ec72145911811e49f8d791076d230c85e34ec6430a824456c1"
+   "sha256": "0b92f4d59ab750df4c54a7c24b259f38c112d0700950fab00644188a2f1915f5"
   },
   {
    "path": "styles.css",
-   "sha256": "3795d11176d30cd04ab932af11224366ed065648a1f81ddd3b8228202bc11d4b"
+   "sha256": "cabcbc53db3c2fe6599e8807ae9a9e818f4b443b6d9c3404bebde6f31102b31b"
   },
   {
    "path": "app.js",
-   "sha256": "b0251a4908de2bee7be08dfae638999ab38c610c103c1a5b78557f050e266f88"
+   "sha256": "ebd0d59c383a9a4e16cfbffa4731b737e9c02c44055f21a20e1f24916bb10f97"
   },
   {
    "path": "store.js",
@@ -35,7 +35,7 @@
   },
   {
    "path": "legal.js",
-   "sha256": "5dc27eefdcee6f56b1f6b7d37ecce9b94d25dce73a4d31073028c92a4d70d5f1"
+   "sha256": "e7f6406453bf74ca8395a98cad47627219cb7f0cc77cdce656eef04877acae47"
   },
   {
    "path": "locate.js",
@@ -47,7 +47,7 @@
   },
   {
    "path": "cape/index.html",
-   "sha256": "91714fd7f79f090cffc5a725f3c0a4a884436f158e070d0742439524af06b1ac"
+   "sha256": "d2933d3cc3c9ec0df55972bff39a523176f6f33e6353782906ea57ecc0b08bfa"
   },
   {
    "path": "kins/buttons.css",

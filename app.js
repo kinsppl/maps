@@ -351,7 +351,7 @@ const sorted = () => [...mine.places].sort((a, b) => order.indexOf(a.type) - ord
 const sure = o => open('sure', o);
 const VIEWS = {
   cape: () => sheetHead('Revival Cape').replace('<button', `<a id="capeout" class="btn secondary round tap" href="${CAPE}" target="_blank" rel="noopener" aria-label="Open in browser" hidden>${icon('out')}</a><button`) + '<iframe id="capesite" title="Revival Cape website" allow="fullscreen"></iframe>',
-  legal() { return sheetHead(LEGAL[view].name) + read(view); },
+  legal() { return sheetHead(LEGAL[view].name) + legalText(view); },
   sure() { const o = view; return sheetHead(o.title, o.sub) + `<div class="two"><button class="second btn secondary tap" data-do="sureno"><span class="t">${o.calm ? 'Not yet' : 'Keep it'}</span></button><button class="btn ${o.calm ? 'primary' : 'negative'} tap" data-do="sureyes"><span class="t">${esc(o.yes || 'Delete')}</span></button></div>`; },
   trail: () => T.sheet(), pins: () => T.tip(),
   go() {
@@ -588,7 +588,8 @@ const DO = {
   },
   recheck(e) { S.recheck(e.dataset.c, refresh).then(heal); },
   start() { intro(); },
-  agree() { mine.agreed = { v: V, at: new Date().toISOString() }; saveMine(); $('#intro').hidden = true; $('#intro section').innerHTML = ''; here(); offer(); },
+  agree() { mine.agreed = { v: V, at: new Date().toISOString() }; saveMine(); $('#intro').hidden = true; $('#intro section').innerHTML = ''; here(); offer(); countVisit(); },
+  count(e) { try { if (off()) localStorage.removeItem('visit_off'); else { localStorage.setItem('visit_off', '1'); localStorage.removeItem('visit_map'); } } catch {} e.querySelector('.t').textContent = countText(); toast(off() ? 'Your visits are not counted.' : 'Your visits are counted again.'); countVisit(); },
   support() { cities(false); open('support'); ring(); },
   gift(e) { giftOf = +e.dataset.n; open('support'); ring(); const i = $('#giftn'); if (i) i.focus(); },
   keephome() { mine.keep = 2; saveMine(); open('home'); }
@@ -607,7 +608,7 @@ addEventListener('online', () => setTimeout(heal, 1500));
 addEventListener('online', () => { if (!map && !placing) showCity(city); }); // no map yet: show it over the internet
 // The Revival Cape: saved with the app, so it is on the map online and offline. Gone on a walk or a route, and in low power.
 // The Revival Cape sheet is the real website. With no internet it is the copy saved with the app.
-const CAPE = 'https://kinsppl.github.io/bluejesus/?from=map';
+const CAPE = 'https://bluejesus.design/?from=map';
 async function capeSite() {
   const f = $('#capesite'); if (!f || f.dataset.live) return;
   const live = navigator.onLine && await fetch(CAPE, { method: 'HEAD', mode: 'no-cors', signal: AbortSignal.timeout(4000) }).then(() => true, () => false);
@@ -615,8 +616,9 @@ async function capeSite() {
 }
 setInterval(() => { if (tab === 'cape') capeSite(); }, 5000); // the internet can come back without the phone saying so
 const calm = () => !mine.low && !target && !placing && !T.walking() && tab !== 'cape' && !!map;
-const cape = () => { const e = $('#cape'), no = !calm(); if (e.hidden !== no) e.hidden = no; $('#love').hidden = no || !navigator.onLine; if (!no) ring(); };
-setInterval(cape, 500); addEventListener('online', capeSite);
+const cape = () => { const e = $('#cape'), no = !calm(); if (e.hidden !== no) e.hidden = no; $('#love').hidden = no || !navigator.onLine || !$('#pill').classList.contains('ok'); if (!no) ring(); };
+setInterval(cape, 500); document.addEventListener('visibilitychange', () => { if (document.hidden) $('#love').hidden = true; }); // the pill comes back moving
+addEventListener('online', capeSite);
 const cities = on => { $('#support').hidden = !navigator.onLine; if (on) $('#toast').hidden = true; $('#cities').hidden = !on; $('#logo').setAttribute('aria-expanded', on); };
 document.addEventListener('input', e => { if (e.target.id !== 'giftn') return; giftText = e.target.value; const n = gift(), g = $('#give'); if (n) { g.href = giveUrl(n); g.removeAttribute('aria-disabled'); } else { g.removeAttribute('href'); g.setAttribute('aria-disabled', 'true'); } g.textContent = ''; g.insertAdjacentHTML('beforeend', `<span class="t">${n ? 'Give ' + money(n) : 'Enter an amount'}</span>`); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#cities').hidden) { cities(false); $('#logo').focus(); } });
@@ -661,14 +663,33 @@ const lowPower = () => { document.body.classList.toggle('low', !plainMap()); doc
 $('#file').onchange = e => { if (e.target.files[0]) importMine(e.target.files[0]); e.target.value = ''; };
 addEventListener('online', () => Object.values(S.packs).forEach(p => { if (p.error === 'network' && ['paused', 'broken'].includes(p.state)) DO.download({ dataset: { c: p.city } }); }));
 
+/* ---------- one count per visit, sent to the owner's Telegram by kinsppl/data. Never a place, a note or a GPS position ---------- */
+const COUNT = 'https://data.kinsppl.workers.dev/', seen = () => { try { return JSON.parse(localStorage.getItem('visit_map')) || {}; } catch { return {}; } };
+const off = () => { try { return !!localStorage.getItem('visit_off'); } catch { return true; } };
+let counting = false;
+async function countVisit() {
+  if (counting || !agreed() || off() || document.hidden || !navigator.onLine || navigator.webdriver) return;
+  let v = seen(); const now = Date.now(); if (v.id && now - v.last < 1800000) { v.last = now; try { localStorage.setItem('visit_map', JSON.stringify(v)); } catch {} return; }
+  counting = true;
+  try {
+    if (await (await fetch(COUNT + 'ask', { cache: 'no-store', signal: AbortSignal.timeout(8000) })).text() !== 'ok' || off()) return; // places where the law wants a yes first: nothing is saved or sent
+    let from = ''; try { const u = new URL(document.referrer); from = u.origin === location.origin ? '' : u.hostname; } catch {}
+    v = { id: v.id || crypto.randomUUID(), last: now }; localStorage.setItem('visit_map', JSON.stringify(v));
+    await fetch(COUNT + 'hit', { method: 'POST', mode: 'no-cors', keepalive: true, body: JSON.stringify({ site: 'map', id: v.id, from: new URLSearchParams(location.search).get('utm_source') || from, page: 'map' }) });
+  } catch { /* no internet, or no counter: the map works the same */ } finally { counting = false; }
+}
+document.addEventListener('visibilitychange', countVisit); addEventListener('online', countVisit);
+const legalText = k => read(k) + (k === 'privacy' ? `<button class="btn secondary wide tap" data-do="count"><span class="t">${countText()}</span></button>` : '');
+const countText = () => off() ? 'Count my visits' : 'Stop counting my visits';
+
 /* ---------- first visit: private, and the yes to the Terms and Privacy Policy ---------- */
 // Same sheet as Kinsmusic: navy, the moving picture, one headline, the ring button, the linked line under it.
 // The picture is a moving WebP, not a video: iPhones stop videos from starting by themselves in Low Power Mode.
 const agreed = () => mine.agreed && mine.agreed.v === V;
 function intro(page) {
   const s = $('#intro section'), link = k => `<button class="link" data-legal="${k}">${LEGAL[k].name}</button>`; $('#intro').hidden = false;
-  s.innerHTML = page ? `<header class="head"><h2>${LEGAL[page].name}</h2><button class="btn secondary round tap" data-legal="" aria-label="Back"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button></header>${read(page)}`
-    : `<div class="hi"><picture><source srcset="icons/bluejesus-mark.webp" media="(prefers-reduced-motion: reduce)"><img src="icons/bluejesus-intro.webp" alt="Bluejesus" width="198" height="165"></picture><h2>Your data stays on your phone</h2><p>Your places, contacts, photos and walks are saved only here. No account.</p><button class="btn ring wide tap" data-do="agree"><span class="t">Agree and continue</span></button><small>By selecting Agree and continue, you agree to our<br>${link('terms')} and ${link('privacy')}.</small></div>`;
+  s.innerHTML = page ? `<header class="head"><h2>${LEGAL[page].name}</h2><button class="btn secondary round tap" data-legal="" aria-label="Back"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button></header>${legalText(page)}`
+    : `<div class="hi"><picture><source srcset="icons/bluejesus-mark.webp" media="(prefers-reduced-motion: reduce)"><img src="icons/bluejesus-intro.webp" alt="Bluejesus" width="198" height="165"></picture><h2>Your places stay on your phone</h2><p>Your places, contacts, photos and walks are saved only here. We only count visits.</p><button class="btn ring wide tap" data-do="agree"><span class="t">Agree and continue</span></button><small>By selecting Agree and continue, you agree to our<br>${link('terms')} and ${link('privacy')}.</small></div>`;
   s.scrollTop = 0; s.focus({ preventScroll: true }); ring();
 }
 
@@ -682,7 +703,7 @@ function intro(page) {
   if (!agreed()) { if (thanked) $('#intro').hidden = false, $('#intro section').innerHTML = `<div class="hi"><i class="love on">${icon('heart')}</i><h2>Thank you</h2><p>Your gift helps keep this map free. You can close this page and go back to your map.</p><button class="btn primary wide tap" data-do="start"><span class="t">Open the map here</span></button></div>`; else intro(); }
   await T.init({ goal: () => target, ahead, spots, goto(s) { guide(s.name, s.at); if (target && target.by === 'drive') { target.by = 'walk'; trip = null; findTrip(true); drawGuide(); } }, search() { open('search'); const i = $('#q'); if (i) i.focus(); }, low: () => mine.low, middle: () => map ? map.getCenter().toArray() : CITY[city].centre.slice(), tilt: () => me && inside('dallas', me.at) ? 2 : me && inside('toronto', me.at) || !me && city === 'toronto' ? -10 : 0, est(at, acc) { me = { at, acc, t: Date.now(), est: true }; drawMe(); if (map && !document.body.classList.contains('open') && !map.isMoving()) { const q = map.project(at), r = map.getContainer(); if (q.x < 60 || q.y < 220 || q.x > r.clientWidth - 70 || q.y > r.clientHeight - 190) move({ center: at }); if (map.getZoom() < 16.5 && T.counting()) move({ center: at, zoom: 18 }); } onTrip(); drawGuide(); T.gps(); }, sure, guide, guiding: () => !!(target && target.trail), unguide() { target = null; trip = null; drawGuide(); }, streets: at => has('roads.bin') && inside(city, at), walk: (from, to) => has('roads.bin') && inside(city, from) && inside(city, to) ? ask('route', { from, to, mode: 'walk' }) : Promise.resolve(null), map: () => map, me: () => me, metres, bearing, compass, far, esc, icon, toast, close, open, refresh, turned, startCompass, head: sheetHead, tab: () => tab, gpsError: () => gpsError, gpsOn: f => { if (f) { target = null; trip = null; drawGuide(); } if (watch === null || gpsError) startGps(); }, fit: fitTo });
   await showCity(CITY[mine.city] ? mine.city : 'toronto');
-  if (agreed()) { if (thanked) open('thanks'); if (mine.gps) here(); offer(); }
+  if (agreed()) { if (thanked) open('thanks'); if (mine.gps) here(); offer(); countVisit(); }
   kept = await S.keepStorage();
   if ('serviceWorker' in navigator) { try { await navigator.serviceWorker.register('sw.js'); } catch {} }
   for (let i = 0; i < 40 && !(appOk = await S.checkApp()).ok; i++) await new Promise(r => setTimeout(r, i < 10 ? 500 : 3000));
