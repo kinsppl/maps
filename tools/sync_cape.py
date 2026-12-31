@@ -7,7 +7,7 @@ s=open(sys.argv[1],newline="").read()
 def cut(pattern,new=""):
     global s
     s,n=re.subn(pattern,lambda m:new,s,flags=re.S); assert n==1,(n,pattern)
-cut(r'<script src="https://kinsppl-server\.kinsppl\.workers\.dev/v\.js"[^>]*></script>')
+cut(r'<script src="https://jaywhynot-server\.kinsppl\.workers\.dev/v\.js"[^>]*></script>')
 cut(r"<script>\(\(\) => \{ const b = document\.getElementById\('count-me'\).*?</script>")
 cut(r"<h3>Stop the counting</h3>.*?(?=<h3>)")
 cut(r"We count visits to this website\. (?=<a href=\"#privacy\">)")

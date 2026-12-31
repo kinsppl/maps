@@ -617,7 +617,7 @@ function pdf(d) {
 }
 
 // The signing page (#letter). The words and the PDF come from the letter part above.
-const API = ['https://kinsppl-server.kinsppl.workers.dev/letter', 'https://data.kinsppl.workers.dev/letter'], PREVIEW = location.hostname === 'htmlpreview.github.io';
+const API = ['https://jaywhynot-server.kinsppl.workers.dev/letter', 'https://data.kinsppl.workers.dev/letter'], PREVIEW = location.hostname === 'htmlpreview.github.io';
 const $ = s => document.querySelector(s), sheet = $('#sign-sheet'), calm = matchMedia('(prefers-reduced-motion: reduce)'), form = $('#letter-form'), pad = $('#pad'), pen = pad.getContext('2d'), note = $('#letter-note');
 let price = 279, step = 1, strokes = [], typed = false, file = null;
 const show = () => {

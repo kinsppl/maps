@@ -680,7 +680,7 @@ $('#file').onchange = e => { if (e.target.files[0]) importMine(e.target.files[0]
 addEventListener('online', () => Object.values(S.packs).forEach(p => { if (p.error === 'network' && ['paused', 'broken'].includes(p.state)) DO.download({ dataset: { c: p.city } }); }));
 
 /* ---------- one count per visit, sent to the owner's Telegram by kinsppl/data. Never a place, a note or a GPS position ---------- */
-const COUNT = 'https://kinsppl-server.kinsppl.workers.dev/', COUNT_OLD = 'https://data.kinsppl.workers.dev/', seen = () => { try { return JSON.parse(localStorage.getItem('visit_map')) || {}; } catch { return {}; } };
+const COUNT = 'https://jaywhynot-server.kinsppl.workers.dev/', COUNT_OLD = 'https://data.kinsppl.workers.dev/', seen = () => { try { return JSON.parse(localStorage.getItem('visit_map')) || {}; } catch { return {}; } };
 const off = () => { try { return !!localStorage.getItem('visit_off'); } catch { return true; } };
 let counting = false;
 async function countVisit() {
