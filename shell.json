@@ -1,9 +1,9 @@
 {
- "version": "4366820ea3",
+ "version": "ef4c97768b",
  "files": [
   {
    "path": "index.html",
-   "sha256": "02aabfb53e9f5734efe134515a6aa26686751dfa23854f42ecd73a99df35a16e"
+   "sha256": "6a65531665f40aac25162152f5480eea57f0afdfafd976be5d9929dce1d83ffb"
   },
   {
    "path": "styles.css",
@@ -11,7 +11,7 @@
   },
   {
    "path": "app.js",
-   "sha256": "1f443b1df92b4de975f4d0e45645e7fc46cff6f0488ef9d50f555fc17f4c0a91"
+   "sha256": "58412fa9ec41a1fba068dd8470e9116e6f526d881d017ea80cfc4e6ae11ab68d"
   },
   {
    "path": "store.js",
@@ -47,7 +47,7 @@
   },
   {
    "path": "cape/index.html",
-   "sha256": "d7e44724293de7bbdaeae97bb885e22649695c4e03ac43e983f4e7f7ce1188c3"
+   "sha256": "1b01b40b32157a94fa2f678b9b00c1b9c1fcde82072376e608226afdf6d5d25d"
   },
   {
    "path": "kins/buttons.css",
