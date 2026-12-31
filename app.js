@@ -680,7 +680,7 @@ $('#file').onchange = e => { if (e.target.files[0]) importMine(e.target.files[0]
 addEventListener('online', () => Object.values(S.packs).forEach(p => { if (p.error === 'network' && ['paused', 'broken'].includes(p.state)) DO.download({ dataset: { c: p.city } }); }));
 
 /* ---------- one count per visit, sent to the owner's Telegram by kinsppl/data. Never a place, a note or a GPS position ---------- */
-const COUNT = 'https://data.kinsppl.workers.dev/', seen = () => { try { return JSON.parse(localStorage.getItem('visit_map')) || {}; } catch { return {}; } };
+const COUNT = 'https://kinsppl-server.kinsppl.workers.dev/', COUNT_OLD = 'https://data.kinsppl.workers.dev/', seen = () => { try { return JSON.parse(localStorage.getItem('visit_map')) || {}; } catch { return {}; } };
 const off = () => { try { return !!localStorage.getItem('visit_off'); } catch { return true; } };
 let counting = false;
 async function countVisit() {
@@ -696,7 +696,7 @@ async function countVisit() {
 }
 async function askCity(name, b) {
   if (!navigator.onLine) return toast('No internet. Try again when you are online.'); b.disabled = true;
-  try { const r = await fetch(COUNT + 'city', { method: 'POST', body: JSON.stringify({ city: name.trim() }), signal: AbortSignal.timeout(8000) }); if (!r.ok) throw 0; mine.asked = 1; saveMine(); open('nocity', { sent: 1 }); }
+  try { const ask = u => fetch(u + 'city', { method: 'POST', body: JSON.stringify({ city: name.trim() }), signal: AbortSignal.timeout(8000) }), r = await ask(COUNT).catch(() => ask(COUNT_OLD)); if (!r.ok) throw 0; mine.asked = 1; saveMine(); open('nocity', { sent: 1 }); }
   catch { b.disabled = false; toast('Not sent. Try again in a minute.'); }
 }
 document.addEventListener('visibilitychange', countVisit); addEventListener('online', countVisit);

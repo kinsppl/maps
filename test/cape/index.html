@@ -617,7 +617,7 @@ function pdf(d) {
 }
 
 // The signing page (#letter). The words and the PDF come from the letter part above.
-const API = 'https://data.kinsppl.workers.dev/letter', PREVIEW = location.hostname === 'htmlpreview.github.io';
+const API = ['https://kinsppl-server.kinsppl.workers.dev/letter', 'https://data.kinsppl.workers.dev/letter'], PREVIEW = location.hostname === 'htmlpreview.github.io';
 const $ = s => document.querySelector(s), sheet = $('#sign-sheet'), calm = matchMedia('(prefers-reduced-motion: reduce)'), form = $('#letter-form'), pad = $('#pad'), pen = pad.getContext('2d'), note = $('#letter-note');
 let price = 279, step = 1, strokes = [], typed = false, file = null;
 const show = () => {
@@ -689,7 +689,7 @@ form.addEventListener('submit', async e => {
   const send = form.querySelector('[type=submit]'); send.disabled = true; note.className = 'q'; note.textContent = 'Saving…';
   try {
     let saved = { id: 'TEST-ONLY', at: Date.now(), emailed: false };
-    if (!PREVIEW) { const r = await fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...d, version: VERSION, agree: true }) }); if (!r.ok) throw r.status; saved = await r.json(); }
+    if (!PREVIEW) { const ask = u => fetch(u, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...d, version: VERSION, agree: true }) }), r = await ask(API[0]).catch(() => ask(API[1])); if (!r.ok) throw r.status; saved = await r.json(); }
     file = new Blob([pdf({ ...d, ...saved })], { type: 'application/pdf' });
     form.hidden = true; $('#signed').hidden = false; $('#sign-back').hidden = true; $('#sign-title').textContent = 'Letter signed';
     $('#signed-line').textContent = 'Thank you for your support. ' + (PREVIEW ? 'This was a test. Nothing was saved or sent. Download the PDF to see it.' : saved.emailed ? `We sent a copy of your letter to ${email}.` : 'Your letter is saved. Download your copy now.');
