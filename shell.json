@@ -1,5 +1,5 @@
 {
- "version": "ef4c97768b",
+ "version": "32ebc5d09a",
  "files": [
   {
    "path": "index.html",
@@ -47,7 +47,7 @@
   },
   {
    "path": "cape/index.html",
-   "sha256": "1b01b40b32157a94fa2f678b9b00c1b9c1fcde82072376e608226afdf6d5d25d"
+   "sha256": "1cc2bb43a6a863a2d0bf75a799a15bfe38b236c5f567a97a224eeb170c6599f6"
   },
   {
    "path": "kins/buttons.css",
