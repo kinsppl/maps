@@ -1,5 +1,5 @@
 {
- "version": "04ee1eb197",
+ "version": "40294796e6",
  "files": [
   {
    "path": "index.html",
@@ -11,7 +11,7 @@
   },
   {
    "path": "app.js",
-   "sha256": "aec7a3bb6b89b71d2a8e9ab93bbe2fe69df5fe7da02cc1c54e8ee63109df8218"
+   "sha256": "df6d93ac7e0b372618821ca26e6da6f0f6fb84190235cb17047f4021c83d99f1"
   },
   {
    "path": "store.js",

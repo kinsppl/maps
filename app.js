@@ -245,6 +245,9 @@ async function goMe(announce) {
   if (!inside(city, me.at)) {
     const other = Object.keys(CITY).find(c => inside(c, me.at));
     follow = false;
+    if (!other && !auto && Object.values(S.packs).some(p => p.state === 'ready')) {
+      return toast('Your location is outside the available map areas.');
+    }
     if (!other) { if (!auto || !tab || tab === 'get') { if (navigator.onLine && !(auto && (mine.asked || Object.values(S.packs).some(p => p.state !== 'none')))) open('nocity'); else if (!auto) toast('You are outside the saved maps.'); } return; }
     if (!S.mapOf(other) && !navigator.onLine) return auto ? undefined : toast(`You are in ${CITY[other].name}. Download that map first.`);
     await showCity(other); if (tab === 'get') refresh();
@@ -650,7 +653,11 @@ document.addEventListener('click', e => {
   if (b.id === 'north') return DO.north(); if (b.id === 'find') { open('search'); const i = $('#q'); return i && i.focus(); } if (b.id === 'lay') return tab === 'layers' ? close() : open('layers');
   if (b.dataset.kind) { kind = b.dataset.kind; open('help', 'near'); return showNear(); }
   if (b.dataset.spot) return open('spot', help[+b.dataset.spot]);
-  if (b.id === 'locate') { use(); auto = false; if (follow && me && !me.est && !gpsError) return followTurn(); follow = true; if (me && !me.est && watch !== null && !gpsError) goMe(true); else { T.again(); toast('Finding where you are…'); startGps(); } }
+  if (b.id === 'locate') {
+    // Keep a location request free of automatic Home Screen prompts for this session.
+    asked = true;
+    if (['offline', 'get', 'keep', 'nocity'].includes(tab)) close();
+    auto = false; if (follow && me && !me.est && !gpsError) return followTurn(); follow = true; if (me && !me.est && watch !== null && !gpsError) goMe(true); else { T.again(); toast('Finding where you are…'); startGps(); } }
 });
 document.addEventListener('submit', e => {
   e.preventDefault(); const f = Object.fromEntries(new FormData(e.target)), t = e.target.dataset.form;
