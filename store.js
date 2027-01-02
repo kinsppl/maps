@@ -79,26 +79,40 @@ export async function space() {
 export async function keepStorage(ask) {
   try { return await navigator.storage.persisted() || (ask && await navigator.storage.persist()); } catch { return false; }
 }
-export const remoteManifest = async city => {
-  const r = await fetch(`${MAPS}${city}/manifest.json`, { cache: 'no-store' });
-  if (!r.ok) throw new Error('network');
-  return r.json();
-};
+async function mapRequest(path, read, reload = false) {
+  for (let i = 0; i < 3; i++) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 60000);
+    try {
+      const r = await fetch(path, { cache: reload ? 'no-store' : i ? 'reload' : 'default', signal: controller.signal });
+      if (!r.ok) throw new Error('server');
+      return await read(r);
+    } catch (e) {
+      if (i === 2 || navigator.onLine === false) {
+        if (e.message === 'server' || e.message === 'damaged') throw e;
+        throw new Error(navigator.onLine === false ? 'offline' : 'network');
+      }
+    } finally { clearTimeout(timer); }
+    await new Promise(resolve => setTimeout(resolve, 600 * (i + 1)));
+  }
+}
+
+export const remoteManifest = city => mapRequest(`${MAPS}${city}/manifest.json`, async r => {
+  const m = await r.json().catch(() => null);
+  if (!m || m.city !== city || !m.version || !Array.isArray(m.files) || !m.files.length ||
+      m.files.some(f => !f || !f.name || !Number.isSafeInteger(f.size) || f.size <= 0 || !/^[a-f0-9]{64}$/.test(f.sha256)) ||
+      m.files.reduce((sum, f) => sum + f.size, 0) !== m.total) throw new Error('damaged');
+  return m;
+}, true);
 
 async function piece(m, f) {
-  let err;
-  for (let i = 0; i < 3; i++) {
-    let buf;
-    try {
-      const r = await fetch(`${MAPS}${m.city}/${f.name}?v=${m.version}`, { cache: i ? 'reload' : 'default' });
-      if (!r.ok) throw new Error('network');
-      buf = await r.arrayBuffer();
-    } catch { err = new Error('network'); if (!navigator.onLine) break; await new Promise(r => setTimeout(r, 600 * (i + 1))); continue; }
-    if (buf.byteLength !== f.size || await hex(buf) !== f.sha256) { err = new Error('damaged'); continue; }
-    try { await put('pieces', base(m) + f.name, buf); } catch (e) { throw new Error(e && e.name === 'QuotaExceededError' ? 'full' : 'storage'); }
-    return;
-  }
-  throw err;
+  const buf = await mapRequest(`${MAPS}${m.city}/${f.name}?v=${m.version}`, async r => {
+    const data = await r.arrayBuffer();
+    if (data.byteLength !== f.size || await hex(data) !== f.sha256) throw new Error('damaged');
+    return data;
+  });
+  try { await put('pieces', base(m) + f.name, buf); }
+  catch (e) { throw new Error(e && e.name === 'QuotaExceededError' ? 'full' : 'storage'); }
 }
 
 // Downloads only what is missing, so it carries on where it stopped.
@@ -109,8 +123,7 @@ export async function download(city, tick) {
   Object.assign(s, { state: 'loading', error: null }); tick();
   let lock;
   try {
-    let m;
-    try { m = await remoteManifest(city); } catch { throw new Error('network'); }
+    const m = await remoteManifest(city);
     let have = new Set(await keysOf(base(m)));
     if (s.active && s.active.version !== m.version) {
       const old = new Map(s.active.files.map(f => [f.sha256, f.name]));
