@@ -183,3 +183,11 @@ body:has(#guide:not([hidden])):has(#tdock:not([hidden])):not(.open):not(.placing
 
 /* more cities */
 #cities{max-height:calc(100dvh - var(--t) - 80px);overflow-y:auto}#cities button{white-space:nowrap}
+
+/* Keep the city visible next to its own download state. */
+#pill.ok{width:auto;padding:0 10px}
+#pill:not(.ok) .t{font-size:inherit}
+#pill{min-width:0}
+#pill .t{overflow:hidden;text-overflow:ellipsis;min-width:0}
+#pill svg{flex:none}
+@media(max-width:389px){#pill{font-size:12px}#pill:not(.ok){gap:4px;padding:0 7px}}
